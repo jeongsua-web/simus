@@ -8776,8 +8776,8 @@
       "path": "unity/Assets/Editor/CityMasterplanV003LocalBuild.cs",
       "role": "code",
       "location": "unity_existing",
-      "bytes": 14142,
-      "sha256": "f14825ca4bef9d4d36c6e64a5357997dda08e1fc042e396b7250497059bede60"
+      "bytes": 16365,
+      "sha256": "f8e5bacd7115440d3c73841a397813b3f283953e09ddc35a56594b283e1eebd0"
     },
     {
       "path": "unity/Assets/Editor/CityMasterplanV003LocalBuild.cs.meta",
@@ -19621,6 +19621,20 @@
       "location": "unity_existing",
       "bytes": 240,
       "sha256": "78129259aa590a7c636de1e33e6b21a890b4c24486910b91144aaee2f0d5a3d7"
+    },
+    {
+      "path": "unity/Assets/SIMUS/Runtime/NpcSeparation.cs",
+      "role": "code",
+      "location": "unity_existing",
+      "bytes": 4205,
+      "sha256": "304d2301fb84cd85e1e55dc632e388942cd4b76178c8ee45f76886be928885d8"
+    },
+    {
+      "path": "unity/Assets/SIMUS/Runtime/NpcSeparation.cs.meta",
+      "role": "unity_metadata",
+      "location": "unity_existing",
+      "bytes": 60,
+      "sha256": "e6649d307171df288990a6b5a31bf23d6259e8366fbe20d8fe1dbbd87bf5bf0c"
     },
     {
       "path": "unity/Assets/SIMUS/Runtime/RecycleStationRig.cs",
@@ -45841,8 +45855,8 @@
       "path": "unity/Assets/SIMUS/Tests/Editor/NpcMovementTests.cs",
       "role": "code",
       "location": "unity_existing",
-      "bytes": 7712,
-      "sha256": "58bf7b0e9e8a77edb14c0b5188c6ba6cbdb2d4fd999d8c193712b5b81ab1df7f"
+      "bytes": 15209,
+      "sha256": "9621e98020e2f8bb3e1da96295d6bbf5dc17d97b81e9bfba6245a3f776de373c"
     },
     {
       "path": "unity/Assets/SIMUS/Tests/Editor/NpcMovementTests.cs.meta",
@@ -45855,8 +45869,8 @@
       "path": "unity/Assets/SIMUS/Tests/Editor/Phase8CameraTests.cs",
       "role": "code",
       "location": "unity_existing",
-      "bytes": 4176,
-      "sha256": "c5b6d96039f1c89b764571fdd4edd8b23afd43f102dd3d4dd7698a7e0ef93b37"
+      "bytes": 14705,
+      "sha256": "5671ce5e54073030a9f690b5e38fdaec0eceaf76aaf9ed9dcd921ee15bb3b899"
     },
     {
       "path": "unity/Assets/SIMUS/Tests/Editor/Phase8CameraTests.cs.meta",
@@ -45911,8 +45925,8 @@
       "path": "unity/Assets/Scripts/CityPreviewCamera.cs",
       "role": "code",
       "location": "unity_existing",
-      "bytes": 10921,
-      "sha256": "97db075e31ded5a46a79c9c2a298361533cc8e104a1b1856e8e8b0735d0b1fcd"
+      "bytes": 13712,
+      "sha256": "370c69dfaf50792bbc90a9eee107e1be58dee7a697c5234929f0181cdb120be3"
     },
     {
       "path": "unity/Assets/Scripts/CityPreviewCamera.cs.meta",
@@ -46090,6 +46104,34 @@
       "sha256": "2fd1a156f3f9d4dcf43cf02c37cec692fe456151c3504d0e838ca2e02e3a23d0"
     },
     {
+      "path": "unity/Assets/Scripts/EncounterUpright.cs",
+      "role": "code",
+      "location": "unity_existing",
+      "bytes": 1018,
+      "sha256": "5681b8a31205d3a16d20893ed1dceab7ad6f4fc924bf9ee5666360495bee0692"
+    },
+    {
+      "path": "unity/Assets/Scripts/EncounterUpright.cs.meta",
+      "role": "unity_metadata",
+      "location": "unity_existing",
+      "bytes": 60,
+      "sha256": "4c531c4cec0281e5638aa140c27dcdbb63d743aee53abe2705ae412673ac7e94"
+    },
+    {
+      "path": "unity/Assets/Scripts/NpcCrowdAvoidance.cs",
+      "role": "code",
+      "location": "unity_existing",
+      "bytes": 3467,
+      "sha256": "5dbf742a97092fa80deedba7c283d056799837f7400ab647f47f763fd0219bba"
+    },
+    {
+      "path": "unity/Assets/Scripts/NpcCrowdAvoidance.cs.meta",
+      "role": "unity_metadata",
+      "location": "unity_existing",
+      "bytes": 60,
+      "sha256": "12a2ac472d8ee7ace40e730657f99d8e151d45ded69bf9b2ac57e40e2df1a215"
+    },
+    {
       "path": "unity/Assets/Scripts/NpcGrounding.cs",
       "role": "code",
       "location": "unity_existing",
@@ -46135,8 +46177,8 @@
       "path": "unity/Assets/Scripts/TestNpcPatrol.cs",
       "role": "code",
       "location": "unity_existing",
-      "bytes": 1413,
-      "sha256": "8bdc852b8d720407d1e206901429660f54433b7f32fae70d5e10d6bc2aff9b77"
+      "bytes": 1518,
+      "sha256": "7bd0e766bfdf0f4b1a559bef835049fd2613d9be371e70566daed3de926c694d"
     },
     {
       "path": "unity/Assets/Scripts/TestNpcPatrol.cs.meta",
@@ -46163,8 +46205,8 @@
       "path": "unity/Assets/Scripts/WebCityBridge.cs",
       "role": "code",
       "location": "unity_existing",
-      "bytes": 15892,
-      "sha256": "5ac79c0d835d768ff1dc6ad9234d733036a48d4cc6c15344efb0f0af974e1b51"
+      "bytes": 16437,
+      "sha256": "8421c192c9715994ae7c79781527fc6870f183828c62251cb59b0eca6e3cb96f"
     },
     {
       "path": "unity/Assets/Scripts/WebCityBridge.cs.meta",
@@ -46828,29 +46870,29 @@
       "path": "web/public/unity/city-masterplan-v003-local-v1/Build/webgl.data",
       "role": "support",
       "location": "web_runtime",
-      "bytes": 188508883,
-      "sha256": "a4159e23254941e9c12edded1c2219be2f976ecd20c81afaa8a865f5dfb75341"
+      "bytes": 188540334,
+      "sha256": "9878f1e6a0932cc8455a7f54af9778872d8dc71b6d62e7e708b29bf107c335e7"
     },
     {
       "path": "web/public/unity/city-masterplan-v003-local-v1/Build/webgl.framework.js",
       "role": "support",
       "location": "web_runtime",
       "bytes": 413420,
-      "sha256": "795fe7ac65029e5af65eac736d92feaeda75e8ca52d7768151ac6aea7efcfb96"
+      "sha256": "e2070f68292d4033784434f011f7c483f9519f7b1bcfa585cf43934efff06dc2"
     },
     {
       "path": "web/public/unity/city-masterplan-v003-local-v1/Build/webgl.loader.js",
       "role": "support",
       "location": "web_runtime",
       "bytes": 26983,
-      "sha256": "aeb3bfa3208c24c4ddddf2fec48ff21a02168c64d7b50da2d0f395b2fd8d7078"
+      "sha256": "a64558e3eb294c60df9908aca207462260f55e6e601d0c2f5c6b114b69e55859"
     },
     {
       "path": "web/public/unity/city-masterplan-v003-local-v1/Build/webgl.wasm",
       "role": "support",
       "location": "web_runtime",
-      "bytes": 28717471,
-      "sha256": "0fb9be2f1ff9271ae8e3ad855da99cc572cf1173c6c523be31850d3232e7fd76"
+      "bytes": 28733818,
+      "sha256": "28718e1393d760de9e54aa7fab133ae17a27c777ff470d19bb1f227cc8865507"
     },
     {
       "path": "web/public/unity/city-masterplan-v003-local-v1/bridge.js",
@@ -46863,8 +46905,8 @@
       "path": "web/public/unity/city-masterplan-v003-local-v1/build.json",
       "role": "support",
       "location": "web_runtime",
-      "bytes": 596,
-      "sha256": "c49fb4dd2646aa3cc3eff83f253316ba779fffea682e035f12a757918e2947a1"
+      "bytes": 631,
+      "sha256": "5abba77fe4c0a38e0a8e6d27593b8ba7d6b91d2ec2f0a2669f0f2302f9019899"
     },
     {
       "path": "web/public/unity/city-masterplan-v003-local-v1/event-tests/Build/simus-v003-event-webgl.data",
@@ -46895,6 +46937,34 @@
       "sha256": "0fb9be2f1ff9271ae8e3ad855da99cc572cf1173c6c523be31850d3232e7fd76"
     },
     {
+      "path": "web/public/unity/city-masterplan-v003-local-v1/event-tests/Build/webgl.data",
+      "role": "support",
+      "location": "web_runtime",
+      "bytes": 188540334,
+      "sha256": "9878f1e6a0932cc8455a7f54af9778872d8dc71b6d62e7e708b29bf107c335e7"
+    },
+    {
+      "path": "web/public/unity/city-masterplan-v003-local-v1/event-tests/Build/webgl.framework.js",
+      "role": "support",
+      "location": "web_runtime",
+      "bytes": 413420,
+      "sha256": "e2070f68292d4033784434f011f7c483f9519f7b1bcfa585cf43934efff06dc2"
+    },
+    {
+      "path": "web/public/unity/city-masterplan-v003-local-v1/event-tests/Build/webgl.loader.js",
+      "role": "support",
+      "location": "web_runtime",
+      "bytes": 26983,
+      "sha256": "a64558e3eb294c60df9908aca207462260f55e6e601d0c2f5c6b114b69e55859"
+    },
+    {
+      "path": "web/public/unity/city-masterplan-v003-local-v1/event-tests/Build/webgl.wasm",
+      "role": "support",
+      "location": "web_runtime",
+      "bytes": 28733818,
+      "sha256": "28718e1393d760de9e54aa7fab133ae17a27c777ff470d19bb1f227cc8865507"
+    },
+    {
       "path": "web/public/unity/city-masterplan-v003-local-v1/event-tests/bridge.js",
       "role": "support",
       "location": "web_runtime",
@@ -46905,15 +46975,15 @@
       "path": "web/public/unity/city-masterplan-v003-local-v1/event-tests/build.json",
       "role": "support",
       "location": "web_runtime",
-      "bytes": 596,
-      "sha256": "c49fb4dd2646aa3cc3eff83f253316ba779fffea682e035f12a757918e2947a1"
+      "bytes": 631,
+      "sha256": "5abba77fe4c0a38e0a8e6d27593b8ba7d6b91d2ec2f0a2669f0f2302f9019899"
     },
     {
       "path": "web/public/unity/city-masterplan-v003-local-v1/event-tests/index.html",
       "role": "support",
       "location": "web_runtime",
-      "bytes": 1620,
-      "sha256": "1f928eb632b8195cea3590c98fb3221317af916171f6a84c8d2431cbceedc35d"
+      "bytes": 1552,
+      "sha256": "3dc3b3a3f1f8f0655f04e88c1c8310e51af4d3c7043783bb094f9ef9b05b3f12"
     },
     {
       "path": "web/public/unity/city-masterplan-v003-local-v1/index.html",

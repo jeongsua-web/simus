@@ -58,11 +58,21 @@ export async function readNpcs(db: PoolClient, sessionId: string, participantId?
     const code = ownState.guidance_motion.event_code;
     const role = ({ EXHIBITION_05: "child", EXHIBITION_16: "carrier", EXHIBITION_18: "cat" } as Record<string, string>)[code] ?? "citizen";
     const epoch = new Date(ownState.guidance_motion.encounter_epoch ?? ownState.guidance_started_at).getTime();
-    snapshot.event_npcs = Array.from({ length: code === "EXHIBITION_21" ? 2 : 1 }, (_, index) => ({
-      npc_id: `ee000000-0000-4000-8000-000000000${code.slice(-2)}${index + 1}`,
-      character_id: index ? "npc_03" : "npc_02", event_role: role,
-      epoch: new Date(epoch - index * 2300).toISOString(), motion: encounter,
-    }));
+    snapshot.event_npcs = Array.from({ length: code === "EXHIBITION_21" ? 2 : 1 }, (_, index) => {
+      const actor = {
+        npc_id: `ee000000-0000-4000-8000-000000000${code.slice(-2)}${index + 1}`,
+        character_id: index ? "npc_03" : "npc_02", event_role: role,
+        epoch: new Date(epoch - index * 2300).toISOString(), motion: encounter,
+      };
+      // The participant stops for ACTIVE and RESULT; keep their encounter partner
+      // at the same authoritative meeting time until confirmation clears guidance.
+      if (ownState.started_at) {
+        const point = npcPosition(actor, new Date(ownState.started_at).getTime());
+        if (point) return { ...actor, epoch: new Date(ownState.started_at).toISOString(),
+          motion: { ...encounter, points: [point, point], speed_mps: 0 } };
+      }
+      return actor;
+    });
   }
   snapshot.npcs = snapshot.npcs.map((npc: Npc) => {
     const st = states.rows.find(r => r.npc_id === npc.npc_id);

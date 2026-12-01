@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-01",
+  "status": "PASS_REPRESENTATIVE_RENDERING",
+  "unity_tests": {
+    "passed": 14,
+    "failed": 0,
+    "evidence": "docs/verification/v003-location-play-20261201/final/unity-tests.xml"
+  },
+  "web_tests": {
+    "passed": 22,
+    "failed": 0
+  },
+  "actual_api": {
+    "passed": 30,
+    "failed": 0,
+    "evidence": "docs/verification/v003-location-play-20261201/final/all-events-api.json",
+    "includes_encounter_freeze": true
+  },
+  "runtime_installed": true,
+  "runtime_hash_verification": {
+    "disk": true,
+    "http": true,
+    "files": 7
+  },
+  "final_rendered_situations": [
+    "EXHIBITION_05",
+    "EXHIBITION_16",
+    "EXHIBITION_18",
+    "EXHIBITION_28"
+  ],
+  "earlier_candidate_rendered_situations": [
+    "EXHIBITION_08",
+    "EXHIBITION_27"
+  ],
+  "source_scene_unchanged": true,
+  "remaining": [
+    "All additional location routes visual acceptance",
+    "Physical phone performance",
+    "Production load testing",
+    "Exhibition approval"
+  ],
+  "exhibition_approved": false,
+  "physical_phone_verified": false,
+  "report": "docs/verification/v003-location-play-20261201.md"
+}

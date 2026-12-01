@@ -38,6 +38,10 @@ namespace Simus
         public float followYaw = -131.64f;
         [Tooltip("Optional building cutaway. Disabled by default to keep city facades opaque.")]
         public bool enableBuildingTransparency;
+        [Tooltip("Raise the follow angle when an opaque building blocks the participant. Scene opt-in; materials stay unchanged.")]
+        public bool avoidOpaqueBuildingOcclusion;
+        private readonly RaycastHit[] opaqueHits = new RaycastHit[32];
+        private float opaquePitch, nextOpaqueCheck, holdOpaquePitchUntil;
         public Shader occlusionShader;
         public Transform occlusionRoot;
         [Tooltip("Scene opt-in: smoothly reveal road context through tall nearby buildings.")]
@@ -101,6 +105,9 @@ namespace Simus
         {
             followEnabled = true;
             pitch = followPitch;
+            opaquePitch = pitch;
+            nextOpaqueCheck = 0;
+            holdOpaquePitchUntil = 0;
             yaw = followYaw;
             size = Mathf.Max(1f, followSize / FollowZoom);
             if(smoothFollowTransitions){target=transform.position+transform.forward*360f;zoomVelocity=0;lastFollowPoseTime=Time.realtimeSinceStartupAsDouble;followPoseDelta=0;}
@@ -208,13 +215,55 @@ namespace Simus
         private void ApplyPose()
         {
             if (view == null) view = GetComponent<Camera>();
-            var desiredRotation=Quaternion.Euler(pitch,yaw,0);
+            var posePitch = pitch;
+            if (avoidOpaqueBuildingOcclusion && followEnabled && activeTarget != null)
+            {
+                // Limit mesh raycasts to 10 Hz. Keep the raised angle briefly so
+                // adjoining facades cannot make the view alternate every frame.
+                if (Time.unscaledTime >= nextOpaqueCheck)
+                {
+                    var clearPitch = UnobstructedFollowPitch(target);
+                    if (clearPitch >= opaquePitch || Time.unscaledTime >= holdOpaquePitchUntil)
+                        opaquePitch = clearPitch;
+                    if (clearPitch > pitch) holdOpaquePitchUntil = Time.unscaledTime + .75f;
+                    nextOpaqueCheck = Time.unscaledTime + .1f;
+                }
+                posePitch = opaquePitch;
+            }
+            var desiredRotation=Quaternion.Euler(posePitch,yaw,0);
             bool ease=smoothFollowTransitions && followEnabled;
-            transform.rotation=ease?Quaternion.RotateTowards(transform.rotation,desiredRotation,acquisitionAngularSpeed*followPoseDelta):desiredRotation;
+            var angularSpeed = posePitch > pitch ? Mathf.Max(180f, acquisitionAngularSpeed) : acquisitionAngularSpeed;
+            transform.rotation=ease?Quaternion.RotateTowards(transform.rotation,desiredRotation,angularSpeed*followPoseDelta):desiredRotation;
             transform.position=target-transform.forward*360f;
             float desiredSize=size*(followEnabled?1f:Mathf.Max(1f,1.25f/view.aspect));
             view.orthographicSize=ease?Mathf.SmoothDamp(view.orthographicSize,desiredSize,ref zoomVelocity,Mathf.Max(.05f,acquisitionSmoothTime),acquisitionZoomSpeed,followPoseDelta):desiredSize;
             if(!ease)zoomVelocity=0;
+        }
+
+        private float UnobstructedFollowPitch(Vector3 center)
+        {
+            for (var candidate = pitch; candidate < 90f; candidate = Mathf.Min(90f, candidate + 15f))
+            {
+                var direction = -(Quaternion.Euler(candidate, yaw, 0) * Vector3.forward);
+                var count = Physics.RaycastNonAlloc(center, direction, opaqueHits, 360f,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                var blocked = count == opaqueHits.Length;
+                for (var i = 0; i < count && !blocked; i++)
+                {
+                    var hit = opaqueHits[i];
+                    if (activeTarget != null && hit.transform.IsChildOf(activeTarget)) continue;
+                    var renderer = hit.collider.GetComponent<Renderer>();
+                    // v003 uses separate QP collision proxies for some buildings.
+                    // They have no Renderer but still describe opaque city volumes.
+                    if (renderer == null && hit.collider.bounds.size.y > 2.5f)
+                        blocked = true;
+                    if (renderer != null && renderer.enabled && !renderer.forceRenderingOff &&
+                        (renderer.bounds.size.y > 2.5f || hit.point.y > center.y + .5f))
+                        blocked = true;
+                }
+                if (!blocked) return candidate;
+            }
+            return 90f;
         }
 
         private void OnGUI()

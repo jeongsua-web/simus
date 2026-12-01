@@ -1,0 +1,25 @@
+[
+  {
+    "number": 5,
+    "label": "05 · 길을 잃은 아이가 울고 있다",
+    "started_at": "2026-12-01T04:45:17.996Z",
+    "arrived_at": "2026-12-01T04:46:02.713Z",
+    "note": "FAIL: materials resolved but child lies horizontal in installed build; runtime correction not yet built.",
+    "confirmed_at": "2026-12-01T04:51:01.969Z"
+  },
+  {
+    "number": 16,
+    "label": "16 · 이웃이 무거운 짐을 들고 있다",
+    "started_at": "2026-12-01T04:51:02.142Z",
+    "arrived_at": "2026-12-01T04:52:45.887Z",
+    "note": "PASS after runtime EncounterUpright build: carrier stands vertically with feet below box, correct materials, remains at meeting point through dialog.",
+    "confirmed_at": "2026-12-01T05:17:16.263Z"
+  },
+  {
+    "number": 18,
+    "label": "18 · 길고양이에게 먹이를 주고 싶다",
+    "started_at": "2026-12-01T05:17:16.426Z",
+    "note": "PASS final build: black/white cat visible on all four feet, correct proportions beside participant, remains at encounter, result and confirmation work.",
+    "confirmed_at": "2026-12-01T05:19:45.870Z"
+  }
+]

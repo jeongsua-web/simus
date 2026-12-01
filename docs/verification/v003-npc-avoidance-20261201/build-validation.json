@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-01",
+  "unity": "6000.3.24f1",
+  "editmode": {
+    "passed": 19,
+    "failed": 0
+  },
+  "webgl_build": "Success",
+  "serialization_assertions": 0,
+  "chrome_bridge_test": "PASS: READY/BOUND, duplicate INIT, visibility, freeze, map/session rejection, retry, DISPOSE; no page/console errors",
+  "artifacts": [
+    {
+      "path": "web/public/unity/city-masterplan-v003-local-v1/Build/webgl.data",
+      "bytes": 188540007,
+      "sha256": "87d5f2ad7121a969111d8f8328999613ed0526450953db1225c1f64d51756151"
+    },
+    {
+      "path": "web/public/unity/city-masterplan-v003-local-v1/Build/webgl.framework.js",
+      "bytes": 413420,
+      "sha256": "e2070f68292d4033784434f011f7c483f9519f7b1bcfa585cf43934efff06dc2"
+    },
+    {
+      "path": "web/public/unity/city-masterplan-v003-local-v1/Build/webgl.loader.js",
+      "bytes": 26983,
+      "sha256": "ba748f6fc736e37ff9a813105e357bc7b30593d77a2c17e9a662dc37ef5cefb2"
+    },
+    {
+      "path": "web/public/unity/city-masterplan-v003-local-v1/Build/webgl.wasm",
+      "bytes": 28731389,
+      "sha256": "268b1b7db912829ba41687bd9c492dcedac0888088d5263ddfc6f9bc089f2897"
+    },
+    {
+      "path": "web/public/unity/city-masterplan-v003-local-v1/event-tests/Build/webgl.data",
+      "bytes": 188540007,
+      "sha256": "87d5f2ad7121a969111d8f8328999613ed0526450953db1225c1f64d51756151"
+    },
+    {
+      "path": "web/public/unity/city-masterplan-v003-local-v1/event-tests/Build/webgl.framework.js",
+      "bytes": 413420,
+      "sha256": "e2070f68292d4033784434f011f7c483f9519f7b1bcfa585cf43934efff06dc2"
+    },
+    {
+      "path": "web/public/unity/city-masterplan-v003-local-v1/event-tests/Build/webgl.loader.js",
+      "bytes": 26983,
+      "sha256": "ba748f6fc736e37ff9a813105e357bc7b30593d77a2c17e9a662dc37ef5cefb2"
+    },
+    {
+      "path": "web/public/unity/city-masterplan-v003-local-v1/event-tests/Build/webgl.wasm",
+      "bytes": 28731389,
+      "sha256": "268b1b7db912829ba41687bd9c492dcedac0888088d5263ddfc6f9bc089f2897"
+    }
+  ]
+}

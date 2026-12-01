@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="36" result="Passed" total="36" passed="36" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:36:02Z" duration="4.4063982">
+  <test-suite type="TestSuite" id="1000" name="unity" fullname="unity" runstate="Runnable" testcasecount="36" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:36:02Z" duration="4.406398" total="36" passed="36" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1046" name="SIMUS.City.Tests.dll" fullname="/private/tmp/simus_v003_camera_validation/Library/ScriptAssemblies/SIMUS.City.Tests.dll" runstate="Runnable" testcasecount="36" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:36:02Z" duration="4.399466" total="36" passed="36" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="32763" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1047" name="Simus" fullname="Simus" runstate="Runnable" testcasecount="36" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:36:02Z" duration="4.399154" total="36" passed="36" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1048" name="City" fullname="Simus.City" runstate="Runnable" testcasecount="36" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:36:02Z" duration="4.399009" total="36" passed="36" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1049" name="Tests" fullname="Simus.City.Tests" runstate="Runnable" testcasecount="36" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:36:02Z" duration="4.398819" total="36" passed="36" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1001" name="NpcMovementTests" fullname="Simus.City.Tests.NpcMovementTests" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" testcasecount="22" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.161560" total="22" passed="22" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1023" name="CameraAcquiresTargetAndUsesConfiguredOverviewCenter" fullname="Simus.City.Tests.NpcMovementTests.CameraAcquiresTargetAndUsesConfiguredOverviewCenter" methodname="CameraAcquiresTargetAndUsesConfiguredOverviewCenter" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="1926938172" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.016708" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1024" name="CanonicalPositionAndRouteSnapshotAgree" fullname="Simus.City.Tests.NpcMovementTests.CanonicalPositionAndRouteSnapshotAgree" methodname="CanonicalPositionAndRouteSnapshotAgree" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="1813968476" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.078608" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1014" name="CoincidentSpawnsSeparateAndDifferentFloorsDoNotInteract" fullname="Simus.City.Tests.NpcMovementTests.CoincidentSpawnsSeparateAndDifferentFloorsDoNotInteract" methodname="CoincidentSpawnsSeparateAndDifferentFloorsDoNotInteract" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="367418133" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.004244" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1008" name="CrossingWalkersKeepBodyClearanceAndReachTheirDestinations" fullname="Simus.City.Tests.NpcMovementTests.CrossingWalkersKeepBodyClearanceAndReachTheirDestinations" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.009545" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1005" name="CrossingWalkersKeepBodyClearanceAndReachTheirDestinations(False,0.03333334f)" fullname="Simus.City.Tests.NpcMovementTests.CrossingWalkersKeepBodyClearanceAndReachTheirDestinations(False,0.03333334f)" methodname="CrossingWalkersKeepBodyClearanceAndReachTheirDestinations" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="1382212386" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.002670" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1006" name="CrossingWalkersKeepBodyClearanceAndReachTheirDestinations(True,0.03333334f)" fullname="Simus.City.Tests.NpcMovementTests.CrossingWalkersKeepBodyClearanceAndReachTheirDestinations(True,0.03333334f)" methodname="CrossingWalkersKeepBodyClearanceAndReachTheirDestinations" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="222872542" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.002005" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1007" name="CrossingWalkersKeepBodyClearanceAndReachTheirDestinations(False,0.2f)" fullname="Simus.City.Tests.NpcMovementTests.CrossingWalkersKeepBodyClearanceAndReachTheirDestinations(False,0.2f)" methodname="CrossingWalkersKeepBodyClearanceAndReachTheirDestinations" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="700432646" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.000941" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1019" name="DuplicateAndStationaryPointsDoNotDivideByZero" fullname="Simus.City.Tests.NpcMovementTests.DuplicateAndStationaryPointsDoNotDivideByZero" methodname="DuplicateAndStationaryPointsDoNotDivideByZero" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="769324265" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.000275" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1022" name="EventPauseClampsOnlyItsNpcAndPreservesCanonicalPosition" fullname="Simus.City.Tests.NpcMovementTests.EventPauseClampsOnlyItsNpcAndPreservesCanonicalPosition" methodname="EventPauseClampsOnlyItsNpcAndPreservesCanonicalPosition" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="72693257" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.004116" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1011" name="FourTimesServerSpeedDoesNotAccumulatePresentationLag" fullname="Simus.City.Tests.NpcMovementTests.FourTimesServerSpeedDoesNotAccumulatePresentationLag" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.004234" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1009" name="FourTimesServerSpeedDoesNotAccumulatePresentationLag(0.03333334f)" fullname="Simus.City.Tests.NpcMovementTests.FourTimesServerSpeedDoesNotAccumulatePresentationLag(0.03333334f)" methodname="FourTimesServerSpeedDoesNotAccumulatePresentationLag" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="601036168" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.001582" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1010" name="FourTimesServerSpeedDoesNotAccumulatePresentationLag(0.2f)" fullname="Simus.City.Tests.NpcMovementTests.FourTimesServerSpeedDoesNotAccumulatePresentationLag(0.2f)" methodname="FourTimesServerSpeedDoesNotAccumulatePresentationLag" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="920020291" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.002253" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1016" name="GroundingUsesActualSurfaceAndIgnoresTriggersAndActorColliders" fullname="Simus.City.Tests.NpcMovementTests.GroundingUsesActualSurfaceAndIgnoresTriggersAndActorColliders" methodname="GroundingUsesActualSurfaceAndIgnoresTriggersAndActorColliders" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="778388153" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.018364" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1013" name="MovingWalkerGoesAroundStoppedEventNpcWithoutPushingIt" fullname="Simus.City.Tests.NpcMovementTests.MovingWalkerGoesAroundStoppedEventNpcWithoutPushingIt" methodname="MovingWalkerGoesAroundStoppedEventNpcWithoutPushingIt" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="1149149692" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.003439" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1020" name="NonfiniteRoutesAreRejected" fullname="Simus.City.Tests.NpcMovementTests.NonfiniteRoutesAreRejected" methodname="NonfiniteRoutesAreRejected" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="1494245750" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.001329" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1018" name="OpenRouteStopsAndClosedRouteTraversesClosingSegment" fullname="Simus.City.Tests.NpcMovementTests.OpenRouteStopsAndClosedRouteTraversesClosingSegment" methodname="OpenRouteStopsAndClosedRouteTraversesClosingSegment" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="1772646020" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.000687" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1025" name="RejectsIncorrectCanonicalPositionOrMixedMap" fullname="Simus.City.Tests.NpcMovementTests.RejectsIncorrectCanonicalPositionOrMixedMap" methodname="RejectsIncorrectCanonicalPositionOrMixedMap" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="217416827" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.001194" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1026" name="RejectsMissingLoopOrNonNumericPoint" fullname="Simus.City.Tests.NpcMovementTests.RejectsMissingLoopOrNonNumericPoint" methodname="RejectsMissingLoopOrNonNumericPoint" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="507112686" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.000348" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1017" name="RouteUsesMetersPerSecondAndNeverInventsLaneOffset" fullname="Simus.City.Tests.NpcMovementTests.RouteUsesMetersPerSecondAndNeverInventsLaneOffset" methodname="RouteUsesMetersPerSecondAndNeverInventsLaneOffset" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="1347353276" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.000201" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1015" name="RuntimeAvoidanceSeparatesActorsAndExcludesHiddenActors" fullname="Simus.City.Tests.NpcMovementTests.RuntimeAvoidanceSeparatesActorsAndExcludesHiddenActors" methodname="RuntimeAvoidanceSeparatesActorsAndExcludesHiddenActors" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="713158047" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.004930" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1012" name="ServerStopSynchronizesLaggingActorBeforeDialogueAndKeepsItStill" fullname="Simus.City.Tests.NpcMovementTests.ServerStopSynchronizesLaggingActorBeforeDialogueAndKeepsItStill" methodname="ServerStopSynchronizesLaggingActorBeforeDialogueAndKeepsItStill" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="780081246" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.000821" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1021" name="SnapshotFreezesAtServerDeadline" fullname="Simus.City.Tests.NpcMovementTests.SnapshotFreezesAtServerDeadline" methodname="SnapshotFreezesAtServerDeadline" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="214642248" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.000599" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1004" name="UnobstructedWalkersKeepTheirConfiguredSpeed" fullname="Simus.City.Tests.NpcMovementTests.UnobstructedWalkersKeepTheirConfiguredSpeed" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.001030" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1002" name="UnobstructedWalkersKeepTheirConfiguredSpeed(0.03333334f)" fullname="Simus.City.Tests.NpcMovementTests.UnobstructedWalkersKeepTheirConfiguredSpeed(0.03333334f)" methodname="UnobstructedWalkersKeepTheirConfiguredSpeed" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="1635899732" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.000273" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1003" name="UnobstructedWalkersKeepTheirConfiguredSpeed(0.2f)" fullname="Simus.City.Tests.NpcMovementTests.UnobstructedWalkersKeepTheirConfiguredSpeed(0.2f)" methodname="UnobstructedWalkersKeepTheirConfiguredSpeed" classname="Simus.City.Tests.NpcMovementTests" runstate="Runnable" seed="1192643170" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:57Z" duration="0.000186" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestFixture" id="1027" name="Phase8CameraTests" fullname="Simus.City.Tests.Phase8CameraTests" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:36:02Z" duration="4.236560" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="1035" name="AnimatedHumanoidEncounterStaysUpright" fullname="Simus.City.Tests.Phase8CameraTests.AnimatedHumanoidEncounterStaysUpright" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:58Z" duration="0.480878" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1033" name="AnimatedHumanoidEncounterStaysUpright(&quot;crying_child_v001&quot;,&quot;SIMUS_NPC_CryingChild&quot;,&quot;CryingChild&quot;,1.06f)" fullname="Simus.City.Tests.Phase8CameraTests.AnimatedHumanoidEncounterStaysUpright(&quot;crying_child_v001&quot;,&quot;SIMUS_NPC_CryingChild&quot;,&quot;CryingChild&quot;,1.06f)" methodname="AnimatedHumanoidEncounterStaysUpright" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="1236883001" result="Passed" start-time="2026-12-01 05:35:57Z" end-time="2026-12-01 05:35:58Z" duration="0.273386" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1034" name="AnimatedHumanoidEncounterStaysUpright(&quot;heavy_carrier_v001&quot;,&quot;SIMUS_NPC_HeavyCarrier&quot;,&quot;HeavyCarrier&quot;,1.7f)" fullname="Simus.City.Tests.Phase8CameraTests.AnimatedHumanoidEncounterStaysUpright(&quot;heavy_carrier_v001&quot;,&quot;SIMUS_NPC_HeavyCarrier&quot;,&quot;HeavyCarrier&quot;,1.7f)" methodname="AnimatedHumanoidEncounterStaysUpright" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="707253514" result="Passed" start-time="2026-12-01 05:35:58Z" end-time="2026-12-01 05:35:58Z" duration="0.207126" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1028" name="ContextFadeIsOptInForExistingCameraScenes" fullname="Simus.City.Tests.Phase8CameraTests.ContextFadeIsOptInForExistingCameraScenes" methodname="ContextFadeIsOptInForExistingCameraScenes" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="58952153" result="Passed" start-time="2026-12-01 05:35:58Z" end-time="2026-12-01 05:35:58Z" duration="0.000651" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1044" name="DisablingRevealRestoresVisibilityAndPreservesOtherPropertyBlockValues" fullname="Simus.City.Tests.Phase8CameraTests.DisablingRevealRestoresVisibilityAndPreservesOtherPropertyBlockValues" methodname="DisablingRevealRestoresVisibilityAndPreservesOtherPropertyBlockValues" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="1862378273" result="Passed" start-time="2026-12-01 05:35:58Z" end-time="2026-12-01 05:35:58Z" duration="0.286615" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1039" name="EncounterMaterialsResolveWithoutErrorShader" fullname="Simus.City.Tests.Phase8CameraTests.EncounterMaterialsResolveWithoutErrorShader" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-01 05:35:58Z" end-time="2026-12-01 05:35:59Z" duration="0.834823" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1036" name="EncounterMaterialsResolveWithoutErrorShader(&quot;crying_child_v001&quot;,&quot;SIMUS_NPC_CryingChild&quot;,&quot;CryingChild&quot;,1.06f)" fullname="Simus.City.Tests.Phase8CameraTests.EncounterMaterialsResolveWithoutErrorShader(&quot;crying_child_v001&quot;,&quot;SIMUS_NPC_CryingChild&quot;,&quot;CryingChild&quot;,1.06f)" methodname="EncounterMaterialsResolveWithoutErrorShader" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="1476223575" result="Passed" start-time="2026-12-01 05:35:58Z" end-time="2026-12-01 05:35:58Z" duration="0.112848" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1037" name="EncounterMaterialsResolveWithoutErrorShader(&quot;heavy_carrier_v001&quot;,&quot;SIMUS_NPC_HeavyCarrier&quot;,&quot;HeavyCarrier&quot;,1.7f)" fullname="Simus.City.Tests.Phase8CameraTests.EncounterMaterialsResolveWithoutErrorShader(&quot;heavy_carrier_v001&quot;,&quot;SIMUS_NPC_HeavyCarrier&quot;,&quot;HeavyCarrier&quot;,1.7f)" methodname="EncounterMaterialsResolveWithoutErrorShader" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="1037063984" result="Passed" start-time="2026-12-01 05:35:58Z" end-time="2026-12-01 05:35:58Z" duration="0.156362" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1038" name="EncounterMaterialsResolveWithoutErrorShader(&quot;tuxedo_cat_v001&quot;,&quot;SIMUS_Cat_Tuxedo&quot;,&quot;SIMUS_Cat_Tuxedo&quot;,0.35f)" fullname="Simus.City.Tests.Phase8CameraTests.EncounterMaterialsResolveWithoutErrorShader(&quot;tuxedo_cat_v001&quot;,&quot;SIMUS_Cat_Tuxedo&quot;,&quot;SIMUS_Cat_Tuxedo&quot;,0.35f)" methodname="EncounterMaterialsResolveWithoutErrorShader" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="1992023522" result="Passed" start-time="2026-12-01 05:35:58Z" end-time="2026-12-01 05:35:59Z" duration="0.552505" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="1043" name="EncounterTemplateRetainsControllerAfterSceneReload" fullname="Simus.City.Tests.Phase8CameraTests.EncounterTemplateRetainsControllerAfterSceneReload" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-01 05:35:59Z" end-time="2026-12-01 05:36:00Z" duration="0.857026" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1040" name="EncounterTemplateRetainsControllerAfterSceneReload(&quot;crying_child_v001&quot;,&quot;SIMUS_NPC_CryingChild&quot;,&quot;CryingChild&quot;,1.06f)" fullname="Simus.City.Tests.Phase8CameraTests.EncounterTemplateRetainsControllerAfterSceneReload(&quot;crying_child_v001&quot;,&quot;SIMUS_NPC_CryingChild&quot;,&quot;CryingChild&quot;,1.06f)" methodname="EncounterTemplateRetainsControllerAfterSceneReload" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="1257143987" result="Passed" start-time="2026-12-01 05:35:59Z" end-time="2026-12-01 05:35:59Z" duration="0.178281" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1041" name="EncounterTemplateRetainsControllerAfterSceneReload(&quot;heavy_carrier_v001&quot;,&quot;SIMUS_NPC_HeavyCarrier&quot;,&quot;HeavyCarrier&quot;,1.7f)" fullname="Simus.City.Tests.Phase8CameraTests.EncounterTemplateRetainsControllerAfterSceneReload(&quot;heavy_carrier_v001&quot;,&quot;SIMUS_NPC_HeavyCarrier&quot;,&quot;HeavyCarrier&quot;,1.7f)" methodname="EncounterTemplateRetainsControllerAfterSceneReload" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="291329622" result="Passed" start-time="2026-12-01 05:35:59Z" end-time="2026-12-01 05:35:59Z" duration="0.193781" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1042" name="EncounterTemplateRetainsControllerAfterSceneReload(&quot;tuxedo_cat_v001&quot;,&quot;SIMUS_Cat_Tuxedo&quot;,&quot;SIMUS_Cat_Tuxedo&quot;,0.35f)" fullname="Simus.City.Tests.Phase8CameraTests.EncounterTemplateRetainsControllerAfterSceneReload(&quot;tuxedo_cat_v001&quot;,&quot;SIMUS_Cat_Tuxedo&quot;,&quot;SIMUS_Cat_Tuxedo&quot;,0.35f)" methodname="EncounterTemplateRetainsControllerAfterSceneReload" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="881085530" result="Passed" start-time="2026-12-01 05:35:59Z" end-time="2026-12-01 05:36:00Z" duration="0.484099" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="1031" name="OpaqueBuildingRaisesCameraWithoutChangingItsMaterial" fullname="Simus.City.Tests.Phase8CameraTests.OpaqueBuildingRaisesCameraWithoutChangingItsMaterial" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-01 05:36:00Z" end-time="2026-12-01 05:36:00Z" duration="0.003731" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1029" name="OpaqueBuildingRaisesCameraWithoutChangingItsMaterial(False)" fullname="Simus.City.Tests.Phase8CameraTests.OpaqueBuildingRaisesCameraWithoutChangingItsMaterial(False)" methodname="OpaqueBuildingRaisesCameraWithoutChangingItsMaterial" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="1456650158" result="Passed" start-time="2026-12-01 05:36:00Z" end-time="2026-12-01 05:36:00Z" duration="0.002608" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1030" name="OpaqueBuildingRaisesCameraWithoutChangingItsMaterial(True)" fullname="Simus.City.Tests.Phase8CameraTests.OpaqueBuildingRaisesCameraWithoutChangingItsMaterial(True)" methodname="OpaqueBuildingRaisesCameraWithoutChangingItsMaterial" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="930388195" result="Passed" start-time="2026-12-01 05:36:00Z" end-time="2026-12-01 05:36:00Z" duration="0.000192" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1045" name="RevealShaderDefaultsToOpaqueContextForExistingScenes" fullname="Simus.City.Tests.Phase8CameraTests.RevealShaderDefaultsToOpaqueContextForExistingScenes" methodname="RevealShaderDefaultsToOpaqueContextForExistingScenes" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="2051631111" result="Passed" start-time="2026-12-01 05:36:00Z" end-time="2026-12-01 05:36:00Z" duration="0.000362" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1032" name="V003CafeCameraDetectsTheActualOpaqueRoof" fullname="Simus.City.Tests.Phase8CameraTests.V003CafeCameraDetectsTheActualOpaqueRoof" methodname="V003CafeCameraDetectsTheActualOpaqueRoof" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="1250389975" result="Passed" start-time="2026-12-01 05:36:00Z" end-time="2026-12-01 05:36:02Z" duration="1.771192" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /tmp/simus-v003-speed-tests.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

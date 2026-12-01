@@ -52,7 +52,7 @@ namespace Simus
                     return;
                 }
                 var own = GetActor(state.OwnNpcId, true, state.Own.Npcs[0].CharacterId, state.Own.Npcs[0].GlassesId);
-                MoveActor(own, state.Own.Npcs[0].PositionAt(state.Own.MotionTime(Time.realtimeSinceStartupAsDouble)), state.Own.Npcs[0].Hidden);
+                MoveActor(own, state.Own.Npcs[0].PositionAt(state.Own.MotionTime(Time.realtimeSinceStartupAsDouble)), state.Own.Npcs[0].Hidden, (float)state.Own.Npcs[0].Speed);
                 RefreshEventActors();
                 if (followCamera == null) throw new InvalidOperationException("CAMERA_MISSING");
                 if (followCamera.followTarget != own.transform) followCamera.SetFollowTarget(own.transform);
@@ -84,6 +84,7 @@ namespace Simus
             CitizenCharacterAppearance.Apply(actor, characterId, glassesId);
             actor.SetActive(true);
             if (actor.GetComponent<NpcGrounding>() == null) actor.AddComponent<NpcGrounding>();
+            if (actor.GetComponent<NpcCrowdAvoidance>() == null) actor.AddComponent<NpcCrowdAvoidance>();
             foreach (var collider in actor.GetComponentsInChildren<Collider>()) Destroy(collider);
             actors.Add(id, actor);
             actorCharacters.Add(id, characterId + ":" + glassesId);
@@ -93,13 +94,13 @@ namespace Simus
         {
             if (mapDisplayOnly || disposed || !visible || state?.Own == null) return;
             var now = Time.realtimeSinceStartupAsDouble;
-            MoveActor(actors[state.OwnNpcId], state.Own.Npcs[0].PositionAt(state.Own.MotionTime(now)), state.Own.Npcs[0].Hidden);
+            MoveActor(actors[state.OwnNpcId], state.Own.Npcs[0].PositionAt(state.Own.MotionTime(now)), state.Own.Npcs[0].Hidden, (float)state.Own.Npcs[0].Speed);
             if (state.EventActors != null)
                 foreach (var npc in state.EventActors.Npcs)
-                    MoveActor(eventActors[npc.Id], npc.PositionAt(state.EventActors.MotionTime(now)));
+                    MoveActor(eventActors[npc.Id], npc.PositionAt(state.EventActors.MotionTime(now)), false, (float)npc.Speed);
             if (crowd == null) return;
             foreach (var npc in crowd.Npcs)
-                if (npc.Id != state.OwnNpcId) MoveActor(GetActor(npc.Id, false, npc.CharacterId, npc.GlassesId), npc.PositionAt(Math.Min(state.Own.FreezeAtMs, crowd.MotionTime(now))), npc.Hidden);
+                if (npc.Id != state.OwnNpcId) MoveActor(GetActor(npc.Id, false, npc.CharacterId, npc.GlassesId), npc.PositionAt(Math.Min(state.Own.FreezeAtMs, crowd.MotionTime(now))), npc.Hidden, (float)npc.Speed);
         }
         private void RefreshEventActors()
         {
@@ -128,6 +129,7 @@ namespace Simus
                 actor.SetActive(true);
                 if (!template) CitizenCharacterAppearance.Apply(actor, npc.CharacterId, npc.GlassesId);
                 if (actor.GetComponent<NpcGrounding>() == null) actor.AddComponent<NpcGrounding>();
+                if (actor.GetComponent<NpcCrowdAvoidance>() == null) actor.AddComponent<NpcCrowdAvoidance>();
                 foreach (var collider in actor.GetComponentsInChildren<Collider>()) Destroy(collider);
                 eventActors.Add(npc.Id, actor);
             }
@@ -148,15 +150,18 @@ namespace Simus
             return renderer && !renderer.forceRenderingOff;
         }
 
-        private static void MoveActor(GameObject actor, Vector3 position, bool hidden = false)
+        private static void MoveActor(GameObject actor, Vector3 position, bool hidden = false, float speed = 1.4f)
         {
             var direction = position - actor.transform.position;
             direction.y = 0;
             var moving = direction.sqrMagnitude > 0.000001f;
-            if (moving) actor.transform.rotation = Quaternion.LookRotation(direction);
+            var avoidance = actor.GetComponent<NpcCrowdAvoidance>();
+            if (!avoidance && moving) actor.transform.rotation = Quaternion.LookRotation(direction);
             actor.transform.position = actor.GetComponent<NpcGrounding>().Project(position);
+            if (avoidance) avoidance.ApplyServerPose(actor.transform.position, speed);
             foreach (var renderer in actor.GetComponentsInChildren<Renderer>()) renderer.forceRenderingOff = hidden;
-            foreach (var animator in actor.GetComponentsInChildren<Animator>()) animator.speed = moving ? 1f : 0f;
+            if (!avoidance)
+                foreach (var animator in actor.GetComponentsInChildren<Animator>()) animator.speed = moving ? 1f : 0f;
         }
         private IEnumerator Poll()
         {

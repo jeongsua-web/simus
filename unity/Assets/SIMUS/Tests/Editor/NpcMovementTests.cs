@@ -6,6 +6,121 @@ namespace Simus.City.Tests
 {
     public class NpcMovementTests
     {
+        [TestCase(1f / 30f)] [TestCase(.2f)]
+        public void UnobstructedWalkersKeepTheirConfiguredSpeed(float dt) {
+            var body = new NpcSeparation.Body();
+            for (int i = 0; i < 30; i++) {
+                body.Target = body.Position + Vector3.forward * (1.4f * dt);
+                NpcSeparation.Step(new[] { body }, dt);
+            }
+            Assert.That(body.Position.z, Is.EqualTo(30 * 1.4f * dt).Within(.0001f));
+        }
+        [TestCase(false, 1f / 30f)]
+        [TestCase(true, 1f / 30f)]
+        [TestCase(false, .2f)]
+        public void CrossingWalkersKeepBodyClearanceAndReachTheirDestinations(bool headOn, float dt) {
+            var a = new NpcSeparation.Body { Position = new Vector3(-3, 0, 0) };
+            var b = new NpcSeparation.Body { Position = headOn ? new Vector3(3, 0, 0) : new Vector3(0, 0, -3) };
+            var bodies = new[] { a, b };
+            for (float t = 0; t < 10; t += dt) {
+                a.Target = new Vector3(Mathf.Min(3, -3 + t * 1.4f), 0, 0);
+                b.Target = headOn ? new Vector3(Mathf.Max(-3, 3 - t * 1.4f), 0, 0) : new Vector3(0, 0, Mathf.Min(3, -3 + t * 1.4f));
+                NpcSeparation.Step(bodies, dt);
+                Assert.That(Vector3.Distance(a.Position, b.Position), Is.GreaterThanOrEqualTo(.639f), "Overlapped at " + t);
+            }
+            Assert.That(Vector3.Distance(a.Position, a.Target), Is.LessThan(.1f));
+            Assert.That(Vector3.Distance(b.Position, b.Target), Is.LessThan(.1f));
+        }
+
+        [TestCase(1f / 30f)] [TestCase(.2f)]
+        public void FourTimesServerSpeedDoesNotAccumulatePresentationLag(float dt) {
+            var body = new NpcSeparation.Body { SpeedLimit = 5.6f + 2.8f };
+            for (int i = 1; i <= 300; i++) {
+                body.Target = Vector3.forward * (i * 5.6f * dt);
+                NpcSeparation.Step(new[] { body }, dt);
+                Assert.That(Vector3.Distance(body.Position, body.Target), Is.LessThan(.001f));
+            }
+        }
+
+        [Test] public void ServerStopSynchronizesLaggingActorBeforeDialogueAndKeepsItStill() {
+            var type = Type.GetType("Simus.NpcCrowdAvoidance, Assembly-CSharp", true);
+            var instanceFlags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var staticFlags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static;
+            var actor = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            var component = actor.AddComponent(type);
+            try {
+                type.GetMethod("OnEnable", instanceFlags).Invoke(component, null);
+                type.GetField("solvedFrame", staticFlags).SetValue(null, -1);
+                type.GetMethod("LateUpdate", instanceFlags).Invoke(component, null);
+                var stop = new Vector3(100, 0, 80);
+                actor.transform.position = stop;
+                type.GetMethod("ApplyServerPose").Invoke(component, new object[] { stop, 0f });
+                for (int i = 0; i < 3; i++) {
+                    type.GetField("solvedFrame", staticFlags).SetValue(null, -1);
+                    type.GetMethod("LateUpdate", instanceFlags).Invoke(component, null);
+                    Assert.That(actor.transform.position, Is.EqualTo(stop));
+                }
+            } finally {
+                type.GetMethod("OnDisable", instanceFlags).Invoke(component, null);
+                UnityEngine.Object.DestroyImmediate(actor);
+                type.GetField("solvedFrame", staticFlags).SetValue(null, -1);
+            }
+        }
+
+        [Test] public void MovingWalkerGoesAroundStoppedEventNpcWithoutPushingIt() {
+            var walker = new NpcSeparation.Body { Position = new Vector3(-3, 0, 0) };
+            var waiting = new NpcSeparation.Body { Position = Vector3.zero, Target = Vector3.zero, Stationary = true };
+            for (float t = 0; t < 10; t += 1f / 30f) {
+                walker.Target = new Vector3(Mathf.Min(3, -3 + t * 1.4f), 0, 0);
+                NpcSeparation.Step(new[] { walker, waiting }, 1f / 30f);
+                Assert.That(Vector3.Distance(walker.Position, waiting.Position), Is.GreaterThanOrEqualTo(.639f));
+                Assert.That(waiting.Position, Is.EqualTo(Vector3.zero));
+            }
+            Assert.That(Vector3.Distance(walker.Position, walker.Target), Is.LessThan(.1f));
+        }
+
+        [Test] public void CoincidentSpawnsSeparateAndDifferentFloorsDoNotInteract() {
+            var a = new NpcSeparation.Body(); var b = new NpcSeparation.Body();
+            NpcSeparation.Step(new[] { a, b }, .03f);
+            Assert.That(Vector3.Distance(a.Position, b.Position), Is.GreaterThanOrEqualTo(.639f));
+            a.Position = a.Target = Vector3.zero;
+            b.Position = b.Target = Vector3.up * 3;
+            NpcSeparation.Step(new[] { a, b }, .03f);
+            Assert.That(a.Position, Is.EqualTo(Vector3.zero));
+            Assert.That(b.Position, Is.EqualTo(Vector3.up * 3));
+        }
+
+        [Test] public void RuntimeAvoidanceSeparatesActorsAndExcludesHiddenActors() {
+            var type = Type.GetType("Simus.NpcCrowdAvoidance, Assembly-CSharp", true);
+            var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static;
+            var lateUpdate = type.GetMethod("LateUpdate", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var a = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            var b = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            try {
+                var component = a.AddComponent(type); var other = b.AddComponent(type);
+                // Ordinary MonoBehaviours do not receive lifecycle callbacks in EditMode.
+                var enable = type.GetMethod("OnEnable", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                enable.Invoke(component, null); enable.Invoke(other, null);
+                type.GetField("solvedFrame", flags).SetValue(null, -1);
+                lateUpdate.Invoke(component, null);
+                Assert.That(Vector3.Distance(a.transform.position, b.transform.position), Is.GreaterThanOrEqualTo(.639f));
+                a.transform.position = b.transform.position = Vector3.zero;
+                b.GetComponent<Renderer>().forceRenderingOff = true;
+                type.GetField("solvedFrame", flags).SetValue(null, -1);
+                lateUpdate.Invoke(component, null);
+                Assert.That(((System.Collections.ICollection)type.GetField("visible", flags).GetValue(null)).Count, Is.EqualTo(1));
+                Assert.That(b.transform.position, Is.EqualTo(Vector3.zero));
+                b.SetActive(false);
+                type.GetMethod("OnDisable", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(other, null);
+                Assert.That(((System.Collections.ICollection)type.GetField("registered", flags).GetValue(null)).Count, Is.EqualTo(1));
+            } finally {
+                var disable = type.GetMethod("OnDisable", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                disable.Invoke(a.GetComponent(type), null); disable.Invoke(b.GetComponent(type), null);
+                UnityEngine.Object.DestroyImmediate(a); UnityEngine.Object.DestroyImmediate(b);
+                type.GetField("solvedFrame", flags).SetValue(null, -1);
+            }
+        }
+
         [Test] public void GroundingUsesActualSurfaceAndIgnoresTriggersAndActorColliders() {
             var type = Type.GetType("Simus.NpcGrounding, Assembly-CSharp", true);
             var actor = new GameObject("grounding-test");

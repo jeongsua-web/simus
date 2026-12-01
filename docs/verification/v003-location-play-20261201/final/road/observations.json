@@ -1,0 +1,25 @@
+[
+  {
+    "number": 27,
+    "label": "27 · 폭우로 도로 일부가 침수됐다",
+    "started_at": "2026-12-01T04:57:43.409Z",
+    "arrived_at": "2026-12-01T04:58:54.319Z",
+    "note": "Rain overlay and blue flooded road patch visible; participant stops before hazard. Observed in prior NPC-avoidance build, before runtime upright correction.",
+    "confirmed_at": "2026-12-01T05:09:59.562Z"
+  },
+  {
+    "number": 5,
+    "label": "05 · 길을 잃은 아이가 울고 있다",
+    "started_at": "2026-12-01T05:10:00.588Z",
+    "note": "PASS in final upright build: child yellow/blue materials, head above feet, correct scale beside participant; choice/result/confirm completed.",
+    "confirmed_at": "2026-12-01T05:17:49.489Z"
+  },
+  {
+    "number": 28,
+    "label": "28 · 행사 때문에 도로가 통제됐다",
+    "started_at": "2026-12-01T05:17:49.798Z",
+    "arrived_at": "2026-12-01T05:18:55.856Z",
+    "note": "PASS final build: red/white road-control barriers rendered across crossing; participant stopped before them; choice/result/confirm completed.",
+    "confirmed_at": "2026-12-01T05:19:53.261Z"
+  }
+]

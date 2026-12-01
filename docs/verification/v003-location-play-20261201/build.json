@@ -1,0 +1,52 @@
+{
+  "manifest": {
+    "kind": "city-masterplan-v003-local-session",
+    "protocol_version": 1,
+    "map_version": "city-masterplan-v003-local-v1",
+    "path_versions": [
+      "city-masterplan-v003-plaza30-v1"
+    ],
+    "source_scene_sha256": "2c0d5223f2c66f1c788be0f04662305fcbc101e009c27c1b22db9e9b5aa9101e",
+    "npc_motion_enabled": true,
+    "route_validation_status": "unity_physics_passed",
+    "exhibition_ready": false,
+    "initial_memory_mb": 512,
+    "maximum_memory_mb": 2048,
+    "memory_growth": "geometric",
+    "run_in_background": true,
+    "building_transparency": false,
+    "opaque_camera_avoidance": true,
+    "event_walks": true,
+    "traffic_enabled": true
+  },
+  "files": {
+    "index.html": {
+      "bytes": 1620,
+      "sha256": "1f928eb632b8195cea3590c98fb3221317af916171f6a84c8d2431cbceedc35d"
+    },
+    "bridge.js": {
+      "bytes": 6305,
+      "sha256": "742e9dd12f81a6fe9a4e232f8653ff3305cac990fcd8f3fcce4285e7552e8502"
+    },
+    "build.json": {
+      "bytes": 631,
+      "sha256": "5abba77fe4c0a38e0a8e6d27593b8ba7d6b91d2ec2f0a2669f0f2302f9019899"
+    },
+    "Build/simus-v003-event-webgl.data": {
+      "bytes": 186476761,
+      "sha256": "94a6d63b73ed08cab59c7393e5d931fc9e44872a57eb5e9034535855893b1291"
+    },
+    "Build/simus-v003-event-webgl.wasm": {
+      "bytes": 28718976,
+      "sha256": "9cb2c9da2c9a1f09ce98b7c9e653e971250c512bcae6e925ff11e3c70e5846ae"
+    },
+    "Build/simus-v003-event-webgl.loader.js": {
+      "bytes": 26983,
+      "sha256": "2a5d4b8d4730225e2fb6d83bf264f7660a66bd176818c73ee0cc7882e742e8a4"
+    },
+    "Build/simus-v003-event-webgl.framework.js": {
+      "bytes": 413420,
+      "sha256": "795fe7ac65029e5af65eac736d92feaeda75e8ca52d7768151ac6aea7efcfb96"
+    }
+  }
+}

@@ -22,8 +22,10 @@ assert.deepEqual(JSON.parse(await readFile(path.join(web,'src/lib/routes/data/v0
 const root=await mkdtemp(path.join(tmpdir(),'simus-v003-local-'));
 const data=path.join(root,'data');
 const run=(exe,args,env=process.env)=>new Promise((resolve,reject)=>{const c=spawn(exe,args,{cwd:repo,env,stdio:['ignore','pipe','pipe']});let out='';c.stdout.on('data',x=>out+=x);c.stderr.on('data',x=>out+=x);c.on('error',reject);c.on('exit',code=>{c.stdout.destroy();c.stderr.destroy();code===0?resolve(out):reject(Error(`${exe}: ${out}`));});});
-let server,pool,started=false;
-async function cleanup(){if(server&&server.exitCode===null){const done=once(server,'exit');server.kill();await done;}if(pool)await pool.end();if(started){await run(path.join(bin,'pg_ctl'),['-D',data,'-m','fast','-w','stop']);started=false;}}
+let server,pool,started=false,cleanupTask;
+// A shutdown signal and the server's exit both reach cleanup. Share one task so
+// neither can close the pool twice or interrupt the owned database shutdown.
+function cleanup(){return cleanupTask??=(async()=>{if(server&&server.exitCode===null){const done=once(server,'exit');server.kill();await done;}if(pool)await pool.end();if(started){await run(path.join(bin,'pg_ctl'),['-D',data,'-m','fast','-w','stop']);started=false;}})();}
 process.once('SIGINT',()=>cleanup().then(()=>process.exit()));process.once('SIGTERM',()=>cleanup().then(()=>process.exit()));
 try {
   console.log('Owned disposable directory:',root);

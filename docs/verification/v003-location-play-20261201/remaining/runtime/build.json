@@ -1,0 +1,20 @@
+{
+  "kind": "city-masterplan-v003-local-session",
+  "protocol_version": 1,
+  "map_version": "city-masterplan-v003-local-v1",
+  "path_versions": [
+    "city-masterplan-v003-plaza30-v1"
+  ],
+  "source_scene_sha256": "2c0d5223f2c66f1c788be0f04662305fcbc101e009c27c1b22db9e9b5aa9101e",
+  "npc_motion_enabled": true,
+  "route_validation_status": "unity_physics_passed",
+  "exhibition_ready": false,
+  "initial_memory_mb": 512,
+  "maximum_memory_mb": 2048,
+  "memory_growth": "geometric",
+  "run_in_background": true,
+  "building_transparency": false,
+  "opaque_camera_avoidance": true,
+  "event_walks": true,
+  "traffic_enabled": true
+}

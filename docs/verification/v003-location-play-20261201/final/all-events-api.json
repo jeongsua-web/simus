@@ -1,0 +1,613 @@
+{
+  "started_at": "2026-12-01T05:20:26.899Z",
+  "base": "http://127.0.0.1:3211",
+  "scope": "Real API/DB only; no renderer or physical-device claim",
+  "results": [
+    {
+      "code": "EXHIBITION_01",
+      "kind": "place",
+      "status": "PASS",
+      "arrival_ms": 8787,
+      "event_id": "ac98c979-d845-448f-aacd-2f7e5bdf809a",
+      "hidden_at_event": false,
+      "stop": [
+        77.279991,
+        0.140007,
+        39.999989
+      ],
+      "city": {
+        "happiness": 1,
+        "safety": 0,
+        "cleanliness": 3
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_02",
+      "kind": "place",
+      "status": "PASS",
+      "arrival_ms": 5156,
+      "event_id": "d7a616dc-2732-4e9d-a61a-edba99a35038",
+      "hidden_at_event": false,
+      "stop": [
+        45.649998,
+        0.140007,
+        41.999989
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 1,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_03",
+      "kind": "place",
+      "status": "PASS",
+      "arrival_ms": 49566,
+      "event_id": "cd8a382e-d5ba-4f67-8cf1-968022608c18",
+      "hidden_at_event": false,
+      "stop": [
+        -136.349991,
+        2.217129,
+        167.999985
+      ],
+      "city": {
+        "happiness": 2,
+        "safety": 1,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_04",
+      "kind": "place",
+      "status": "PASS",
+      "arrival_ms": 10894,
+      "event_id": "b7252ba4-e411-427e-9df1-f1da892c8837",
+      "hidden_at_event": false,
+      "stop": [
+        91.649979,
+        0.140007,
+        41.499996
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 1,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_05",
+      "kind": "encounter",
+      "status": "PASS",
+      "arrival_ms": 33543,
+      "event_id": "5493b585-21c5-43d9-85fe-525b00964920",
+      "hidden_at_event": false,
+      "stop": [
+        183.46487847683954,
+        0.9141450949308787,
+        108.0069771863012
+      ],
+      "encounter_distance_m": 1.2745314729515618,
+      "encounter_roles": [
+        "child"
+      ],
+      "encounter_frozen_through_result": true,
+      "city": {
+        "happiness": 2,
+        "safety": 1,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_06",
+      "kind": "encounter",
+      "status": "PASS",
+      "arrival_ms": 42306,
+      "event_id": "5f1da2a9-0580-4e40-b41a-c85967f08577",
+      "hidden_at_event": false,
+      "stop": [
+        185.27885365946523,
+        1.8008075635831948,
+        157.2655204041027
+      ],
+      "encounter_distance_m": 1.2732615594308336,
+      "encounter_roles": [
+        "citizen"
+      ],
+      "encounter_frozen_through_result": true,
+      "city": {
+        "happiness": 1,
+        "safety": 0,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_07",
+      "kind": "place",
+      "status": "PASS",
+      "arrival_ms": 23503,
+      "event_id": "2e4b1aa1-8bbd-44b9-bf77-4406a2c7fdde",
+      "hidden_at_event": false,
+      "stop": [
+        50.61794699999997,
+        0.13999,
+        -55.852535
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 2,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_08",
+      "kind": "entrance",
+      "status": "PASS",
+      "arrival_ms": 12522,
+      "event_id": "3836d7e9-ac85-4851-bfce-66c6493bda5c",
+      "hidden_at_event": true,
+      "stop": [
+        -10.699999,
+        0.140006,
+        33.999989
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 0,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_09",
+      "kind": "entrance",
+      "status": "PASS",
+      "arrival_ms": 30502,
+      "event_id": "6a360461-75fb-4b72-b24f-b174494e0de3",
+      "hidden_at_event": true,
+      "stop": [
+        167.999985,
+        0.477515,
+        83.749977
+      ],
+      "city": {
+        "happiness": 2,
+        "safety": 0,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_10",
+      "kind": "entrance",
+      "status": "PASS",
+      "arrival_ms": 24856,
+      "event_id": "6c41b204-f15a-4bfa-aae9-eb36adfdbfb6",
+      "hidden_at_event": true,
+      "stop": [
+        16.999998000000005,
+        2.174301999999999,
+        178.01498399999997
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 0,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_11",
+      "kind": "place",
+      "status": "PASS",
+      "arrival_ms": 26313,
+      "event_id": "6d54da06-3b9e-4af6-bb81-881cea084044",
+      "hidden_at_event": false,
+      "stop": [
+        122.520004,
+        0.139994,
+        -33.950302
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 0,
+        "cleanliness": 3
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_12",
+      "kind": "manual",
+      "status": "PASS",
+      "arrival_ms": 92,
+      "event_id": "5d8a6674-2f79-4029-9afd-dec673af2dab",
+      "hidden_at_event": false,
+      "stop": [
+        44.35,
+        0.202832,
+        65
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 0,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_13",
+      "kind": "place",
+      "status": "PASS",
+      "arrival_ms": 31055,
+      "event_id": "8cd87beb-e757-46b5-9170-284afa9ff64d",
+      "hidden_at_event": false,
+      "stop": [
+        183.266678,
+        0.770792,
+        100.042976
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 0,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_14",
+      "kind": "place",
+      "status": "PASS",
+      "arrival_ms": 38394,
+      "event_id": "4d2b6338-9566-41e4-a19b-b8c9400fbe0e",
+      "hidden_at_event": false,
+      "stop": [
+        210.653427,
+        0.140001,
+        5.000022
+      ],
+      "city": {
+        "happiness": 2,
+        "safety": 0,
+        "cleanliness": 3
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_15",
+      "kind": "entrance",
+      "status": "PASS",
+      "arrival_ms": 12379,
+      "event_id": "e476e5ff-3d9e-4db6-9618-cda61f89975b",
+      "hidden_at_event": true,
+      "stop": [
+        -10.699999,
+        0.140006,
+        33.999989
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 0,
+        "cleanliness": 1
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_16",
+      "kind": "encounter",
+      "status": "PASS",
+      "arrival_ms": 50498,
+      "event_id": "93d41ffa-5d5c-453e-ae61-85b743fe09e1",
+      "hidden_at_event": false,
+      "stop": [
+        -100.36290872898384,
+        0.29712744924119283,
+        -104.39740339242852
+      ],
+      "encounter_distance_m": 1.1437655964925382,
+      "encounter_roles": [
+        "carrier"
+      ],
+      "encounter_frozen_through_result": true,
+      "city": {
+        "happiness": 2,
+        "safety": 0,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_17",
+      "kind": "place",
+      "status": "PASS",
+      "arrival_ms": 5199,
+      "event_id": "e5586670-6d3e-4427-bd5e-0a197a1051fa",
+      "hidden_at_event": false,
+      "stop": [
+        26.519999,
+        0.18687099999999998,
+        64.99691
+      ],
+      "city": {
+        "happiness": 3,
+        "safety": 0,
+        "cleanliness": 1
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_18",
+      "kind": "encounter",
+      "status": "PASS",
+      "arrival_ms": 39093,
+      "event_id": "834ffe9f-056d-42fe-b7a2-c6ea8fd5e14a",
+      "hidden_at_event": false,
+      "stop": [
+        185.45674309125613,
+        0.139995,
+        -25.798894746477163
+      ],
+      "encounter_distance_m": 1.2857006436956044,
+      "encounter_roles": [
+        "cat"
+      ],
+      "encounter_frozen_through_result": true,
+      "city": {
+        "happiness": 1,
+        "safety": 0,
+        "cleanliness": 1
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_19",
+      "kind": "entrance",
+      "status": "PASS",
+      "arrival_ms": 38297,
+      "event_id": "109f9e5d-7169-4803-91b4-9d6d2b6e8177",
+      "hidden_at_event": true,
+      "stop": [
+        192.350006,
+        1.364023,
+        132.999969
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 0,
+        "cleanliness": 3
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_20",
+      "kind": "place",
+      "status": "PASS",
+      "arrival_ms": 65063,
+      "event_id": "06e7f827-4241-451a-82ca-ee65ee306485",
+      "hidden_at_event": false,
+      "stop": [
+        -165.34997599999994,
+        3.9261819999999994,
+        244.499924
+      ],
+      "city": {
+        "happiness": 2,
+        "safety": 0,
+        "cleanliness": 1
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_21",
+      "kind": "encounter",
+      "status": "PASS",
+      "arrival_ms": 16586,
+      "event_id": "b6307f3c-b76c-42a9-92ad-cbbf955fc9b9",
+      "hidden_at_event": false,
+      "stop": [
+        78.17050144955628,
+        0.140002,
+        9.099152119171727
+      ],
+      "encounter_distance_m": 0.19969444198471917,
+      "encounter_roles": [
+        "citizen",
+        "citizen"
+      ],
+      "encounter_frozen_through_result": true,
+      "city": {
+        "happiness": 0,
+        "safety": 3,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_22",
+      "kind": "encounter",
+      "status": "PASS",
+      "arrival_ms": 23154,
+      "event_id": "54ff7967-16ff-491b-98f0-919784a7e920",
+      "hidden_at_event": false,
+      "stop": [
+        19.026810668428944,
+        2.028513014140265,
+        169.9157213694164
+      ],
+      "encounter_distance_m": 1.3243661837629621,
+      "encounter_roles": [
+        "citizen"
+      ],
+      "encounter_frozen_through_result": true,
+      "city": {
+        "happiness": 0,
+        "safety": 0,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_23",
+      "kind": "entrance",
+      "status": "PASS",
+      "arrival_ms": 17018,
+      "event_id": "44f0c1c1-7ebd-41a7-ab13-455d5700eab6",
+      "hidden_at_event": true,
+      "stop": [
+        53.949997,
+        0.139998,
+        -12.249997
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 0,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_24",
+      "kind": "place",
+      "status": "PASS",
+      "arrival_ms": 48979,
+      "event_id": "bb2e92cd-7d49-4962-b94b-82e67ae135bc",
+      "hidden_at_event": false,
+      "stop": [
+        187.390656,
+        2.566669999999995,
+        199.81300399999972
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 0,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_25",
+      "kind": "place",
+      "status": "PASS",
+      "arrival_ms": 19074,
+      "event_id": "f5ab6b56-bdfa-480d-bc38-869dcf0f212c",
+      "hidden_at_event": false,
+      "stop": [
+        145.6499479999999,
+        0.140007,
+        41.49998500000001
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 3,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_26",
+      "kind": "manual",
+      "status": "PASS",
+      "arrival_ms": 53,
+      "event_id": "13db8bae-2e9e-4325-b96e-7bc3bd35e75c",
+      "hidden_at_event": false,
+      "stop": [
+        44.35,
+        0.202832,
+        65
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 1,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_27",
+      "kind": "road",
+      "status": "PASS",
+      "arrival_ms": 37502,
+      "event_id": "3ab71c28-8c1b-4012-adc7-5bbed6de0ee2",
+      "hidden_at_event": false,
+      "stop": [
+        97.520683,
+        0.139984,
+        -89.443779
+      ],
+      "distance_from_hazard_m": 3.129823576332214,
+      "city": {
+        "happiness": 0,
+        "safety": 2,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_28",
+      "kind": "road",
+      "status": "PASS",
+      "arrival_ms": 32324,
+      "event_id": "def3256f-d7bb-4b9a-a1cc-c63a61a931a3",
+      "hidden_at_event": false,
+      "stop": [
+        137.415985,
+        0.139991,
+        -51.111996
+      ],
+      "distance_from_hazard_m": 3.0387606169176973,
+      "city": {
+        "happiness": 0,
+        "safety": 1,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_29",
+      "kind": "entrance",
+      "status": "PASS",
+      "arrival_ms": 42719,
+      "event_id": "54d99e05-d21c-46f0-881e-f9807a6acaed",
+      "hidden_at_event": true,
+      "stop": [
+        -176.999985,
+        0.722005,
+        28.039997
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 2,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_30",
+      "kind": "plaza",
+      "status": "PASS",
+      "arrival_ms": 9817,
+      "event_id": "1f937364-590f-4869-893b-13b992d29014",
+      "hidden_at_event": false,
+      "stop": [
+        44.35,
+        0.40258618123107276,
+        78.40070711869225
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 3,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    }
+  ],
+  "completed_at": "2026-12-01T05:22:56.222Z",
+  "passed": 30,
+  "failed": 0
+}

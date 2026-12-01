@@ -1,0 +1,30 @@
+{
+  "index.html": {
+    "bytes": 1552,
+    "sha256": "3dc3b3a3f1f8f0655f04e88c1c8310e51af4d3c7043783bb094f9ef9b05b3f12"
+  },
+  "build.json": {
+    "bytes": 631,
+    "sha256": "5abba77fe4c0a38e0a8e6d27593b8ba7d6b91d2ec2f0a2669f0f2302f9019899"
+  },
+  "bridge.js": {
+    "bytes": 6305,
+    "sha256": "742e9dd12f81a6fe9a4e232f8653ff3305cac990fcd8f3fcce4285e7552e8502"
+  },
+  "Build/webgl.loader.js": {
+    "bytes": 26983,
+    "sha256": "47a98b81103e83b12692093432b64bfdfbffcdcd9d3d526c7eff8d00353d5765"
+  },
+  "Build/webgl.framework.js": {
+    "bytes": 413420,
+    "sha256": "e2070f68292d4033784434f011f7c483f9519f7b1bcfa585cf43934efff06dc2"
+  },
+  "Build/webgl.wasm": {
+    "bytes": 28733288,
+    "sha256": "270e2cb0092aa1af84d2a8c37474bded43046f0cf08c474e33957931c001a00f"
+  },
+  "Build/webgl.data": {
+    "bytes": 188540195,
+    "sha256": "2558e0043f5344b6e54db71088cd3088b996e2d40d80d3a9f281d5257248c6f0"
+  }
+}

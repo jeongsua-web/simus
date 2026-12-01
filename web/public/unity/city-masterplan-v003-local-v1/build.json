@@ -14,6 +14,7 @@
   "memory_growth": "geometric",
   "run_in_background": true,
   "building_transparency": false,
+  "opaque_camera_avoidance": true,
   "event_walks": true,
   "traffic_enabled": true
 }

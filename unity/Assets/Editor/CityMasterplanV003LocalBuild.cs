@@ -133,26 +133,71 @@ public static class CityMasterplanV003LocalBuild
     {
         var folder = "Assets/SIMUS/Art/characters/" + assetFolder;
         var modelPath = folder + "/models/" + modelName + ".fbx";
+        // A hydrated importer remap can otherwise retain a cached null material
+        // from an earlier incomplete validation checkout.
+        AssetDatabase.ImportAsset(modelPath, ImportAssetOptions.ForceUpdate);
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
         var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(folder + "/animations/" + controllerName + ".controller");
         if (prefab == null || controller == null) throw new InvalidOperationException("Missing encounter model or controller for " + assetFolder);
         var root = new GameObject("SIMUS " + assetFolder);
+        var visual = new GameObject("Encounter visual axes").transform;
+        visual.SetParent(root.transform, false);
         var model = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-        model.transform.SetParent(root.transform, false);
-        var renderers = model.GetComponentsInChildren<Renderer>();
-        var bounds = renderers[0].bounds;
-        foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
-        model.transform.localScale *= height / bounds.size.y;
-        bounds = renderers[0].bounds;
-        foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
-        model.transform.position -= new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+        model.transform.SetParent(visual, false);
         var animator = model.GetComponent<Animator>();
         if (animator == null) animator = model.AddComponent<Animator>();
         if (animator.avatar == null) animator.avatar = AssetDatabase.LoadAllAssetsAtPath(modelPath).OfType<Avatar>().FirstOrDefault();
         animator.runtimeAnimatorController = controller;
         animator.applyRootMotion = false;
+        animator.Rebind();
+        animator.Update(0);
+        if (animator.avatar != null && animator.avatar.isHuman)
+        {
+            var upright = root.AddComponent<EncounterUpright>();
+            upright.visual = visual;
+            upright.animator = animator;
+            var bodyUp = animator.GetBoneTransform(HumanBodyBones.Head).position -
+                animator.GetBoneTransform(HumanBodyBones.LeftFoot).position;
+            // Correct only a horizontal rig axis, preserving the authored pose.
+            // The extra parent is outside the Animator's bindings and survives Rebind.
+            if (Mathf.Abs(bodyUp.y) < bodyUp.magnitude * .5f)
+            {
+                var axis = Mathf.Abs(bodyUp.z) >= Mathf.Abs(bodyUp.x)
+                    ? Vector3.forward * Mathf.Sign(bodyUp.z) : Vector3.right * Mathf.Sign(bodyUp.x);
+                visual.localRotation = Quaternion.FromToRotation(axis, Vector3.up);
+            }
+        }
+        var bounds = AnimatedBounds(model);
+        visual.localScale *= height / bounds.size.y;
+        bounds = AnimatedBounds(model);
+        visual.position -= new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
         root.SetActive(false);
         return root;
+    }
+
+    private static Bounds AnimatedBounds(GameObject model)
+    {
+        var result = new Bounds();
+        var initialized = false;
+        foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+        {
+            if (renderer is SkinnedMeshRenderer skin)
+            {
+                var mesh = new Mesh();
+                skin.BakeMesh(mesh);
+                foreach (var vertex in mesh.vertices)
+                {
+                    var point = skin.transform.TransformPoint(vertex);
+                    if (!initialized) { result = new Bounds(point, Vector3.zero); initialized = true; }
+                    else result.Encapsulate(point);
+                }
+                UnityEngine.Object.DestroyImmediate(mesh);
+            }
+            else if (!initialized) { result = renderer.bounds; initialized = true; }
+            else result.Encapsulate(renderer.bounds);
+        }
+        if (!initialized || result.size.y <= .001f) throw new InvalidOperationException("Encounter model has no measurable animated height.");
+        return result;
     }
 
     public static void AuditTraffic()
@@ -191,6 +236,7 @@ public static class CityMasterplanV003LocalBuild
         // Keep facades solid, including while following a participant.
         follow.enableBuildingTransparency = false;
         follow.contextBuildingFade = false;
+        follow.avoidOpaqueBuildingOcclusion = true;
         follow.occlusionShader = null;
         var bridge = new GameObject("SIMUS Web Bridge").AddComponent<WebCityBridge>();
         bridge.mapVersion = MapVersion;
@@ -232,7 +278,8 @@ public static class CityMasterplanV003LocalBuild
                 ["route_validation_status"] = "unity_physics_passed", ["exhibition_ready"] = false,
                 ["initial_memory_mb"] = 512, ["maximum_memory_mb"] = 2048,
                 ["memory_growth"] = "geometric", ["run_in_background"] = true,
-                ["building_transparency"] = false, ["event_walks"] = true, ["traffic_enabled"] = true
+                ["building_transparency"] = false, ["opaque_camera_avoidance"] = true,
+                ["event_walks"] = true, ["traffic_enabled"] = true
             }.ToString());
         }
         finally

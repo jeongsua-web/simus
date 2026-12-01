@@ -1,0 +1,440 @@
+{
+  "base": "http://127.0.0.1:3211",
+  "sid": "16000000-0000-0000-0000-000000000001",
+  "started_at": "2026-12-01T04:23:42.422Z",
+  "samples": [
+    {
+      "elapsed_ms": 204,
+      "phase": "GUIDING"
+    },
+    {
+      "elapsed_ms": 754,
+      "phase": "GUIDING"
+    },
+    {
+      "elapsed_ms": 1425,
+      "phase": "GUIDING"
+    },
+    {
+      "elapsed_ms": 2021,
+      "phase": "GUIDING"
+    },
+    {
+      "elapsed_ms": 2551,
+      "phase": "GUIDING"
+    },
+    {
+      "elapsed_ms": 3114,
+      "phase": "GUIDING"
+    },
+    {
+      "elapsed_ms": 3642,
+      "phase": "GUIDING"
+    },
+    {
+      "elapsed_ms": 4314,
+      "phase": "GUIDING"
+    },
+    {
+      "elapsed_ms": 4874,
+      "phase": "GUIDING"
+    },
+    {
+      "elapsed_ms": 5416,
+      "phase": "GUIDING"
+    },
+    {
+      "elapsed_ms": 5953,
+      "phase": "GUIDING"
+    },
+    {
+      "elapsed_ms": 6488,
+      "phase": "GUIDING"
+    },
+    {
+      "elapsed_ms": 7030,
+      "phase": "GUIDING"
+    },
+    {
+      "elapsed_ms": 7691,
+      "phase": "GUIDING"
+    },
+    {
+      "elapsed_ms": 8228,
+      "phase": "GUIDING"
+    },
+    {
+      "elapsed_ms": 8850,
+      "phase": "GUIDING"
+    },
+    {
+      "elapsed_ms": 9421,
+      "phase": "GUIDING"
+    },
+    {
+      "elapsed_ms": 9999,
+      "phase": "ACTIVE"
+    }
+  ],
+  "arrival_observed_ms": 9999,
+  "authoritative_travel_ms": 9573,
+  "stop_distance_to_interaction_m": 0.5993670339223546,
+  "result_wait_observed_ms": 2516,
+  "resumed_server_motion_distance_m": 4.127200000000009,
+  "idle": {
+    "session_id": "16000000-0000-0000-0000-000000000001",
+    "status": "RUNNING",
+    "server_time": "2026-12-01T04:23:42.846Z",
+    "freeze_at": "2026-12-01T16:08:13.088Z",
+    "map_version": "city-masterplan-v003-local-v1",
+    "path_version": "city-masterplan-v003-plaza30-v1",
+    "motion_time": "2026-12-01T04:23:42.846Z",
+    "frozen": false,
+    "npcs": [
+      {
+        "epoch": "2026-12-01T13:23:42.656938+09:00",
+        "motion": {
+          "loop": false,
+          "points": [
+            [
+              44.35,
+              0.202832,
+              65
+            ],
+            [
+              44.35,
+              0.202832,
+              65
+            ]
+          ],
+          "speed_mps": 0,
+          "map_version": "city-masterplan-v003-local-v1",
+          "path_version": "city-masterplan-v003-plaza30-v1",
+          "revision": 1
+        },
+        "npc_id": "c40c14ab-eb59-4fd4-b01a-529b88f85972",
+        "glasses_id": "none",
+        "character_id": "npc_01"
+      }
+    ],
+    "event_walks": true
+  },
+  "moving": {
+    "session_id": "16000000-0000-0000-0000-000000000001",
+    "status": "RUNNING",
+    "server_time": "2026-12-01T04:23:45.177Z",
+    "freeze_at": "2026-12-01T16:08:13.088Z",
+    "map_version": "city-masterplan-v003-local-v1",
+    "path_version": "city-masterplan-v003-plaza30-v1",
+    "motion_time": "2026-12-01T04:23:45.177Z",
+    "frozen": false,
+    "npcs": [
+      {
+        "epoch": "2026-12-01T04:23:45.056Z",
+        "motion": {
+          "loop": false,
+          "points": [
+            [
+              44.35,
+              0.202832,
+              65
+            ],
+            [
+              44.35,
+              0.301893,
+              72
+            ],
+            [
+              44.35,
+              0.412014,
+              79
+            ]
+          ],
+          "speed_mps": 1.4,
+          "map_version": "city-masterplan-v003-local-v1",
+          "path_version": "city-masterplan-v003-plaza30-v1",
+          "revision": 2
+        },
+        "npc_id": "c40c14ab-eb59-4fd4-b01a-529b88f85972",
+        "glasses_id": "none",
+        "character_id": "npc_01"
+      }
+    ],
+    "event_walks": true
+  },
+  "active": {
+    "plaza_completed": false,
+    "situations_remaining": 30,
+    "phase": "ACTIVE",
+    "can_start": false,
+    "server_time": "2026-12-01T04:23:55.002Z",
+    "waiting_since": "2026-12-01T04:23:42.656Z",
+    "deadline_at": null,
+    "guidance_at": null,
+    "event": {
+      "id": "62d9f78e-6503-47dd-83de-0a4603062a64",
+      "status": "ACTIVE",
+      "place_id": "EXHIBITION_30",
+      "entry_seq": "1",
+      "session_id": "16000000-0000-0000-0000-000000000001",
+      "started_at": "2026-12-01T13:23:54.629+09:00",
+      "completed_at": null,
+      "situation_id": "30000000-0000-0000-0000-000000000030",
+      "trigger_kind": "LOCATION",
+      "participant_id": "860b1dec-41b9-440b-97e4-d37722288b88",
+      "situation": {
+        "session_id": "16000000-0000-0000-0000-000000000001",
+        "id": "30000000-0000-0000-0000-000000000030",
+        "code": "EXHIBITION_30",
+        "title": "도시 광장에서 정체불명의 상자를 발견했다",
+        "body": "도시 광장에서 정체불명의 상자를 발견했다",
+        "display_order": 30,
+        "event_location": {
+          "place_id": "EXHIBITION_30",
+          "map_version": "city-masterplan-v003-local-v1",
+          "point": [
+            44.35,
+            0.412014,
+            79
+          ],
+          "radius_m": 0.6
+        },
+        "is_generic": false,
+        "choices": [
+          {
+            "id": "40000000-0000-0000-0000-000000000301",
+            "label": "경찰에 신고한다.",
+            "display_order": 1
+          },
+          {
+            "id": "40000000-0000-0000-0000-000000000302",
+            "label": "사람들이 가까이 가지 못하게 한다.",
+            "display_order": 2
+          },
+          {
+            "id": "40000000-0000-0000-0000-000000000303",
+            "label": "일단 열어본다.",
+            "display_order": 3
+          }
+        ]
+      }
+    },
+    "overdue_since": null,
+    "overdue": false
+  },
+  "stopped": {
+    "session_id": "16000000-0000-0000-0000-000000000001",
+    "status": "RUNNING",
+    "server_time": "2026-12-01T04:23:55.052Z",
+    "freeze_at": "2026-12-01T16:08:13.088Z",
+    "map_version": "city-masterplan-v003-local-v1",
+    "path_version": "city-masterplan-v003-plaza30-v1",
+    "motion_time": "2026-12-01T04:23:55.052Z",
+    "frozen": false,
+    "npcs": [
+      {
+        "epoch": "2026-12-01T04:23:54.629Z",
+        "motion": {
+          "loop": false,
+          "points": [
+            [
+              44.35,
+              0.40258618123107276,
+              78.40070711869225
+            ],
+            [
+              44.35,
+              0.40258618123107276,
+              78.40070711869225
+            ]
+          ],
+          "speed_mps": 0,
+          "map_version": "city-masterplan-v003-local-v1",
+          "path_version": "city-masterplan-v003-plaza30-v1",
+          "revision": 3,
+          "freeze_at": "2026-12-01T04:23:54.629Z"
+        },
+        "npc_id": "c40c14ab-eb59-4fd4-b01a-529b88f85972",
+        "glasses_id": "none",
+        "character_id": "npc_01",
+        "hidden": false
+      }
+    ],
+    "event_walks": true
+  },
+  "still": {
+    "session_id": "16000000-0000-0000-0000-000000000001",
+    "status": "RUNNING",
+    "server_time": "2026-12-01T04:23:59.070Z",
+    "freeze_at": "2026-12-01T16:08:13.088Z",
+    "map_version": "city-masterplan-v003-local-v1",
+    "path_version": "city-masterplan-v003-plaza30-v1",
+    "motion_time": "2026-12-01T04:23:59.070Z",
+    "frozen": false,
+    "npcs": [
+      {
+        "epoch": "2026-12-01T04:23:54.629Z",
+        "motion": {
+          "loop": false,
+          "points": [
+            [
+              44.35,
+              0.40258618123107276,
+              78.40070711869225
+            ],
+            [
+              44.35,
+              0.40258618123107276,
+              78.40070711869225
+            ]
+          ],
+          "speed_mps": 0,
+          "map_version": "city-masterplan-v003-local-v1",
+          "path_version": "city-masterplan-v003-plaza30-v1",
+          "revision": 3,
+          "freeze_at": "2026-12-01T04:23:54.629Z"
+        },
+        "npc_id": "c40c14ab-eb59-4fd4-b01a-529b88f85972",
+        "glasses_id": "none",
+        "character_id": "npc_01",
+        "hidden": false
+      }
+    ],
+    "event_walks": true
+  },
+  "choice": {
+    "record_id": "4839044e-d8db-45e7-9851-040d592ac851",
+    "state_version": "2",
+    "replayed": false,
+    "city": {
+      "happiness": 0,
+      "safety": 3,
+      "cleanliness": 0
+    }
+  },
+  "result": {
+    "outcome": {
+      "record_id": "4839044e-d8db-45e7-9851-040d592ac851",
+      "state_version": "2",
+      "city": {
+        "happiness": 0,
+        "safety": 3,
+        "cleanliness": 0
+      }
+    },
+    "plaza_completed": true,
+    "situations_remaining": 29,
+    "phase": "RESULT",
+    "can_start": false,
+    "server_time": "2026-12-01T04:24:00.158Z",
+    "waiting_since": "2026-12-01T04:23:42.656Z",
+    "deadline_at": null,
+    "guidance_at": null,
+    "event": {
+      "id": "62d9f78e-6503-47dd-83de-0a4603062a64",
+      "status": "ACTIVE",
+      "place_id": "EXHIBITION_30",
+      "entry_seq": "1",
+      "session_id": "16000000-0000-0000-0000-000000000001",
+      "started_at": "2026-12-01T13:23:54.629+09:00",
+      "completed_at": null,
+      "situation_id": "30000000-0000-0000-0000-000000000030",
+      "trigger_kind": "LOCATION",
+      "participant_id": "860b1dec-41b9-440b-97e4-d37722288b88",
+      "situation": {
+        "session_id": "16000000-0000-0000-0000-000000000001",
+        "id": "30000000-0000-0000-0000-000000000030",
+        "code": "EXHIBITION_30",
+        "title": "도시 광장에서 정체불명의 상자를 발견했다",
+        "body": "도시 광장에서 정체불명의 상자를 발견했다",
+        "display_order": 30,
+        "event_location": {
+          "place_id": "EXHIBITION_30",
+          "map_version": "city-masterplan-v003-local-v1",
+          "point": [
+            44.35,
+            0.412014,
+            79
+          ],
+          "radius_m": 0.6
+        },
+        "is_generic": false,
+        "choices": [
+          {
+            "id": "40000000-0000-0000-0000-000000000301",
+            "label": "경찰에 신고한다.",
+            "display_order": 1
+          },
+          {
+            "id": "40000000-0000-0000-0000-000000000302",
+            "label": "사람들이 가까이 가지 못하게 한다.",
+            "display_order": 2
+          },
+          {
+            "id": "40000000-0000-0000-0000-000000000303",
+            "label": "일단 열어본다.",
+            "display_order": 3
+          }
+        ]
+      }
+    },
+    "overdue_since": null,
+    "overdue": false
+  },
+  "resumed": {
+    "session_id": "16000000-0000-0000-0000-000000000001",
+    "status": "RUNNING",
+    "server_time": "2026-12-01T04:24:03.838Z",
+    "freeze_at": "2026-12-01T16:08:13.088Z",
+    "map_version": "city-masterplan-v003-local-v1",
+    "path_version": "city-masterplan-v003-plaza30-v1",
+    "motion_time": "2026-12-01T04:24:03.838Z",
+    "frozen": false,
+    "npcs": [
+      {
+        "epoch": "2026-12-01T04:24:03.161Z",
+        "motion": {
+          "loop": true,
+          "points": [
+            [
+              44.35,
+              0.40258618123107276,
+              78.40070711869225
+            ],
+            [
+              44.35,
+              0.301893,
+              72
+            ],
+            [
+              44.35,
+              0.202832,
+              65
+            ],
+            [
+              44.35,
+              0.301893,
+              72
+            ]
+          ],
+          "speed_mps": 1.4,
+          "map_version": "city-masterplan-v003-local-v1",
+          "path_version": "city-masterplan-v003-plaza30-v1",
+          "revision": 4
+        },
+        "npc_id": "c40c14ab-eb59-4fd4-b01a-529b88f85972",
+        "glasses_id": "none",
+        "character_id": "npc_01"
+      }
+    ],
+    "event_walks": true
+  },
+  "completed_at": "2026-12-01T04:24:08.169Z",
+  "ledger": {
+    "state_version": "2",
+    "happiness": 0,
+    "safety": 3,
+    "cleanliness": 0,
+    "event_records": 1
+  }
+}

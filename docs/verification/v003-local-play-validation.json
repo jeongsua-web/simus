@@ -1,7 +1,9 @@
 {
+  "verified_at": "2026-12-01",
+  "scope": "30 actual API/DB scenarios, previous 30 next-situation UI flow, and four representative final WebGL location visuals; physical phones and full location visual acceptance remain pending",
   "map_version": "city-masterplan-v003-local-v1",
   "path_version": "city-masterplan-v003-plaza30-v1",
-  "source_scene_sha256": "4b4e5dfbbf51b0754dd3de7435af67ef4670582994e7cf9cc10b7091123f6c27",
+  "source_scene_sha256": "2c0d5223f2c66f1c788be0f04662305fcbc101e009c27c1b22db9e9b5aa9101e",
   "route_points": [
     [
       44.35,
@@ -21,10 +23,100 @@
   ],
   "api": {
     "status": "PASS",
-    "evidence": "docs/verification/v003-local-api-evidence.json"
+    "scenario_count": 30,
+    "evidence": "docs/verification/v003-location-play-20261201/final/all-events-api.json"
   },
   "browser": {
-    "status": "FAIL",
-    "evidence": "docs/verification/v003-local-qa.md"
+    "status": "PASS",
+    "evidence": "docs/verification/v003-all-events-20261130.md",
+    "result_reload_restored": true,
+    "canvas_click_required": false,
+    "completed_situations": [
+      "EXHIBITION_01",
+      "EXHIBITION_02",
+      "EXHIBITION_03",
+      "EXHIBITION_04",
+      "EXHIBITION_05",
+      "EXHIBITION_06",
+      "EXHIBITION_07",
+      "EXHIBITION_08",
+      "EXHIBITION_09",
+      "EXHIBITION_10",
+      "EXHIBITION_11",
+      "EXHIBITION_12",
+      "EXHIBITION_13",
+      "EXHIBITION_14",
+      "EXHIBITION_15",
+      "EXHIBITION_16",
+      "EXHIBITION_17",
+      "EXHIBITION_18",
+      "EXHIBITION_19",
+      "EXHIBITION_20",
+      "EXHIBITION_21",
+      "EXHIBITION_22",
+      "EXHIBITION_23",
+      "EXHIBITION_24",
+      "EXHIBITION_25",
+      "EXHIBITION_26",
+      "EXHIBITION_27",
+      "EXHIBITION_28",
+      "EXHIBITION_29",
+      "EXHIBITION_30"
+    ],
+    "scenario_count": 30,
+    "visible_choices": 91,
+    "mobile_viewport": [
+      390,
+      844
+    ],
+    "all_completed_reload_restored": true
+  },
+  "exhibition_approved": false,
+  "mobile_verified": false,
+  "mobile_layout_verified": true,
+  "location_rendering_followup": {
+    "date": "2026-12-01",
+    "status": "PASS_REPRESENTATIVE_RENDERING",
+    "unity_tests": {
+      "passed": 14,
+      "failed": 0,
+      "evidence": "docs/verification/v003-location-play-20261201/final/unity-tests.xml"
+    },
+    "web_tests": {
+      "passed": 22,
+      "failed": 0
+    },
+    "actual_api": {
+      "passed": 30,
+      "failed": 0,
+      "evidence": "docs/verification/v003-location-play-20261201/final/all-events-api.json",
+      "includes_encounter_freeze": true
+    },
+    "runtime_installed": true,
+    "runtime_hash_verification": {
+      "disk": true,
+      "http": true,
+      "files": 7
+    },
+    "final_rendered_situations": [
+      "EXHIBITION_05",
+      "EXHIBITION_16",
+      "EXHIBITION_18",
+      "EXHIBITION_28"
+    ],
+    "earlier_candidate_rendered_situations": [
+      "EXHIBITION_08",
+      "EXHIBITION_27"
+    ],
+    "source_scene_unchanged": true,
+    "remaining": [
+      "All additional location routes visual acceptance",
+      "Physical phone performance",
+      "Production load testing",
+      "Exhibition approval"
+    ],
+    "exhibition_approved": false,
+    "physical_phone_verified": false,
+    "report": "docs/verification/v003-location-play-20261201.md"
   }
 }

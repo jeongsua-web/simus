@@ -1,0 +1,11 @@
+{
+  "status": "IN_PROGRESS_SPEED_REGRESSION_FOUND",
+  "map_version": "city-masterplan-v003-local-v1",
+  "production_location_approval": ["EXHIBITION_30"],
+  "unity_tests": {"passed": 36, "failed": 0},
+  "finding": "NPC separation capped presentation travel at 2.8m/s while local routes ran at 4x speed. ACTIVE dialogue appeared before actor caught up.",
+  "previous_observations_provisional": [1, 2, 3],
+  "runtime_visual_recheck_pending": true,
+  "physical_phone_verified": false,
+  "exhibition_approved": false
+}

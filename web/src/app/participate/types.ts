@@ -18,12 +18,13 @@ export type Profile = { character_id: string; glasses_id: string; nickname: stri
 export type ApiError = { error?: { code?: string; message?: string } };
 
 export type EventState = {
-  phase: "WAITING" | "GUIDING" | "ACTIVE" | "CLOSED";
+  phase: "WAITING" | "GUIDING" | "ACTIVE" | "RESULT" | "CLOSED";
   can_start: boolean;
   plaza_completed?: boolean;
   situations_remaining?: number;
   test_situations?: { id: string; code: string; title: string }[];
   speed_multiplier?: NpcSpeedMultiplier;
+  outcome?: { city: { happiness: number; safety: number; cleanliness: number } };
   server_time: string;
   waiting_since: string | null;
   deadline_at: string | null;

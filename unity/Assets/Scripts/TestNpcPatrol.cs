@@ -14,6 +14,7 @@ namespace Simus
         private void Awake()
         {
             if (GetComponent<NpcGrounding>() == null) gameObject.AddComponent<NpcGrounding>();
+            if (GetComponent<NpcCrowdAvoidance>() == null) gameObject.AddComponent<NpcCrowdAvoidance>();
         }
 
         private void Update()

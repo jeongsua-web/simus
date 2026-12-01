@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="14" result="Passed" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-01 04:16:50Z" end-time="2026-12-01 04:16:57Z" duration="6.7894013">
+  <test-suite type="TestSuite" id="1000" name="unity" fullname="unity" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-01 04:16:50Z" end-time="2026-12-01 04:16:57Z" duration="6.789401" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1020" name="SIMUS.City.Tests.dll" fullname="/private/tmp/simus_v003_camera_validation/Library/ScriptAssemblies/SIMUS.City.Tests.dll" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-01 04:16:50Z" end-time="2026-12-01 04:16:57Z" duration="6.778771" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="92392" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1021" name="Simus" fullname="Simus" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-01 04:16:50Z" end-time="2026-12-01 04:16:57Z" duration="6.778163" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1022" name="City" fullname="Simus.City" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-01 04:16:50Z" end-time="2026-12-01 04:16:57Z" duration="6.777980" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1023" name="Tests" fullname="Simus.City.Tests" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-01 04:16:50Z" end-time="2026-12-01 04:16:57Z" duration="6.777755" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1001" name="Phase8CameraTests" fullname="Simus.City.Tests.Phase8CameraTests" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-01 04:16:50Z" end-time="2026-12-01 04:16:57Z" duration="6.776942" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="1009" name="AnimatedHumanoidEncounterStaysUpright" fullname="Simus.City.Tests.Phase8CameraTests.AnimatedHumanoidEncounterStaysUpright" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-01 04:16:50Z" end-time="2026-12-01 04:16:50Z" duration="0.590080" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1007" name="AnimatedHumanoidEncounterStaysUpright(&quot;crying_child_v001&quot;,&quot;SIMUS_NPC_CryingChild&quot;,&quot;CryingChild&quot;,1.06f)" fullname="Simus.City.Tests.Phase8CameraTests.AnimatedHumanoidEncounterStaysUpright(&quot;crying_child_v001&quot;,&quot;SIMUS_NPC_CryingChild&quot;,&quot;CryingChild&quot;,1.06f)" methodname="AnimatedHumanoidEncounterStaysUpright" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="1187061466" result="Passed" start-time="2026-12-01 04:16:50Z" end-time="2026-12-01 04:16:50Z" duration="0.322436" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Importer(FBXImporter) generated inconsistent result for asset(guid:6fca0cada76429745ad0a68e030b0bb1) "Assets/SIMUS/Art/characters/crying_child_v001/models/SIMUS_NPC_CryingChild.fbx"
+]]></output>
+                </test-case>
+                <test-case id="1008" name="AnimatedHumanoidEncounterStaysUpright(&quot;heavy_carrier_v001&quot;,&quot;SIMUS_NPC_HeavyCarrier&quot;,&quot;HeavyCarrier&quot;,1.7f)" fullname="Simus.City.Tests.Phase8CameraTests.AnimatedHumanoidEncounterStaysUpright(&quot;heavy_carrier_v001&quot;,&quot;SIMUS_NPC_HeavyCarrier&quot;,&quot;HeavyCarrier&quot;,1.7f)" methodname="AnimatedHumanoidEncounterStaysUpright" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="1631005709" result="Passed" start-time="2026-12-01 04:16:50Z" end-time="2026-12-01 04:16:50Z" duration="0.262080" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Importer(FBXImporter) generated inconsistent result for asset(guid:8830ae98214050d4ebabe853774e5639) "Assets/SIMUS/Art/characters/heavy_carrier_v001/models/SIMUS_NPC_HeavyCarrier.fbx"
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="1002" name="ContextFadeIsOptInForExistingCameraScenes" fullname="Simus.City.Tests.Phase8CameraTests.ContextFadeIsOptInForExistingCameraScenes" methodname="ContextFadeIsOptInForExistingCameraScenes" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="480219379" result="Passed" start-time="2026-12-01 04:16:50Z" end-time="2026-12-01 04:16:50Z" duration="0.005526" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1018" name="DisablingRevealRestoresVisibilityAndPreservesOtherPropertyBlockValues" fullname="Simus.City.Tests.Phase8CameraTests.DisablingRevealRestoresVisibilityAndPreservesOtherPropertyBlockValues" methodname="DisablingRevealRestoresVisibilityAndPreservesOtherPropertyBlockValues" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="1872968175" result="Passed" start-time="2026-12-01 04:16:50Z" end-time="2026-12-01 04:16:51Z" duration="0.260899" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1013" name="EncounterMaterialsResolveWithoutErrorShader" fullname="Simus.City.Tests.Phase8CameraTests.EncounterMaterialsResolveWithoutErrorShader" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-01 04:16:51Z" end-time="2026-12-01 04:16:52Z" duration="1.198384" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1010" name="EncounterMaterialsResolveWithoutErrorShader(&quot;crying_child_v001&quot;,&quot;SIMUS_NPC_CryingChild&quot;,&quot;CryingChild&quot;,1.06f)" fullname="Simus.City.Tests.Phase8CameraTests.EncounterMaterialsResolveWithoutErrorShader(&quot;crying_child_v001&quot;,&quot;SIMUS_NPC_CryingChild&quot;,&quot;CryingChild&quot;,1.06f)" methodname="EncounterMaterialsResolveWithoutErrorShader" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="833544282" result="Passed" start-time="2026-12-01 04:16:51Z" end-time="2026-12-01 04:16:51Z" duration="0.173314" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Importer(FBXImporter) generated inconsistent result for asset(guid:6fca0cada76429745ad0a68e030b0bb1) "Assets/SIMUS/Art/characters/crying_child_v001/models/SIMUS_NPC_CryingChild.fbx"
+]]></output>
+                </test-case>
+                <test-case id="1011" name="EncounterMaterialsResolveWithoutErrorShader(&quot;heavy_carrier_v001&quot;,&quot;SIMUS_NPC_HeavyCarrier&quot;,&quot;HeavyCarrier&quot;,1.7f)" fullname="Simus.City.Tests.Phase8CameraTests.EncounterMaterialsResolveWithoutErrorShader(&quot;heavy_carrier_v001&quot;,&quot;SIMUS_NPC_HeavyCarrier&quot;,&quot;HeavyCarrier&quot;,1.7f)" methodname="EncounterMaterialsResolveWithoutErrorShader" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="101427561" result="Passed" start-time="2026-12-01 04:16:51Z" end-time="2026-12-01 04:16:51Z" duration="0.236639" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Importer(FBXImporter) generated inconsistent result for asset(guid:8830ae98214050d4ebabe853774e5639) "Assets/SIMUS/Art/characters/heavy_carrier_v001/models/SIMUS_NPC_HeavyCarrier.fbx"
+]]></output>
+                </test-case>
+                <test-case id="1012" name="EncounterMaterialsResolveWithoutErrorShader(&quot;tuxedo_cat_v001&quot;,&quot;SIMUS_Cat_Tuxedo&quot;,&quot;SIMUS_Cat_Tuxedo&quot;,0.35f)" fullname="Simus.City.Tests.Phase8CameraTests.EncounterMaterialsResolveWithoutErrorShader(&quot;tuxedo_cat_v001&quot;,&quot;SIMUS_Cat_Tuxedo&quot;,&quot;SIMUS_Cat_Tuxedo&quot;,0.35f)" methodname="EncounterMaterialsResolveWithoutErrorShader" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="1873672017" result="Passed" start-time="2026-12-01 04:16:51Z" end-time="2026-12-01 04:16:52Z" duration="0.780322" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Importer(FBXImporter) generated inconsistent result for asset(guid:2937d5a70df11b1478cd3707ff8de793) "Assets/SIMUS/Art/characters/tuxedo_cat_v001/models/SIMUS_Cat_Tuxedo.fbx"
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="1017" name="EncounterTemplateRetainsControllerAfterSceneReload" fullname="Simus.City.Tests.Phase8CameraTests.EncounterTemplateRetainsControllerAfterSceneReload" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-01 04:16:52Z" end-time="2026-12-01 04:16:54Z" duration="1.960568" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1014" name="EncounterTemplateRetainsControllerAfterSceneReload(&quot;crying_child_v001&quot;,&quot;SIMUS_NPC_CryingChild&quot;,&quot;CryingChild&quot;,1.06f)" fullname="Simus.City.Tests.Phase8CameraTests.EncounterTemplateRetainsControllerAfterSceneReload(&quot;crying_child_v001&quot;,&quot;SIMUS_NPC_CryingChild&quot;,&quot;CryingChild&quot;,1.06f)" methodname="EncounterTemplateRetainsControllerAfterSceneReload" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="344012548" result="Passed" start-time="2026-12-01 04:16:52Z" end-time="2026-12-01 04:16:52Z" duration="0.363805" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Importer(FBXImporter) generated inconsistent result for asset(guid:6fca0cada76429745ad0a68e030b0bb1) "Assets/SIMUS/Art/characters/crying_child_v001/models/SIMUS_NPC_CryingChild.fbx"
+]]></output>
+                </test-case>
+                <test-case id="1015" name="EncounterTemplateRetainsControllerAfterSceneReload(&quot;heavy_carrier_v001&quot;,&quot;SIMUS_NPC_HeavyCarrier&quot;,&quot;HeavyCarrier&quot;,1.7f)" fullname="Simus.City.Tests.Phase8CameraTests.EncounterTemplateRetainsControllerAfterSceneReload(&quot;heavy_carrier_v001&quot;,&quot;SIMUS_NPC_HeavyCarrier&quot;,&quot;HeavyCarrier&quot;,1.7f)" methodname="EncounterTemplateRetainsControllerAfterSceneReload" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="562288373" result="Passed" start-time="2026-12-01 04:16:52Z" end-time="2026-12-01 04:16:53Z" duration="0.422028" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Importer(FBXImporter) generated inconsistent result for asset(guid:8830ae98214050d4ebabe853774e5639) "Assets/SIMUS/Art/characters/heavy_carrier_v001/models/SIMUS_NPC_HeavyCarrier.fbx"
+]]></output>
+                </test-case>
+                <test-case id="1016" name="EncounterTemplateRetainsControllerAfterSceneReload(&quot;tuxedo_cat_v001&quot;,&quot;SIMUS_Cat_Tuxedo&quot;,&quot;SIMUS_Cat_Tuxedo&quot;,0.35f)" fullname="Simus.City.Tests.Phase8CameraTests.EncounterTemplateRetainsControllerAfterSceneReload(&quot;tuxedo_cat_v001&quot;,&quot;SIMUS_Cat_Tuxedo&quot;,&quot;SIMUS_Cat_Tuxedo&quot;,0.35f)" methodname="EncounterTemplateRetainsControllerAfterSceneReload" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="195270893" result="Passed" start-time="2026-12-01 04:16:53Z" end-time="2026-12-01 04:16:54Z" duration="1.171816" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Importer(FBXImporter) generated inconsistent result for asset(guid:2937d5a70df11b1478cd3707ff8de793) "Assets/SIMUS/Art/characters/tuxedo_cat_v001/models/SIMUS_Cat_Tuxedo.fbx"
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="1005" name="OpaqueBuildingRaisesCameraWithoutChangingItsMaterial" fullname="Simus.City.Tests.Phase8CameraTests.OpaqueBuildingRaisesCameraWithoutChangingItsMaterial" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-01 04:16:54Z" end-time="2026-12-01 04:16:54Z" duration="0.012301" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1003" name="OpaqueBuildingRaisesCameraWithoutChangingItsMaterial(False)" fullname="Simus.City.Tests.Phase8CameraTests.OpaqueBuildingRaisesCameraWithoutChangingItsMaterial(False)" methodname="OpaqueBuildingRaisesCameraWithoutChangingItsMaterial" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="1608259087" result="Passed" start-time="2026-12-01 04:16:54Z" end-time="2026-12-01 04:16:54Z" duration="0.009533" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1004" name="OpaqueBuildingRaisesCameraWithoutChangingItsMaterial(True)" fullname="Simus.City.Tests.Phase8CameraTests.OpaqueBuildingRaisesCameraWithoutChangingItsMaterial(True)" methodname="OpaqueBuildingRaisesCameraWithoutChangingItsMaterial" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="280110574" result="Passed" start-time="2026-12-01 04:16:54Z" end-time="2026-12-01 04:16:54Z" duration="0.000449" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1019" name="RevealShaderDefaultsToOpaqueContextForExistingScenes" fullname="Simus.City.Tests.Phase8CameraTests.RevealShaderDefaultsToOpaqueContextForExistingScenes" methodname="RevealShaderDefaultsToOpaqueContextForExistingScenes" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="1772285333" result="Passed" start-time="2026-12-01 04:16:54Z" end-time="2026-12-01 04:16:54Z" duration="0.000704" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1006" name="V003CafeCameraDetectsTheActualOpaqueRoof" fullname="Simus.City.Tests.Phase8CameraTests.V003CafeCameraDetectsTheActualOpaqueRoof" methodname="V003CafeCameraDetectsTheActualOpaqueRoof" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="1571241453" result="Passed" start-time="2026-12-01 04:16:54Z" end-time="2026-12-01 04:16:57Z" duration="2.737615" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /tmp/simus_v003_camera_validation/camera-tests.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

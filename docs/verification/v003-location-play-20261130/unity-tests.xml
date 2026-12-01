@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="8" result="Passed" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-30 06:45:41Z" end-time="2026-11-30 06:45:43Z" duration="1.9600796">
+  <test-suite type="TestSuite" id="1000" name="unity" fullname="unity" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-30 06:45:41Z" end-time="2026-11-30 06:45:43Z" duration="1.960080" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1012" name="SIMUS.City.Tests.dll" fullname="/private/tmp/simus_v003_camera_validation/Library/ScriptAssemblies/SIMUS.City.Tests.dll" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-30 06:45:41Z" end-time="2026-11-30 06:45:43Z" duration="1.952425" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="50096" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1013" name="Simus" fullname="Simus" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-30 06:45:41Z" end-time="2026-11-30 06:45:43Z" duration="1.951954" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1014" name="City" fullname="Simus.City" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-30 06:45:41Z" end-time="2026-11-30 06:45:43Z" duration="1.951833" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1015" name="Tests" fullname="Simus.City.Tests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-30 06:45:41Z" end-time="2026-11-30 06:45:43Z" duration="1.951659" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1001" name="Phase8CameraTests" fullname="Simus.City.Tests.Phase8CameraTests" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-30 06:45:41Z" end-time="2026-11-30 06:45:43Z" duration="1.951131" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="1009" name="AnimatedHumanoidEncounterStaysUpright" fullname="Simus.City.Tests.Phase8CameraTests.AnimatedHumanoidEncounterStaysUpright" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-30 06:45:41Z" end-time="2026-11-30 06:45:41Z" duration="0.056215" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1007" name="AnimatedHumanoidEncounterStaysUpright(&quot;crying_child_v001&quot;,&quot;SIMUS_NPC_CryingChild&quot;,&quot;CryingChild&quot;,1.06f)" fullname="Simus.City.Tests.Phase8CameraTests.AnimatedHumanoidEncounterStaysUpright(&quot;crying_child_v001&quot;,&quot;SIMUS_NPC_CryingChild&quot;,&quot;CryingChild&quot;,1.06f)" methodname="AnimatedHumanoidEncounterStaysUpright" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="779126344" result="Passed" start-time="2026-11-30 06:45:41Z" end-time="2026-11-30 06:45:41Z" duration="0.042682" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1008" name="AnimatedHumanoidEncounterStaysUpright(&quot;heavy_carrier_v001&quot;,&quot;SIMUS_NPC_HeavyCarrier&quot;,&quot;HeavyCarrier&quot;,1.7f)" fullname="Simus.City.Tests.Phase8CameraTests.AnimatedHumanoidEncounterStaysUpright(&quot;heavy_carrier_v001&quot;,&quot;SIMUS_NPC_HeavyCarrier&quot;,&quot;HeavyCarrier&quot;,1.7f)" methodname="AnimatedHumanoidEncounterStaysUpright" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="948125676" result="Passed" start-time="2026-11-30 06:45:41Z" end-time="2026-11-30 06:45:41Z" duration="0.009629" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1002" name="ContextFadeIsOptInForExistingCameraScenes" fullname="Simus.City.Tests.Phase8CameraTests.ContextFadeIsOptInForExistingCameraScenes" methodname="ContextFadeIsOptInForExistingCameraScenes" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="1095353232" result="Passed" start-time="2026-11-30 06:45:41Z" end-time="2026-11-30 06:45:41Z" duration="0.003673" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1010" name="DisablingRevealRestoresVisibilityAndPreservesOtherPropertyBlockValues" fullname="Simus.City.Tests.Phase8CameraTests.DisablingRevealRestoresVisibilityAndPreservesOtherPropertyBlockValues" methodname="DisablingRevealRestoresVisibilityAndPreservesOtherPropertyBlockValues" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="1755919782" result="Passed" start-time="2026-11-30 06:45:41Z" end-time="2026-11-30 06:45:41Z" duration="0.298346" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1005" name="OpaqueBuildingRaisesCameraWithoutChangingItsMaterial" fullname="Simus.City.Tests.Phase8CameraTests.OpaqueBuildingRaisesCameraWithoutChangingItsMaterial" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-30 06:45:41Z" end-time="2026-11-30 06:45:41Z" duration="0.014890" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1003" name="OpaqueBuildingRaisesCameraWithoutChangingItsMaterial(False)" fullname="Simus.City.Tests.Phase8CameraTests.OpaqueBuildingRaisesCameraWithoutChangingItsMaterial(False)" methodname="OpaqueBuildingRaisesCameraWithoutChangingItsMaterial" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="1002227346" result="Passed" start-time="2026-11-30 06:45:41Z" end-time="2026-11-30 06:45:41Z" duration="0.007264" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1004" name="OpaqueBuildingRaisesCameraWithoutChangingItsMaterial(True)" fullname="Simus.City.Tests.Phase8CameraTests.OpaqueBuildingRaisesCameraWithoutChangingItsMaterial(True)" methodname="OpaqueBuildingRaisesCameraWithoutChangingItsMaterial" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="573284975" result="Passed" start-time="2026-11-30 06:45:41Z" end-time="2026-11-30 06:45:41Z" duration="0.000428" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1011" name="RevealShaderDefaultsToOpaqueContextForExistingScenes" fullname="Simus.City.Tests.Phase8CameraTests.RevealShaderDefaultsToOpaqueContextForExistingScenes" methodname="RevealShaderDefaultsToOpaqueContextForExistingScenes" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="469387222" result="Passed" start-time="2026-11-30 06:45:41Z" end-time="2026-11-30 06:45:41Z" duration="0.000567" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1006" name="V003CafeCameraDetectsTheActualOpaqueRoof" fullname="Simus.City.Tests.Phase8CameraTests.V003CafeCameraDetectsTheActualOpaqueRoof" methodname="V003CafeCameraDetectsTheActualOpaqueRoof" classname="Simus.City.Tests.Phase8CameraTests" runstate="Runnable" seed="1645277332" result="Passed" start-time="2026-11-30 06:45:41Z" end-time="2026-11-30 06:45:43Z" duration="1.569014" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /tmp/simus_v003_camera_validation/camera-tests.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

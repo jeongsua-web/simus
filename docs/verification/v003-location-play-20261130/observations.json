@@ -1,0 +1,29 @@
+[
+  {
+    "number": 8,
+    "label": "08 · 카페 직원이 거스름돈을 더 줬다",
+    "started_at": "2026-11-30T06:09:45.446Z",
+    "arrived_at": "2026-11-30T06:09:59.768Z",
+    "note": "Cafe event appeared after real walk. Own NPC not visible at entrance; opaque roof obscures the camera target, so visibility cannot be judged from the arrival frame alone.",
+    "confirmed_at": "2026-11-30T06:10:30.011Z",
+    "build_variant": "baseline"
+  },
+  {
+    "number": 8,
+    "label": "08 · 카페 직원이 거스름돈을 더 줬다",
+    "started_at": "2026-11-30T06:09:45.446Z",
+    "arrived_at": "2026-11-30T06:09:59.768Z",
+    "note": "Actual park approach and encounter completed; child model is rendered very low/horizontal beside the adult and needs pose/orientation review.",
+    "confirmed_at": "2026-11-30T06:24:56.144Z",
+    "build_variant": "baseline"
+  },
+  {
+    "number": 8,
+    "label": "08 · 카페 직원이 거스름돈을 더 줬다",
+    "started_at": "2026-11-30T06:09:45.446Z",
+    "arrived_at": "2026-11-30T06:09:59.768Z",
+    "note": "Actual road approach stopped on the sidewalk before the barriers; rain overlay is visible. After rain cleared a dark blue floodwater plane is visible in the road; its contrast under the rain needs visual review.",
+    "confirmed_at": "2026-11-30T06:36:32.856Z",
+    "build_variant": "baseline"
+  }
+]

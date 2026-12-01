@@ -1,0 +1,361 @@
+{
+  "started_at": "2026-12-01T04:58:43.494Z",
+  "base": "http://127.0.0.1:3211",
+  "scope": "Real API/DB only; no renderer or physical-device claim",
+  "results": [
+    {
+      "code": "EXHIBITION_01",
+      "kind": "place",
+      "status": "FAIL",
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "code": "EXHIBITION_02",
+      "kind": "place",
+      "status": "FAIL",
+      "arrival_ms": 20272,
+      "event_id": "ea8c0e97-cde2-40ed-a931-720df14f2b2d",
+      "error": "TypeError: Cannot read properties of undefined (reading '0')\n    at check (file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:61:29)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:135:40\n    at async Promise.all (index 1)\n    at async file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:134:3"
+    },
+    {
+      "code": "EXHIBITION_03",
+      "kind": "place",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'WAITING'\n\n    at check (file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:40:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:135:40\n    at async Promise.all (index 2)\n    at async file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:134:3"
+    },
+    {
+      "code": "EXHIBITION_04",
+      "kind": "place",
+      "status": "FAIL",
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "code": "EXHIBITION_05",
+      "kind": "encounter",
+      "status": "FAIL",
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "code": "EXHIBITION_06",
+      "kind": "encounter",
+      "status": "FAIL",
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "code": "EXHIBITION_07",
+      "kind": "place",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'WAITING'\n\n    at check (file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:40:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:135:40\n    at async Promise.all (index 2)\n    at async file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:134:3"
+    },
+    {
+      "code": "EXHIBITION_08",
+      "kind": "entrance",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: {\"error\":{\"code\":\"RETRYABLE_CONFLICT\",\"message\":\"동시 작업이 진행 중입니다. 같은 요청 키로 다시 시도해주세요.\"}}\n\n503 !== 200\n\n    at check (file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:45:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:135:40\n    at async Promise.all (index 2)\n    at async file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:134:3"
+    },
+    {
+      "code": "EXHIBITION_09",
+      "kind": "entrance",
+      "status": "FAIL",
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "code": "EXHIBITION_10",
+      "kind": "entrance",
+      "status": "FAIL",
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "code": "EXHIBITION_11",
+      "kind": "place",
+      "status": "FAIL",
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "code": "EXHIBITION_12",
+      "kind": "manual",
+      "status": "FAIL",
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "code": "EXHIBITION_13",
+      "kind": "place",
+      "status": "FAIL",
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "code": "EXHIBITION_14",
+      "kind": "place",
+      "status": "FAIL",
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "code": "EXHIBITION_15",
+      "kind": "entrance",
+      "status": "FAIL",
+      "error": "TimeoutError: The operation was aborted due to timeout"
+    },
+    {
+      "code": "EXHIBITION_16",
+      "kind": "encounter",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n503 !== 200\n\n    at check (file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:48:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:135:40\n    at async Promise.all (index 4)\n    at async file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:134:3"
+    },
+    {
+      "code": "EXHIBITION_17",
+      "kind": "place",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: {\"error\":{\"code\":\"RETRYABLE_CONFLICT\",\"message\":\"동시 작업이 진행 중입니다. 같은 요청 키로 다시 시도해주세요.\"}}\n\n503 !== 200\n\n    at check (file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:45:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:135:40\n    at async Promise.all (index 2)\n    at async file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:134:3"
+    },
+    {
+      "code": "EXHIBITION_18",
+      "kind": "encounter",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: {\"error\":{\"code\":\"RETRYABLE_CONFLICT\",\"message\":\"동시 작업이 진행 중입니다. 같은 요청 키로 다시 시도해주세요.\"}}\n\n503 !== 200\n\n    at check (file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:45:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:135:40\n    at async Promise.all (index 1)\n    at async file:///Users/jeongsua/dev/02_SIMUS/web/tests/v003-all-events-api.mjs:134:3"
+    },
+    {
+      "code": "EXHIBITION_19",
+      "kind": "entrance",
+      "status": "PASS",
+      "arrival_ms": 41710,
+      "event_id": "e61ea3e5-eaee-4ce1-9fb3-3dc1c60cee44",
+      "hidden_at_event": true,
+      "stop": [
+        192.350006,
+        1.364023,
+        132.999969
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 0,
+        "cleanliness": 3
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_20",
+      "kind": "place",
+      "status": "PASS",
+      "arrival_ms": 75621,
+      "event_id": "f3995d06-0a24-433d-94f3-2463606259c9",
+      "hidden_at_event": false,
+      "stop": [
+        -165.34997599999994,
+        3.9261819999999994,
+        244.499924
+      ],
+      "city": {
+        "happiness": 2,
+        "safety": 0,
+        "cleanliness": 1
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_21",
+      "kind": "encounter",
+      "status": "PASS",
+      "arrival_ms": 20144,
+      "event_id": "d36a9b0c-2da5-403c-878f-49567aa358ec",
+      "hidden_at_event": false,
+      "stop": [
+        77.57737547288882,
+        0.140002,
+        9.122869956380208
+      ],
+      "encounter_distance_m": 0.2361938108929748,
+      "encounter_roles": [
+        "citizen",
+        "citizen"
+      ],
+      "encounter_frozen_through_result": true,
+      "city": {
+        "happiness": 0,
+        "safety": 3,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_22",
+      "kind": "encounter",
+      "status": "PASS",
+      "arrival_ms": 25984,
+      "event_id": "c1ca657c-71fa-4d2e-a541-4d65199a1958",
+      "hidden_at_event": false,
+      "stop": [
+        18.954146768849508,
+        2.0285930756550923,
+        169.9201701094699
+      ],
+      "encounter_distance_m": 1.2216661838447624,
+      "encounter_roles": [
+        "citizen"
+      ],
+      "encounter_frozen_through_result": true,
+      "city": {
+        "happiness": 0,
+        "safety": 0,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_23",
+      "kind": "entrance",
+      "status": "PASS",
+      "arrival_ms": 19180,
+      "event_id": "01f4f8e4-4f96-4532-b6b6-f8893acfe436",
+      "hidden_at_event": true,
+      "stop": [
+        53.949997,
+        0.139998,
+        -12.249997
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 0,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_24",
+      "kind": "place",
+      "status": "PASS",
+      "arrival_ms": 51497,
+      "event_id": "f1d59f13-bf49-4a5e-87a4-3466db499c88",
+      "hidden_at_event": false,
+      "stop": [
+        187.390656,
+        2.566669999999995,
+        199.81300399999972
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 0,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_25",
+      "kind": "place",
+      "status": "PASS",
+      "arrival_ms": 21719,
+      "event_id": "d1d30508-6742-4e63-9820-b52b006692a7",
+      "hidden_at_event": false,
+      "stop": [
+        145.6499479999999,
+        0.140007,
+        41.49998500000001
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 3,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_26",
+      "kind": "manual",
+      "status": "PASS",
+      "arrival_ms": 2856,
+      "event_id": "a8e15c8e-0fa0-47bd-89f4-fe01989a2393",
+      "hidden_at_event": false,
+      "stop": [
+        44.35,
+        0.202832,
+        65
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 1,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_27",
+      "kind": "road",
+      "status": "PASS",
+      "arrival_ms": 39012,
+      "event_id": "29d8c838-5a3f-431d-8e47-c3f11b40297a",
+      "hidden_at_event": false,
+      "stop": [
+        97.520683,
+        0.139984,
+        -89.443779
+      ],
+      "distance_from_hazard_m": 3.129823576332214,
+      "city": {
+        "happiness": 0,
+        "safety": 2,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_28",
+      "kind": "road",
+      "status": "PASS",
+      "arrival_ms": 33884,
+      "event_id": "da7a189e-0b1f-4435-9373-4bf786d9e581",
+      "hidden_at_event": false,
+      "stop": [
+        137.415985,
+        0.139991,
+        -51.111996
+      ],
+      "distance_from_hazard_m": 3.0387606169176973,
+      "city": {
+        "happiness": 0,
+        "safety": 1,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_29",
+      "kind": "entrance",
+      "status": "PASS",
+      "arrival_ms": 43254,
+      "event_id": "8ea78544-69bb-4c35-881c-b7c5983f89ca",
+      "hidden_at_event": true,
+      "stop": [
+        -176.999985,
+        0.722005,
+        28.039997
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 2,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    },
+    {
+      "code": "EXHIBITION_30",
+      "kind": "plaza",
+      "status": "PASS",
+      "arrival_ms": 10825,
+      "event_id": "eee8e4c6-59f1-4ea5-a1fd-ad2158daa8e1",
+      "hidden_at_event": false,
+      "stop": [
+        44.35,
+        0.40258618123107276,
+        78.40070711869225
+      ],
+      "city": {
+        "happiness": 0,
+        "safety": 3,
+        "cleanliness": 0
+      },
+      "ledger_count": 1
+    }
+  ],
+  "completed_at": "2026-12-01T05:06:48.057Z",
+  "passed": 12,
+  "failed": 18
+}
