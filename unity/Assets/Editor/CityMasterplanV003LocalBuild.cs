@@ -246,8 +246,9 @@ public static class CityMasterplanV003LocalBuild
         bridge.carrierTemplate = CreateEncounterTemplate("heavy_carrier_v001", "SIMUS_NPC_HeavyCarrier", "HeavyCarrier", 1.7f);
         bridge.catTemplate = CreateEncounterTemplate("tuxedo_cat_v001", "SIMUS_Cat_Tuxedo", "SIMUS_Cat_Tuxedo", .35f);
         var eventStaging = Environment.GetEnvironmentVariable("SIMUS_V003_EVENT_STAGING") == "1";
-        if (eventStaging) CityMasterplanV003EventStaging.Apply(bridge.npcTemplate);
         if (File.Exists(TemporaryScene)) throw new InvalidOperationException("Temporary scene exists. Refusing overwrite.");
+        var waitingControllerPath = eventStaging
+            ? AssetDatabase.GenerateUniqueAssetPath("Assets/V003StagingCitizenWaiting.controller") : null;
         var output = Environment.GetEnvironmentVariable("SIMUS_V003_WEBGL_OUTPUT") ?? "Builds/city_masterplan_v003_local";
         var oldTemplate = PlayerSettings.WebGL.template;
         var oldCompression = PlayerSettings.WebGL.compressionFormat;
@@ -257,6 +258,7 @@ public static class CityMasterplanV003LocalBuild
         var oldRunInBackground = PlayerSettings.runInBackground;
         try
         {
+            if (eventStaging) CityMasterplanV003EventStaging.Apply(bridge.npcTemplate, waitingControllerPath);
             EditorSceneManager.SaveScene(scene, TemporaryScene);
             PlayerSettings.WebGL.template = "PROJECT:simus_city";
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
@@ -295,6 +297,7 @@ public static class CityMasterplanV003LocalBuild
             PlayerSettings.runInBackground = oldRunInBackground;
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
             AssetDatabase.DeleteAsset(TemporaryScene);
+            if (waitingControllerPath != null) AssetDatabase.DeleteAsset(waitingControllerPath);
         }
     }
 }

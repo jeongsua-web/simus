@@ -15,3 +15,23 @@
 [겹친 표면 높이 측정값](v003-event-staging-20261201/entry-surface-heights.txt)
 
 첫 번째 후보에서 02의 신호 표시와 선택 흐름을 확인했다. 04·14·20에서는 대기 모션을 쓴 시민이 수평으로 나타났고, 09·23에서는 바닥 줄무늬가 남았다. 14 수면 쪽 병도 화면에서 판독하기 어려웠다. 두 번째 후보는 시민 모델의 자세 보정, 측정으로 찾은 렌더 면 분리, 둔치 쓰레기 배치를 적용한다. [첫 후보 관측](v003-event-staging-20261201/observations.json)
+
+## 두 번째 후보 검수
+
+로컬 참여 화면에서 7건 모두 상황 도착, 응답 제출, 결과 표시와 이동 재개를 확인했다.
+
+- **02** 횡단 직전 적색 표시를 100%에서 확인했다. 촬영 시 반대편 접근로에 배경 버스가 보였다. [참여 화면](v003-event-staging-20261201/candidate-b/02-active.png)
+- **09·23** 진입 바닥이 겹쳐 보이는 현상이 해소됐다. [지하철](v003-event-staging-20261201/candidate-b/09-active.png) · [식당 확대](v003-event-staging-20261201/candidate-b/23-uncovered.png)
+- **20·25** 잔디 위 묘목과 주민, 진열대를 향한 인물을 확인했다. 25번은 배치와 동작으로 상황을 표현한다. [공원 확대](v003-event-staging-20261201/candidate-b/20-uncovered.png) · [가게](v003-event-staging-20261201/candidate-b/25-active.png)
+- **04·14** 주민은 서 있지만 대기 자세가 과하게 굽었다. 정류장 표지판이 한 명을 가리고, 둔치의 병은 기본 배율에서 작게 보였다. [정류장](v003-event-staging-20261201/candidate-b/04-active.png) · [강변 확대](v003-event-staging-20261201/candidate-b/14-uncovered.png)
+
+[상황별 결과](v003-event-staging-20261201/candidate-b/observations.json)
+
+## 세 번째 후보 검수
+
+04·14의 대기 주민에는 모듈형 캐릭터 자체의 `NEUTRAL_IDLE`을 적용했다. 04의 상대는 표지판 옆으로 옮겼고 14의 병 다섯 개는 크기와 간격을 늘렸다. 로컬 `event-tests` 빌드에 설치하고 1280×720 브라우저에서 확인했다.
+
+- **04 정류장** 대기 주민이 자연스럽게 서 있고 상대가 표지판에 가리지 않는다. 응답 제출, 결과 표시, 이동 재개를 확인했다. [확대 화면](v003-event-staging-20261201/candidate-c/04-uncovered.png)
+- **14 강변** 기본 배율에서 병 더미와 주민이 함께 보인다. 확대 시 병 다섯 개와 중립 대기 자세를 구분할 수 있다. 응답 제출, 결과 표시, 이동 재개를 확인했다. [기본 화면](v003-event-staging-20261201/candidate-c/14-active.png) · [확대 화면](v003-event-staging-20261201/candidate-c/14-uncovered.png)
+
+Unity WebGL 빌드 성공, 후보의 디스크와 로컬 HTTP 파일 7개 해시 일치, 원본 씬 해시 일치, 웹 빌드 준비 및 브리지 테스트 4건 통과. 이번 검수는 로컬 브라우저에서 수행했다. [검수 기록](v003-event-staging-20261201/candidate-c/observations.json) · [후보 해시](v003-event-staging-20261201/candidate-c/hashes.json)
