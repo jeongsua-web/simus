@@ -146,6 +146,15 @@ export async function runInitialSessionIntegration({ pool, env, privateKey, publ
   await pool.query("UPDATE simus.session_regions SET map_metadata=$2 WHERE session_id=$1",[legacyId,{old_boundary:true}]);
   await pool.query('UPDATE simus.session_situations SET event_location=$3 WHERE session_id=$1 AND id=$2',
     [legacyId,situations[1].id,{place_id:'legacy_gate',map_version:MAP_VERSION,point:nodePoint('MN_GATE'),radius_m:1.5}]);
+  // Reproduce a real legacy template that contains only a small content subset.
+  // A new v003 round must not inherit this incomplete situation set.
+  await pool.query(`DELETE FROM simus.choice_region_effects WHERE session_id=$1 AND situation_id NOT IN
+    (SELECT id FROM simus.session_situations WHERE session_id=$1 ORDER BY display_order LIMIT 2)`,[legacyId]);
+  await pool.query(`DELETE FROM simus.session_choices WHERE session_id=$1 AND situation_id NOT IN
+    (SELECT id FROM simus.session_situations WHERE session_id=$1 ORDER BY display_order LIMIT 2)`,[legacyId]);
+  await pool.query(`DELETE FROM simus.session_situations WHERE session_id=$1 AND id NOT IN
+    (SELECT id FROM simus.session_situations WHERE session_id=$1 ORDER BY display_order LIMIT 2)`,[legacyId]);
+  assert.equal((await pool.query('SELECT count(*) FROM simus.session_situations WHERE session_id=$1',[legacyId])).rows[0].count,'2');
   assert.equal((await call(`${endpoint}/${legacyId}/start`,{request_key:randomUUID()})).body.error.code,'CITY_MAP_RETIRED');
   const v003Payload={...clonePayload,template_session_id:legacyId,request_key:randomUUID()};
   const v003=await call(endpoint,v003Payload);assert.equal(v003.status,201,JSON.stringify(v003.body));
@@ -368,6 +377,24 @@ export async function runInitialSessionIntegration({ pool, env, privateKey, publ
     }
   }
   assert.equal((await call(endpoint,payload)).body.status,'FINALIZED','replay works after lifecycle transition');
+  const auth = await fetch(`${env.TEST_API_URL}/api/participants`, { method:'POST' });
+  const cookie = auth.headers.get('set-cookie').split(';')[0];
+  const result = await call(`/api/sessions/${sid}/result`, undefined, token, { cookie });
+  const version = result.body.city_state.version;
+  const videoUrl = `${env.TEST_API_URL}/api/sessions/${sid}/result-video/${version}`;
+  assert.equal((await fetch(videoUrl, { method:'HEAD' })).status, 401);
+  assert.equal((await fetch(videoUrl, { method:'HEAD', headers:{cookie} })).status, 202);
+  assert.equal((await fetch(`${videoUrl}9`, { method:'HEAD', headers:{cookie} })).status, 404);
+  await mkdir(env.SIMUS_RESULT_VIDEO_DIR, { recursive:true });
+  await writeFile(path.join(env.SIMUS_RESULT_VIDEO_DIR, `${sid}-${version}.mp4`), 'range fixture');
+  const readyVideo = await fetch(videoUrl, { method:'HEAD', headers:{cookie} });
+  assert.equal(readyVideo.status, 200);
+  assert.equal(readyVideo.headers.get('content-type'), 'video/mp4');
+  const partial = await fetch(videoUrl, { headers:{cookie, range:'bytes=0-4'} });
+  assert.equal(partial.status, 206);
+  assert.equal(partial.headers.get('content-range'), 'bytes 0-4/13');
+  assert.equal(await partial.text(), 'range');
+  assert.equal((await fetch(videoUrl, { headers:{cookie, range:'bytes=999-'} })).status, 416);
   assert.equal((await call(endpoint,{...clonePayload,request_key:randomUUID(),name:'From finalized'})).status,201);
   console.log('PASS initial API: session creation and lifecycle, 30 unique playable situations, start and choice retries, exhaustion, and DRAFT/FINALIZED clones');
 }

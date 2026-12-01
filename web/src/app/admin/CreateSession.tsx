@@ -45,7 +45,7 @@ export default function CreateSession({ token, sessions, onCreated }: { token: s
   }
   return <section className={`${styles.card} ${styles.creation}`}>
     <h2>{initial ? "최초 회차 생성" : "다음 회차 준비"}</h2>
-    <p>{initial ? "30개 상황·91개 선택지와 도시 전체 지역을 등록합니다." : "선택한 회차의 진행 시간·영향 배율과 상황·선택지·지역·초기 규칙을 복사합니다."} CityMasterplan_v003의 검증된 NPC 경로와 광장 대표 상황 위치를 적용합니다.</p>
+    <p>{initial ? "30개 상황·91개 선택지와 도시 전체 지역을 등록합니다." : "선택한 회차의 진행 시간·영향 배율을 가져오고, 검증된 30개 상황·91개 선택지와 도시 전체 지역을 새로 등록합니다."} CityMasterplan_v003의 검증된 NPC 경로와 광장 대표 상황 위치를 적용합니다.</p>
     {!initial && !templates.length ? <p>복사 가능한 DRAFT 또는 FINALIZED 회차가 없습니다.</p> : <form onSubmit={create}>
       <fieldset disabled={busy || pending !== null}>
         {!initial && <label>복사할 회차<select name="template" required value={template?.id ?? ""} onChange={event => { setTemplateId(event.target.value); setCustomize(false); }}>{templates.map(session => <option key={session.id} value={session.id}>{session.name} ({session.id.slice(0, 8)})</option>)}</select></label>}
