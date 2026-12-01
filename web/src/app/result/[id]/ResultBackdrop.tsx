@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import type { City } from "../../components/CityStats";
 import { V003_BUILD_BASE, V003_MAP_VERSION } from "@/lib/city/city-builds";
 import { BRIDGE_CHANNEL, BRIDGE_VERSION } from "../../participate/unity/unity-bridge";
+import { ResultPreparation } from "../ResultPreparation";
 import styles from "./result.module.css";
 
 type Point = { x: number; y: number };
@@ -19,13 +20,29 @@ function bridgeId() {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-export default function ResultBackdrop({ city, children }: { city: City; children: (foldControl: ReactNode) => ReactNode }) {
+const PanelContext = createContext<{
+  foldControl: ReactNode; showStatistics?: () => void; showReport: () => void;
+} | null>(null);
+
+export function useResultPanel() {
+  return useContext(PanelContext);
+}
+
+export function ResultPanelFooter() {
+  return useResultPanel()?.foldControl ?? null;
+}
+
+export default function ResultBackdrop({ city, children, statistics }: {
+  city: City | null; children: ReactNode; statistics?: ReactNode;
+}) {
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [folded, setFolded] = useState(false);
+  const [panel, setPanel] = useState<"report" | "statistics">("report");
   const frame = useRef<HTMLIFrameElement>(null);
   const report = useRef<HTMLDivElement>(null);
-  const scrollPosition = useRef(0);
+  const scrollPosition = useRef({ report: 0, statistics: 0 });
+  const panelChanged = useRef(false);
   const toggleFocus = useRef(false);
   const closeButton = useRef<HTMLButtonElement>(null);
   const openButton = useRef<HTMLButtonElement>(null);
@@ -36,7 +53,7 @@ export default function ResultBackdrop({ city, children }: { city: City; childre
 
   useEffect(() => {
     const iframe = frame.current;
-    if (!iframe) return;
+    if (!iframe || !city) return;
     const id = bridgeId();
     let phase: "starting" | "applying" | "ready" | "stopped" = "starting";
     let animation = 0;
@@ -79,9 +96,12 @@ export default function ResultBackdrop({ city, children }: { city: City; childre
       }
     };
     window.addEventListener("message", receive);
-    iframe.src = `${V003_BUILD_BASE}/index.html?mode=result&bridge_id=${id}`;
+    const start = window.setTimeout(() => {
+      iframe.src = `${V003_BUILD_BASE}/index.html?mode=result&bridge_id=${id}`;
+    }, 0);
     return () => {
       phase = "stopped";
+      clearTimeout(start);
       clearTimeout(deadline);
       cancelAnimationFrame(animation);
       window.removeEventListener("message", receive);
@@ -128,50 +148,69 @@ export default function ResultBackdrop({ city, children }: { city: City; childre
   }
 
   useLayoutEffect(() => {
+    if (panelChanged.current) {
+      panelChanged.current = false;
+      if (report.current) {
+        report.current.scrollTop = scrollPosition.current[panel];
+        const heading = report.current.querySelector("h1");
+        if (heading) {
+          heading.tabIndex = -1;
+          heading.focus({ preventScroll: true });
+        }
+      }
+    }
     if (!toggleFocus.current) return;
     toggleFocus.current = false;
     if (folded) {
       openButton.current?.focus({ preventScroll: true });
     } else {
-      if (report.current) report.current.scrollTop = scrollPosition.current;
+      if (report.current) report.current.scrollTop = scrollPosition.current[panel];
       closeButton.current?.focus({ preventScroll: true });
     }
-  }, [folded]);
+  }, [folded, panel]);
+
+  function selectPanel(next: "report" | "statistics") {
+    scrollPosition.current[panel] = report.current?.scrollTop ?? 0;
+    panelChanged.current = true;
+    setPanel(next);
+  }
 
   function toggle() {
-    if (!folded) scrollPosition.current = report.current?.scrollTop ?? 0;
+    if (!folded) scrollPosition.current[panel] = report.current?.scrollTop ?? 0;
     toggleFocus.current = true;
     setFolded(value => !value);
   }
 
-  const ready = status === "ready";
+  const ready = !city || status === "ready";
+  const foldControl = <footer className={styles.reportFold}>
+    <button className={styles.reportArrow} ref={closeButton} type="button" onClick={toggle}
+      aria-label="리포트 접기" aria-controls="result-report-panel" aria-expanded="true">
+      <span aria-hidden="true" />
+    </button>
+  </footer>;
   return <main className={`${styles.page} ${styles.finalized} ${styles.resultWorld}`}>
-    {status !== "error" && <iframe key={attempt} ref={frame} className={styles.cityFrame} title="회차 최종 3D 도시" tabIndex={-1} />}
+    {city && status !== "error" && <iframe key={attempt} ref={frame} className={styles.cityFrame} title="회차 최종 3D 도시" tabIndex={-1} />}
     {ready && <>
-      <div ref={inputArea} className={styles.cityInput} aria-hidden="true"
+      {city && <div ref={inputArea} className={styles.cityInput} aria-hidden="true"
         onPointerDown={down} onPointerMove={move}
         onPointerUp={event => pointers.current.delete(event.pointerId)}
         onPointerCancel={event => pointers.current.delete(event.pointerId)}
         onLostPointerCapture={event => pointers.current.delete(event.pointerId)}
-        onContextMenu={event => event.preventDefault()} />
+        onContextMenu={event => event.preventDefault()} />}
       <div className={styles.reportScroll} id="result-report-panel" ref={report} hidden={folded}>
-        {children(<footer className={styles.reportFold}>
-          <button className={styles.reportArrow} ref={closeButton} type="button" onClick={toggle}
-            aria-label="리포트 접기" aria-controls="result-report-panel" aria-expanded="true">
-            <span aria-hidden="true" />
-          </button>
-        </footer>)}
+        <PanelContext.Provider value={{ foldControl,
+          showStatistics: statistics ? () => selectPanel("statistics") : undefined,
+          showReport: () => selectPanel("report"),
+        }}>
+          {panel === "statistics" && statistics ? statistics : children}
+        </PanelContext.Provider>
       </div>
       {folded && <button className={`${styles.reportArrow} ${styles.reportReopen}`} ref={openButton}
         type="button" onClick={toggle} aria-label="리포트 다시 열기" aria-controls="result-report-panel" aria-expanded="false">
         <span aria-hidden="true" />
       </button>}
     </>}
-    {!ready && <div className={styles.cityCover}>
-      <p role={status === "error" ? "alert" : "status"}>
-        {status === "error" ? "도시를 불러오지 못했습니다" : "결과 리포트 준비 중"}
-      </p>
-      {status === "error" && <button type="button" onClick={() => { setStatus("loading"); setAttempt(value => value + 1); }}>다시 시도</button>}
-    </div>}
+    {!ready && <ResultPreparation error={status === "error" ? "도시를 불러오지 못했습니다" : undefined}
+      onRetry={() => { setStatus("loading"); setAttempt(value => value + 1); }} />}
   </main>;
 }

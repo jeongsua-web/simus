@@ -76,6 +76,19 @@ export async function runResultLinksIntegration({ pool, env, token: adminToken, 
   const sharedScored = await call('/api/shared-result', { method: 'POST', data: { token: scoredLink.body.token } });
   assert.equal(sharedScored.body.result_kind, 'SCORED');
   assert.equal(Object.hasOwn(sharedScored.body, 'profile'), false);
+  assert.equal(Object.hasOwn(sharedScored.body, 'citizen'), false);
+  const citizenLink = await call(`/api/sessions/${sid}/result-link`, {
+    method: 'POST', cookie: scored.cookie, data: { include_citizen: true },
+  });
+  assert.equal(citizenLink.status, 201);
+  assert.equal((await call('/api/shared-result', { method: 'POST', data: { token: scoredLink.body.token } })).status, 404);
+  const sharedCitizen = await call('/api/shared-result', { method: 'POST', data: { token: citizenLink.body.token } });
+  assert.equal(sharedCitizen.status, 200);
+  assert.equal(Object.hasOwn(sharedCitizen.body, 'profile'), false);
+  assert.deepEqual(sharedCitizen.body.citizen, {
+    nickname: '결과시민', character_id: 'npc_04', glasses_id: 'round',
+    department_name: ownScored.body.profile.department_name, citizen_no: ownScored.body.profile.citizen_no, mbti: 'INFP',
+  });
   const rotated = await call(`/api/sessions/${sid}/result-link`, { method: 'POST', cookie: silent.cookie });
   assert.equal(rotated.status, 201);
   assert.equal((await call('/api/shared-result', { method: 'POST', data: { token: first.body.token } })).status, 404);

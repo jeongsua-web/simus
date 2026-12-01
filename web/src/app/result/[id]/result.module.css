@@ -1,4 +1,10 @@
 .page {
+    --report-glass: linear-gradient(150deg, rgb(248 255 250 / .76), rgb(226 247 238 / .64));
+    --report-border: 1px solid #ffffffb8;
+    --report-radius: 24px;
+    --report-filter: blur(8px) saturate(125%);
+    --report-shadow: inset 0 1px 0 #ffffffa0, 0 8px 24px #163a292e;
+    --report-ink: #20372e;
     min-height: 100svh;
     display: grid;
     place-items: center;
@@ -143,13 +149,75 @@
     position: absolute;
     inset: 0;
     display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 16px;
-    background: #e4ecdf;
-    color: #20372e;
+    place-items: center;
+    background:
+        linear-gradient(90deg, #42665824 1px, transparent 1px) center / 48px 48px,
+        linear-gradient(#42665824 1px, transparent 1px) center / 48px 48px,
+        radial-gradient(ellipse at 50% 34%, #e8f2dc, #c3d8c8 62%, #8fac9a);
+    color: var(--report-ink);
     text-align: center;
     padding: 24px;
+}
+
+.prepareCard {
+    width: min(100%, 400px);
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+    padding: clamp(24px, 7vw, 48px);
+    border: var(--report-border);
+    border-radius: var(--report-radius);
+    background: var(--report-glass);
+    box-shadow: var(--report-shadow);
+    -webkit-backdrop-filter: var(--report-filter);
+    backdrop-filter: var(--report-filter);
+}
+
+.prepareBrand {
+    font-size: 1.85rem;
+    font-weight: 900;
+    letter-spacing: -.06em;
+}
+
+.prepareBrand > span {
+    color: #39795f;
+}
+
+.prepareCard h1 {
+    font-size: clamp(1.25rem, 6vw, 1.65rem);
+    margin-bottom: 8px;
+    letter-spacing: -.035em;
+}
+
+.prepareCard p {
+    font-size: .9rem;
+    color: #415c50;
+    line-height: 1.6;
+}
+
+.prepareActivity {
+    display: flex;
+    gap: 8px;
+}
+
+.prepareActivity > i {
+    width: 8px;
+    height: 8px;
+    background: #39795f;
+    border-radius: 50%;
+    animation: preparePulse 1.3s infinite ease-in-out;
+}
+
+.prepareActivity > i:nth-child(2) { animation-delay: .15s; }
+.prepareActivity > i:nth-child(3) { animation-delay: .3s; }
+
+@keyframes preparePulse {
+    0%, 70%, 100% { opacity: .4; transform: scale(.85); }
+    35% { opacity: 1; transform: scale(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prepareActivity > i { animation: none; }
 }
 
 .finalized .card {
@@ -157,12 +225,12 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
     padding: clamp(14px, 4vw, 24px);
-    border: 1px solid #ffffffb8;
-    border-radius: 24px;
-    background: linear-gradient(150deg, rgb(248 255 250 / .76), rgb(226 247 238 / .64));
-    -webkit-backdrop-filter: blur(8px) saturate(125%);
-    backdrop-filter: blur(8px) saturate(125%);
-    box-shadow: inset 0 1px 0 #ffffffa0, 0 8px 24px #163a292e;
+    border: var(--report-border);
+    border-radius: var(--report-radius);
+    background: var(--report-glass);
+    -webkit-backdrop-filter: var(--report-filter);
+    backdrop-filter: var(--report-filter);
+    box-shadow: var(--report-shadow);
 }
 
 .finalized .reportHeader {
