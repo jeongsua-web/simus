@@ -42,6 +42,10 @@ def main():
         if match:
             index[match[1]] = pathlib.Path(str(meta)[:-5])
     queue = [UNITY / SCENE, UNITY / CHARACTER, UNITY / CONTROLLER, UNITY / 'Assets/Editor/CityMasterplanV003LocalBuild.cs']
+    queue.extend(UNITY / name for name in [
+        'Assets/Editor/CityMasterplanV003EventStaging.cs',
+        'Assets/SIMUS/Scenes/city_rebuild_v002/event_placement/police_idle.controller',
+    ])
     # The builder loads encounter models/controllers by string, not serialized GUID.
     for folder, model, controller in [
         ('crying_child_v001', 'SIMUS_NPC_CryingChild', 'CryingChild'),

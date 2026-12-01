@@ -245,6 +245,8 @@ public static class CityMasterplanV003LocalBuild
         bridge.childTemplate = CreateEncounterTemplate("crying_child_v001", "SIMUS_NPC_CryingChild", "CryingChild", 1.06f);
         bridge.carrierTemplate = CreateEncounterTemplate("heavy_carrier_v001", "SIMUS_NPC_HeavyCarrier", "HeavyCarrier", 1.7f);
         bridge.catTemplate = CreateEncounterTemplate("tuxedo_cat_v001", "SIMUS_Cat_Tuxedo", "SIMUS_Cat_Tuxedo", .35f);
+        var eventStaging = Environment.GetEnvironmentVariable("SIMUS_V003_EVENT_STAGING") == "1";
+        if (eventStaging) CityMasterplanV003EventStaging.Apply(bridge.npcTemplate);
         if (File.Exists(TemporaryScene)) throw new InvalidOperationException("Temporary scene exists. Refusing overwrite.");
         var output = Environment.GetEnvironmentVariable("SIMUS_V003_WEBGL_OUTPUT") ?? "Builds/city_masterplan_v003_local";
         var oldTemplate = PlayerSettings.WebGL.template;
@@ -279,7 +281,8 @@ public static class CityMasterplanV003LocalBuild
                 ["initial_memory_mb"] = 512, ["maximum_memory_mb"] = 2048,
                 ["memory_growth"] = "geometric", ["run_in_background"] = true,
                 ["building_transparency"] = false, ["opaque_camera_avoidance"] = true,
-                ["event_walks"] = true, ["traffic_enabled"] = true
+                ["event_walks"] = true, ["traffic_enabled"] = true,
+                ["event_staging"] = eventStaging
             }.ToString());
         }
         finally
