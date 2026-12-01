@@ -1,11 +1,42 @@
 {
-  "status": "IN_PROGRESS_SPEED_REGRESSION_FOUND",
+  "date": "2026-12-01",
+  "status": "FUNCTIONAL_PASS_VISUAL_REVIEW_REQUIRED",
   "map_version": "city-masterplan-v003-local-v1",
-  "production_location_approval": ["EXHIBITION_30"],
-  "unity_tests": {"passed": 36, "failed": 0},
-  "finding": "NPC separation capped presentation travel at 2.8m/s while local routes ran at 4x speed. ACTIVE dialogue appeared before actor caught up.",
-  "previous_observations_provisional": [1, 2, 3],
-  "runtime_visual_recheck_pending": true,
+  "situations_reviewed": 30,
+  "functional_pass": 30,
+  "visual_pass": 23,
+  "visual_review_required": [
+    2,
+    4,
+    9,
+    14,
+    20,
+    23,
+    25
+  ],
+  "current_position_situations": [
+    12,
+    26
+  ],
+  "unity_tests": {
+    "passed": 36,
+    "failed": 0
+  },
+  "web_tests": {
+    "passed": 22,
+    "failed": 0
+  },
+  "runtime_hash_verification": {
+    "disk": true,
+    "http": true,
+    "files": 7
+  },
+  "source_scene_unchanged": true,
   "physical_phone_verified": false,
-  "exhibition_approved": false
+  "exhibition_approved": false,
+  "production_approved_location_events": [
+    "EXHIBITION_30"
+  ],
+  "observations": "docs/verification/v003-location-play-20261201/remaining/post-speed-fix/observations.json",
+  "runtime_lock": "docs/verification/v003-location-play-20261201/remaining/runtime/runtime-lock.json"
 }

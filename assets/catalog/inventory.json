@@ -9137,6 +9137,20 @@
       "sha256": "90507d7beafe19f12e87df37e37df0a6d53d1edb94fdb5ba03766cf6e284b0f4"
     },
     {
+      "path": "unity/Assets/Editor/SimusResultVideo.cs",
+      "role": "code",
+      "location": "unity_existing",
+      "bytes": 10255,
+      "sha256": "7514056e8de590eef8d7c4e3851d35618df29ae789fc987e3a97218ee38e6b60"
+    },
+    {
+      "path": "unity/Assets/Editor/SimusResultVideo.cs.meta",
+      "role": "unity_metadata",
+      "location": "unity_existing",
+      "bytes": 60,
+      "sha256": "5e2efd0fb28f1aed3981870e4229088983bcf36430a64477b32591081400d8c8"
+    },
+    {
       "path": "unity/Assets/Editor/TransitAssetSetup.cs",
       "role": "code",
       "location": "unity_existing",
@@ -19745,8 +19759,8 @@
       "path": "unity/Assets/SIMUS/Scenes/city_masterplan_v003/BUILD_STATUS.md",
       "role": "support",
       "location": "unity_existing",
-      "bytes": 2242,
-      "sha256": "d4802a55e183f5186bb8cd419000a40614281f9d83e8d0660fb6f718254086c4"
+      "bytes": 3069,
+      "sha256": "a40b85034461ccef53a82a70d2a3c23174af6f30e13b7117e488322f056ac76c"
     },
     {
       "path": "unity/Assets/SIMUS/Scenes/city_masterplan_v003/BUILD_STATUS.md.meta",
@@ -19836,8 +19850,8 @@
       "path": "unity/Assets/SIMUS/Scenes/city_masterplan_v003/Scene_Passport.md",
       "role": "support",
       "location": "unity_existing",
-      "bytes": 3409,
-      "sha256": "a1e900e789a6b537fa06fd540a0f27ee209e47a7bb05247e6d3e56628226bf9f"
+      "bytes": 3461,
+      "sha256": "d1c3df25e5b62e1592428bad2580e718d722f63f60ebf9cd1c4167d8635094c1"
     },
     {
       "path": "unity/Assets/SIMUS/Scenes/city_masterplan_v003/Scene_Passport.md.meta",
@@ -28257,8 +28271,8 @@
       "path": "unity/Assets/SIMUS/Scenes/city_masterplan_v003/state_density/Runtime/CityStateDensity.cs",
       "role": "code",
       "location": "unity_existing",
-      "bytes": 3278,
-      "sha256": "9a88da0980d186debff7d831d434d4f45ac0ee40150189a83c35c7592127d039"
+      "bytes": 3489,
+      "sha256": "e16b89c7da98c7ee2b284ab8f372f69b3fb1ddd0fb1d883105aedb093b271b0b"
     },
     {
       "path": "unity/Assets/SIMUS/Scenes/city_masterplan_v003/state_density/Runtime/CityStateDensity.cs.meta",
@@ -45925,8 +45939,8 @@
       "path": "unity/Assets/Scripts/CityPreviewCamera.cs",
       "role": "code",
       "location": "unity_existing",
-      "bytes": 13712,
-      "sha256": "370c69dfaf50792bbc90a9eee107e1be58dee7a697c5234929f0181cdb120be3"
+      "bytes": 14608,
+      "sha256": "41a245a45c8f73bf79c7104f83fe4e40f81f61d9dfbeaaea54f3214e2c5ee295"
     },
     {
       "path": "unity/Assets/Scripts/CityPreviewCamera.cs.meta",
@@ -46205,8 +46219,8 @@
       "path": "unity/Assets/Scripts/WebCityBridge.cs",
       "role": "code",
       "location": "unity_existing",
-      "bytes": 16437,
-      "sha256": "8421c192c9715994ae7c79781527fc6870f183828c62251cb59b0eca6e3cb96f"
+      "bytes": 19434,
+      "sha256": "53aae86793928f2c9830d7ffb86ca50f0ce790986b76e2f269acc76d07a4594c"
     },
     {
       "path": "unity/Assets/Scripts/WebCityBridge.cs.meta",
@@ -46268,8 +46282,8 @@
       "path": "unity/Assets/WebGLTemplates/simus_city/bridge.js",
       "role": "support",
       "location": "unity_existing",
-      "bytes": 6305,
-      "sha256": "742e9dd12f81a6fe9a4e232f8653ff3305cac990fcd8f3fcce4285e7552e8502"
+      "bytes": 7023,
+      "sha256": "35313440dcf550f96961cd509fd7565b5d6db9e6c4356d99e0308e9a5f63398a"
     },
     {
       "path": "unity/Assets/WebGLTemplates/simus_city/bridge.js.meta",
@@ -46282,8 +46296,8 @@
       "path": "unity/Assets/WebGLTemplates/simus_city/index.html",
       "role": "support",
       "location": "unity_existing",
-      "bytes": 1590,
-      "sha256": "9353c04ca3452cd1279be54acb2814f587c11e021ea5a688c4462e0386ec8f32"
+      "bytes": 1754,
+      "sha256": "7f4503a196bc568a380501788e6af7f687bccf5cad804a4afddcf17c03a02880"
     },
     {
       "path": "unity/Assets/WebGLTemplates/simus_city/index.html.meta",
@@ -46870,36 +46884,36 @@
       "path": "web/public/unity/city-masterplan-v003-local-v1/Build/webgl.data",
       "role": "support",
       "location": "web_runtime",
-      "bytes": 188540334,
-      "sha256": "9878f1e6a0932cc8455a7f54af9778872d8dc71b6d62e7e708b29bf107c335e7"
+      "bytes": 188543722,
+      "sha256": "64df58d61f3ca0eb36d403c817ece1c03d4e5f43f5bebc8150fc60d699b798ea"
     },
     {
       "path": "web/public/unity/city-masterplan-v003-local-v1/Build/webgl.framework.js",
       "role": "support",
       "location": "web_runtime",
-      "bytes": 413420,
-      "sha256": "e2070f68292d4033784434f011f7c483f9519f7b1bcfa585cf43934efff06dc2"
+      "bytes": 413799,
+      "sha256": "29a1a7e2c4677f6ff35f02981912238bd66eccb95de5e2e01da5543a89b8c8bc"
     },
     {
       "path": "web/public/unity/city-masterplan-v003-local-v1/Build/webgl.loader.js",
       "role": "support",
       "location": "web_runtime",
       "bytes": 26983,
-      "sha256": "a64558e3eb294c60df9908aca207462260f55e6e601d0c2f5c6b114b69e55859"
+      "sha256": "1ffda2029b66cdb768c18c7b0eeb8532c267366bbeb4709d17a4f00a6b31b3c2"
     },
     {
       "path": "web/public/unity/city-masterplan-v003-local-v1/Build/webgl.wasm",
       "role": "support",
       "location": "web_runtime",
-      "bytes": 28733818,
-      "sha256": "28718e1393d760de9e54aa7fab133ae17a27c777ff470d19bb1f227cc8865507"
+      "bytes": 28725351,
+      "sha256": "9494b82b9c5da55f22a2009be209f3b726fdae4dafa6b2826b78d9f97c317087"
     },
     {
       "path": "web/public/unity/city-masterplan-v003-local-v1/bridge.js",
       "role": "support",
       "location": "web_runtime",
-      "bytes": 6305,
-      "sha256": "742e9dd12f81a6fe9a4e232f8653ff3305cac990fcd8f3fcce4285e7552e8502"
+      "bytes": 7023,
+      "sha256": "35313440dcf550f96961cd509fd7565b5d6db9e6c4356d99e0308e9a5f63398a"
     },
     {
       "path": "web/public/unity/city-masterplan-v003-local-v1/build.json",
@@ -46989,8 +47003,8 @@
       "path": "web/public/unity/city-masterplan-v003-local-v1/index.html",
       "role": "support",
       "location": "web_runtime",
-      "bytes": 1552,
-      "sha256": "3dc3b3a3f1f8f0655f04e88c1c8310e51af4d3c7043783bb094f9ef9b05b3f12"
+      "bytes": 1716,
+      "sha256": "f2acdd169af36949ae90ee232788c62882f5c88e1001484deed06bc9a6e02c83"
     },
     {
       "path": "web/public/vercel.svg",
