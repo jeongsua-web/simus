@@ -4,6 +4,10 @@
 <body><canvas id="unity-canvas" tabindex="-1"></canvas><div id="label">TEST ONLY · 전시 지도 아님</div>
 <script src="bridge.js"></script><script>
 const canvas = document.getElementById('unity-canvas');
+if (new URLSearchParams(location.search).get('mode') === 'result') {
+  document.getElementById('label').hidden = true;
+  document.title = 'SIM:US 최종 도시';
+}
 window.simusBridge = createSimusBridge(window, canvas);
 if (simusBridge.valid) {
   const script = document.createElement('script');

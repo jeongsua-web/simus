@@ -126,6 +126,29 @@ namespace Simus
             ApplyPose();
         }
 
+        public void ResetResultView()
+        {
+            followEnabled = false;
+            target = new Vector3(44f, 0f, 95f);
+            yaw = -36f;
+            pitch = 55f;
+            size = 120f;
+            ApplyPose();
+        }
+
+        public void MoveResultView(float orbitX, float orbitY, float panX, float panY, float zoom)
+        {
+            yaw = Mathf.Repeat(yaw + orbitX * 220f, 360f);
+            pitch = Mathf.Clamp(pitch - orbitY * 150f, 30f, 80f);
+            var right = Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
+            var forward = Vector3.Cross(right, Vector3.up);
+            target += (-right * panX + forward * panY) * size * 2f;
+            target.x = Mathf.Clamp(target.x, -215f, 245f);
+            target.z = Mathf.Clamp(target.z, -160f, 255f);
+            size = Mathf.Clamp(size * Mathf.Exp(-zoom), 12f, 190f);
+            ApplyPose();
+        }
+
         public void TopView()
         {
             followEnabled = false;

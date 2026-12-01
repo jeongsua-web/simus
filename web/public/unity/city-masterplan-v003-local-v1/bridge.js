@@ -5,7 +5,8 @@
     const id = new URL(win.location.href).searchParams.get('bridge_id');
     const valid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id || '') && win.parent !== win;
     let instance, readyMap, desiredVisibility, inspection, stopped = false, readySent = false;
-    let supportsStatPreview = false;
+    let supportsStatPreview = false, supportsResultView = false;
+    const resultMode = new URL(win.location.href).searchParams.get('mode') === 'result';
     let zoom = 1, supportsZoom = false, bound = false, pinchDistance = 0;
     const send = (type, fields = {}) => {
       if (valid && !stopped) win.parent.postMessage({ ...fields, channel: 'simus-city', version: 1, bridge_id: id, type }, win.location.origin);
@@ -67,6 +68,15 @@
       const m = event.data;
       if (stopped || !valid || event.origin !== win.location.origin || event.source !== win.parent || !m || typeof m !== 'object' || Array.isArray(m) || m.channel !== 'simus-city' || m.version !== 1 || m.bridge_id !== id) return;
       if (m.type === 'DISPOSE') { dispose(); return; }
+      if (resultMode) {
+        if (!readySent || !supportsResultView) return;
+        const method = m.type === 'SET_RESULT_CITY' ? 'SetResultCity' : m.type === 'RESULT_CAMERA' ? 'SetResultCamera' : null;
+        if (method) {
+          try { instance.SendMessage('SIMUS Web Bridge', method, JSON.stringify(m.payload)); }
+          catch (_) { fatal(); }
+        }
+        return;
+      }
       if (readySent && supportsStatPreview && (m.type === 'SET_STAT_PREVIEW' || m.type === 'CLEAR_STAT_PREVIEW')) {
         try { instance.SendMessage('SIMUS Web Bridge', 'SetStatPreview', JSON.stringify(m.type === 'CLEAR_STAT_PREVIEW' ? null : m.stats)); }
         catch (_) { fatal(); }
@@ -85,7 +95,7 @@
       if (instance && readyMap && !readySent && !stopped) {
         readySent = true;
         if (desiredVisibility !== undefined) instance.SendMessage('SIMUS Web Bridge', 'SetVisibility', desiredVisibility ? 'true' : 'false');
-        send('READY', { map_version: readyMap, camera_zoom: supportsZoom, stat_preview: supportsStatPreview });
+        send('READY', { map_version: readyMap, camera_zoom: supportsZoom, stat_preview: supportsStatPreview, result_view: supportsResultView });
       }
     }
     win.addEventListener('message', receive);
@@ -105,7 +115,8 @@
         if (stopped) return;
         try {
           const m = JSON.parse(json);
-          if (m.type === 'READY') { readyMap = m.map_version; supportsZoom = m.camera_zoom === true; supportsStatPreview = m.stat_preview === true; maybeReady(); }
+          if (m.type === 'READY') { readyMap = m.map_version; supportsZoom = m.camera_zoom === true; supportsStatPreview = m.stat_preview === true; supportsResultView = m.result_view === true; maybeReady(); }
+          else if (m.type === 'RESULT_FRAME' && resultMode && readySent) send('RESULT_FRAME', { result_version: m.result_version });
           else if (m.type === 'BOUND' && readySent) { bound = true; send('BOUND', { session_id: m.session_id, npc_id: m.npc_id }); }
           else if (m.type === 'ERROR') error(m.code || 'RUNTIME_FAILURE');
           else if (m.type === 'INSPECTION') inspection = m;

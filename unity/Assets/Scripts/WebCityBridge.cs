@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using Newtonsoft.Json.Linq;
 using Simus.City;
 using Simus.QualityPass;
+using Simus.StateDensity;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -26,7 +27,7 @@ namespace Simus
         private NpcCrowdSnapshot crowd;
         private Coroutine polling;
         private UnityWebRequest request;
-        private bool disposed, visible = true;
+        private bool disposed, visible = true, resultMode;
         [Tooltip("Configured animated SIMUS character template; kept inactive in the scene.")]
         public GameObject npcTemplate;
         public GameObject childTemplate, carrierTemplate, catTemplate;
@@ -38,11 +39,13 @@ namespace Simus
             gameObject.name = "SIMUS Web Bridge";
             state = new WebBridgeState(mapVersion);
             Application.targetFrameRate = 30;
-            Emit(new JObject { ["type"] = "READY", ["map_version"] = mapVersion, ["camera_zoom"] = true, ["stat_preview"] = FindObjectsByType<QualityCityStateVisuals>(FindObjectsSortMode.None).Length > 0 });
+            Emit(new JObject { ["type"] = "READY", ["map_version"] = mapVersion, ["camera_zoom"] = true,
+                ["stat_preview"] = FindObjectsByType<QualityCityStateVisuals>(FindObjectsSortMode.None).Length > 0,
+                ["result_view"] = followCamera != null && FindFirstObjectByType<CityStateDensity>() != null });
         }
         public void Receive(string json)
         {
-            if (disposed) return;
+            if (disposed || resultMode) return;
             try
             {
                 var bound = state.Apply(json, Time.realtimeSinceStartupAsDouble);
@@ -217,7 +220,7 @@ namespace Simus
         // Local visual overrides only: never write to City, its poller, or the API.
         public void SetStatPreview(string json)
         {
-            if (disposed) return;
+            if (disposed || resultMode) return;
             try
             {
                 var value = JToken.Parse(json);
@@ -246,6 +249,59 @@ namespace Simus
             if (disposed || state?.Own == null || followCamera == null) return;
             if (float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var zoom))
                 followCamera.SetFollowZoom(zoom);
+        }
+        public void SetResultCity(string json)
+        {
+            if (disposed || resultMode || state?.Own != null) return;
+            try
+            {
+                var scene = JObject.Parse(json);
+                if (scene.Value<string>("map_version") != mapVersion) throw new ArgumentException();
+                float Stat(string key)
+                {
+                    var token = scene[key];
+                    if (token == null || (token.Type != JTokenType.Integer && token.Type != JTokenType.Float))
+                        throw new ArgumentException(key);
+                    var value = token.Value<float>();
+                    if (!float.IsFinite(value) || value < 0f || value > 100f) throw new ArgumentException(key);
+                    return value;
+                }
+                var visuals = FindObjectsByType<CityStateDensity>(FindObjectsSortMode.None);
+                if (followCamera == null || visuals.Length == 0) throw new InvalidOperationException();
+                float h = Stat("happiness"), s = Stat("safety"), c = Stat("cleanliness");
+                float? p = scene["pollution"]?.Type == JTokenType.Null ? (float?)null : Stat("pollution");
+                resultMode = true;
+                StopPolling();
+                foreach (var poller in FindObjectsByType<CityStatePoller>(FindObjectsSortMode.None)) poller.enabled = false;
+                foreach (var visual in FindObjectsByType<QualityCityStateVisuals>(FindObjectsSortMode.None)) visual.enabled = false;
+                foreach (var visual in visuals) visual.SetResultPreview(h, s, c, p);
+                followCamera.ResetResultView();
+                StartCoroutine(EmitResultFrame(scene.Value<string>("version")));
+            }
+            catch (Exception) { Fail("RESULT_CITY_INVALID"); }
+        }
+
+        private IEnumerator EmitResultFrame(string version)
+        {
+            yield return new WaitForEndOfFrame();
+            if (!disposed) Emit(new JObject { ["type"] = "RESULT_FRAME", ["result_version"] = version });
+        }
+
+        public void SetResultCamera(string json)
+        {
+            if (!resultMode || disposed) return;
+            try
+            {
+                var input = JObject.Parse(json);
+                if (input.Value<bool?>("reset") == true) { followCamera.ResetResultView(); return; }
+                float Delta(string key)
+                {
+                    float value = input.Value<float>(key);
+                    return float.IsFinite(value) ? Mathf.Clamp(value, -1f, 1f) : 0f;
+                }
+                followCamera.MoveResultView(Delta("orbitX"), Delta("orbitY"), Delta("panX"), Delta("panY"), Delta("zoom"));
+            }
+            catch (Exception) { Debug.LogWarning("SIMUS invalid result camera input ignored."); }
         }
         public void SetVisibility(string value)
         {

@@ -2,20 +2,21 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { CityStats, type City, type InitialCity } from "../../components/CityStats";
 import { getCitizenCharacter } from "@/lib/npc/citizen-characters";
 import { AlignmentChart } from "../AlignmentChart";
 import { alignmentNames } from "../alignment-names";
 import { resultRequest } from "../request";
 import ResultBackdrop from "./ResultBackdrop";
+import { V003_MAP_VERSION } from "@/lib/city/city-builds";
 import styles from "./result.module.css";
 
-type SessionInfo = { id: string; name: string; status: "DRAFT" | "RUNNING" | "CLOSING" | "FINALIZED"; situation_count: number };
+type SessionInfo = { id: string; name: string; status: "DRAFT" | "RUNNING" | "CLOSING" | "FINALIZED"; situation_count: number; map_version?: string | null };
 type Result = { session_id: string; x_score: string; y_score: string; response_count: string; alignment_code: string; interpretation: string; finalized_at: string };
 type Profile = { nickname: string; department_name: string; mbti: string; citizen_no: string; character_id: string; glasses_id: string };
 type ResultPayload = {
-  session: { id: string; name: string; situation_count: number };
+  session: { id: string; name: string; situation_count: number; map_version: string | null };
   result: Result | null;
   city_state: City | null;
   initial_city_state: InitialCity | null;
@@ -73,7 +74,7 @@ export default function ResultClient({ sessionId }: { sessionId: string }) {
         if (data.result_kind === "SCORED" && !data.result) throw new Error("개인 결과를 확인하지 못했습니다. 다시 시도해 주세요.");
         setResult(data.result); setCity(data.city_state); setInitialCity(data.initial_city_state); setProfile(data.profile);
         setResponseCount(data.response_count); setResultKind(data.result_kind);
-        setSession(current => current ? { ...current, situation_count: data.session.situation_count } : current);
+        setSession(current => current ? { ...current, ...data.session } : current);
       } else {
         setResult(null); setCity(null); setInitialCity(null); setProfile(null); setResponseCount(0);
       }
@@ -106,15 +107,13 @@ export default function ResultClient({ sessionId }: { sessionId: string }) {
     const timer = window.setTimeout(() => void load(), 5000);
     return () => window.clearTimeout(timer);
   }, [loading, refreshing, error, session, load]);
-  if (loading) return <main className={styles.page}><section className={styles.card} role="status">결과 상태를 확인하는 중이에요…</section></main>;
+  if (loading) return <main className={styles.page}><section className={styles.card} role="status">결과 리포트 준비 중</section></main>;
   if (error) return <main className={styles.page}><section className={styles.card}><h1>결과를 불러오지 못했습니다</h1><p role="alert">{error}</p><button disabled={refreshing} onClick={() => void load()}>{refreshing ? "확인 중…" : "다시 시도"}</button><Link href="/participate">참여 화면으로</Link></section></main>;
   const finalized = session?.status === "FINALIZED";
   const alignment = result ? alignmentNames[result.alignment_code] ?? result.alignment_code : undefined;
   const totalCount = session?.situation_count ?? 0;
   const unansweredCount = Math.max(0, totalCount - responseCount);
-  return <main className={`${styles.page} ${finalized ? styles.finalized : ""}`}>
-    {finalized && <ResultBackdrop sessionId={sessionId} version={city?.version} />}
-    <section className={styles.card}>
+  const report = (foldControl?: ReactNode) => <section className={styles.card}>
     <header className={styles.reportHeader}><p className={styles.eyebrow}>SIM:US 개인 결과</p><p className={styles.sessionName}>{session?.name}</p><h1>{finalized ? "나의 도시 결과 리포트" : "도시의 이야기는 계속됩니다"}</h1></header>
     {!finalized && <div className={styles.pending}><span className={styles.pulse} /><div><strong>{session?.status === "CLOSING" ? "결과 준비 중" : session?.status === "DRAFT" ? "회차 시작 전" : "회차 진행 중"}</strong><p>나의 성향은 회차가 끝나면 공개돼요.</p></div></div>}
     {finalized && resultKind !== "NOT_JOINED" && <CitizenCard profile={profile} alignment={alignment} />}
@@ -137,5 +136,10 @@ export default function ResultClient({ sessionId }: { sessionId: string }) {
       <p role="status" aria-live="polite">{shareMessage}</p>
     </div></details>}
     <div className={styles.actions}>{!finalized && <button disabled={refreshing} onClick={() => void load()}>{refreshing ? "확인 중…" : "상태 새로고침"}</button>}<Link href={`/statistics/${sessionId}`}>학과별 통계</Link><Link href="/participate">참여 화면으로</Link></div>
-  </section></main>;
+    {foldControl}
+  </section>;
+  if (finalized && city && session?.map_version === V003_MAP_VERSION) {
+    return <ResultBackdrop key={`${sessionId}:${city.version}`} city={city}>{report}</ResultBackdrop>;
+  }
+  return <main className={`${styles.page} ${finalized ? styles.finalized : ""}`}>{report()}</main>;
 }

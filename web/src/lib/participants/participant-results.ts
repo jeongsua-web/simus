@@ -10,7 +10,7 @@ export async function readParticipantResult(
   participantId: string,
   options: ResultReadOptions = {},
 ) {
-  const session = await db.query(`SELECT id,name,status,
+  const session = await db.query(`SELECT id,name,status,npc_motion->>'map_version' AS map_version,
     (SELECT count(*)::int FROM simus.session_situations WHERE session_id=$1) AS situation_count
     FROM simus.simulation_sessions WHERE id=$1`, [sessionId]);
   if (!session.rowCount) throw new ApiError(404, "SESSION_NOT_FOUND", "회차를 찾을 수 없습니다.");
@@ -37,7 +37,8 @@ export async function readParticipantResult(
     ? (await readProfile(db, sessionId, participantId)).profile
     : undefined;
   return {
-    session: { id: sessionId, name: session.rows[0].name, situation_count: session.rows[0].situation_count },
+    session: { id: sessionId, name: session.rows[0].name, situation_count: session.rows[0].situation_count,
+      map_version: session.rows[0].map_version },
     result: responseCount > 0 ? own?.rows[0] ?? null : null,
     result_kind: !member.rowCount ? "NOT_JOINED" : responseCount === 0 ? "NO_RESPONSE" : "SCORED",
     response_count: responseCount,
