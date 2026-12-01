@@ -35,7 +35,7 @@ LIGHTING
 MOTION
 - 24fps frames1–120; camera rests1–24, slight drift24–96, rests96–120; buildings static.
 ACCEPTANCE
-- structural:90 building wrappers,30 event roots,56 independent state slots; source hashes unchanged.
+- structural:90 building wrappers,30 event roots,114 active state-density bindings; legacy 56-slot controller retained disabled; source hashes unchanged.
 - motion: camera evaluated at1/60/120; NPC original rigs retained.
 - visual: no unresolved blocks in detailed slice/final, warm coherent materials, bevel/contact, readable water/foliage.
 - lighting: inspect baseline/key/full/grayscale and clipping.

@@ -72,24 +72,13 @@ export async function createSession(subject: string, input: Record<string, unkno
         throw new ApiError(400, "INVALID_SESSION_TIME", "진행 시간이 접수 마감 버퍼보다 길어야 합니다.");
       await assertSessionBuild(motion);
       await db.query(`INSERT INTO simus.simulation_sessions(id,name,scheduled_end_at,admission_buffer,
-          expected_participants,expected_answers_per_person,impact_scale,rules_snapshot,pollution_aggregation,created_by_admin_id,npc_motion)
-        SELECT $1,$2,clock_timestamp()+$3*interval '1 second',admission_buffer,expected_participants,
-          expected_answers_per_person,$4,rules_snapshot,pollution_aggregation,$5,$7
-        FROM simus.simulation_sessions WHERE id=$6`, [id, name, duration, scale, adminId, templateId, motion]);
-      // Composite keys allow stable content IDs across sessions; no runtime rows are copied.
-      await db.query(`INSERT INTO simus.session_regions(session_id,id,code,name,aggregation_weight)
-        SELECT $1,id,code,name,aggregation_weight FROM simus.session_regions WHERE session_id=$2`, [id, templateId]);
-      await db.query(`INSERT INTO simus.session_situations(session_id,id,code,title,body,display_order,is_generic,event_location)
-        SELECT $1,id,code,title,body,display_order,
-          CASE WHEN code='EXHIBITION_30' THEN false ELSE is_generic END,
-          CASE WHEN code='EXHIBITION_30' THEN $3::jsonb ELSE NULL END
-        FROM simus.session_situations WHERE session_id=$2`, [id, templateId, route.event_location]);
-      await db.query(`INSERT INTO simus.session_choices(session_id,situation_id,id,label,display_order,importance,
-          alignment_dx,alignment_dy,happiness_base,safety_base,cleanliness_base)
-        SELECT $1,situation_id,id,label,display_order,importance,alignment_dx,alignment_dy,happiness_base,safety_base,cleanliness_base
-        FROM simus.session_choices WHERE session_id=$2`, [id, templateId]);
-      await db.query(`INSERT INTO simus.choice_region_effects(session_id,situation_id,choice_id,region_id,pollution_base)
-        SELECT $1,situation_id,choice_id,region_id,pollution_base FROM simus.choice_region_effects WHERE session_id=$2`, [id, templateId]);
+          expected_participants,expected_answers_per_person,impact_scale,rules_snapshot,created_by_admin_id,npc_motion)
+        VALUES($1,$2,clock_timestamp()+$3*interval '1 second',interval '5 seconds',500,30,$4,$5,$6,$7)`,
+      [id, name, duration, scale, initialRules, adminId, motion]);
+      // A legacy template may contain only a subset of the exhibition content.
+      // New v003 rounds inherit timing and impact settings, but always receive the
+      // complete, validated 30-situation content and representative location.
+      await insertInitialContent(db, id);
     }
     await db.query(`INSERT INTO simus.session_creation_requests(admin_id,request_key,session_id,template_session_id,name,duration_seconds,impact_scale,npc_profile)
       VALUES($1,$2,$3,$4,$5,$6,$7,'city-masterplan-v003')`, [adminId, requestKey, id, templateId, name, duration, scale]);

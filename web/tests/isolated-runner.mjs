@@ -67,6 +67,7 @@ const env = { ...process.env, NODE_ENV: 'production', NEXT_TELEMETRY_DISABLED: '
 env.ADMIN_JWKS_URL = '';
 env.TEST_DATABASE_URL = env.DATABASE_URL;
 env.SIMUS_WEBGL_PUBLIC_ROOT = path.join(root, 'webgl');
+env.SIMUS_RESULT_VIDEO_DIR = path.join(root, 'result-videos');
 // API-only synthetic fixtures get isolated deployment metadata, never /public/city writes.
 const fixtureCity = path.join(env.SIMUS_WEBGL_PUBLIC_ROOT, 'city');
 await mkdir(path.join(fixtureCity, 'Build'), { recursive: true });

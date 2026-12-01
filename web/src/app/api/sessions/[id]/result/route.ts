@@ -9,7 +9,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
     const result = await transaction(async db => {
       const participantId = await authenticate(db, request);
       if (!participantId) throw new ApiError(401, "UNAUTHORIZED", "유효한 참여자 쿠키가 필요합니다.");
-      return readParticipantResult(db, sessionId, participantId);
+      return readParticipantResult(db, sessionId, participantId, { includeProfile: true });
     });
     return json(result);
   });
