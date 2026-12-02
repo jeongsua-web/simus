@@ -1,14 +1,10 @@
 "use client";
 
-import { Black_Han_Sans, IBM_Plex_Mono } from "next/font/google";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import CitizenCard from "./CitizenCard";
 import { CITIZEN_CHARACTERS, CITIZEN_GLASSES, getCitizenCharacter, type CitizenGlassesId } from "@/lib/npc/citizen-characters";
 import type { ApiError, Department, Profile, Session } from "../types";
 import styles from "./ProfileEntry.module.css";
-
-const display = Black_Han_Sans({ weight: "400", subsets: ["latin"], preload: false, variable: "--font-display" });
-const mono = IBM_Plex_Mono({ weight: ["500", "600"], subsets: ["latin"], variable: "--font-mono" });
 
 const AXES = [["E", "외향", "I", "내향"], ["S", "감각", "N", "직관"], ["T", "사고", "F", "감정"], ["J", "판단", "P", "인식"]] as const;
 const NICKNAME_HINT = "2~10자. 전시장 화면에 보일 수 있으니 실명은 피해 주세요.";
@@ -115,19 +111,17 @@ export default function ProfileEntry({ session, departments, onSaved, onEntered,
   const shownName = entered?.nickname ?? nickname;
   const shownDepartment = entered?.department_name ?? department?.name;
   return (
-    <div className={`${styles.root} ${display.variable} ${mono.variable}`}>
+    <div className={styles.root}>
       <div className={`${styles.mini} ${showMini ? styles.miniShow : ""}`} aria-hidden="true">
         <b>{shownName || "닉네임"}</b><span className={styles.sep}>·</span>
         <span className={styles.miniDept}>{shownDepartment ?? "학과 미선택"}</span>
         <span className={styles.mono}>{mbtiText}</span>
       </div>
       <main className={styles.content}>
-        <header className={styles.topbar}>
-          <div className={styles.wordmark}>SIM<span>:</span>US</div>
-        </header>
-        <section className={styles.intro}>
+        <header className={styles.intro}>
+          <p className={styles.wordmark}>SIM<span>:</span>US</p>
           <h1>시민증 만들기</h1>
-        </section>
+        </header>
 
         <CitizenCard cardRef={cardRef} nickname={shownName} department={shownDepartment}
           characterId={entered?.character_id ?? characterId} glassesId={entered?.glasses_id ?? glassesId} mbti={entered?.mbti ?? mbtiText} citizenNo={stamped ? entered?.citizen_no : undefined}
@@ -226,7 +220,7 @@ export default function ProfileEntry({ session, departments, onSaved, onEntered,
         <div className={styles.dockInner}>
           {failure && <div className={styles.banner} role="alert"><span aria-hidden="true">!</span><span>{failure}</span></div>}
           <button type="button" className={styles.cta} disabled={!ready || saving} onClick={() => void enter()}>
-            {saving && !entered ? "등록하는 중…" : <>도시에 입장하기 <span className={styles.arrow} aria-hidden="true">→</span></>}
+            {saving && !entered ? "등록하는 중…" : <>도시에 입장하기 <span aria-hidden="true">→</span></>}
           </button>
           <p className={styles.note}>입장한 뒤에는 외관·닉네임·학과·MBTI를 바꿀 수 없어요.</p>
         </div>

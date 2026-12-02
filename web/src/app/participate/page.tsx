@@ -15,7 +15,7 @@ export default function ParticipatePage() {
   const [enteringSession, setEnteringSession] = useState<string | null>(null);
   const [testSituationId, setTestSituationId] = useState("");
   const [cityReady, setCityReady] = useState(false);
-  const history = state.history.length > 0 && <section className={styles.stateCard}><h2>지난 회차 결과</h2>{state.history.map(item => <p key={item.id}><Link href={`/result/${item.id}`}>{item.name} 결과 보기</Link></p>)}</section>;
+  const history = state.history.length > 0 && <section className={styles.stateCard}><h2>지난 회차 결과</h2>{state.history.map(item => <p key={item.id}><Link className={styles.textLink} href={`/result/${item.id}`}>{item.name} 결과 보기</Link></p>)}</section>;
   const pendingNotice = state.pending && (!state.pending.event_id || state.pending.session_id !== state.session?.id || state.pending.event_id !== state.eventState?.event?.id) && <section className={styles.stateCard}>
     <h2>이전 회차 제출 확인</h2><p>이전 선택의 접수 여부를 확인해 주세요.</p>
     <p role="status">{state.messages[state.pending.event_id ?? state.pending.request_key]}</p><button className={styles.button} disabled={state.submitting !== null} onClick={() => void state.retryPending()}>이전 제출 다시 확인</button>
@@ -142,7 +142,7 @@ export default function ParticipatePage() {
             </div>}
             {cityOutcome && <section className={styles.emptySituation} aria-label="이 선택의 도시 변화">
               <h2>이 선택이 반영된 시점의 변화</h2>
-              <ul>{([["행복", cityOutcome.happiness], ["치안", cityOutcome.safety], ["청결", cityOutcome.cleanliness]] as const).map(([label, value]) =>
+              <ul className={styles.cityChanges}>{([["행복", cityOutcome.happiness], ["치안", cityOutcome.safety], ["청결", cityOutcome.cleanliness]] as const).map(([label, value]) =>
                 <li key={label}>{label} {value > 0 ? "+" : ""}{value}</li>)}</ul>
               <button type="button" className={styles.button} disabled={!cityReady || state.eventAction !== null || Boolean(state.pending)}
                 onClick={() => void state.changeEventMotion({ confirm: true })}>

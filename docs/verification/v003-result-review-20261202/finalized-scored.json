@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "result_kind": "SCORED",
+  "response_count": 1,
+  "situation_count": 31,
+  "map_version": "city-masterplan-v003-local-v1",
+  "city_state": {
+    "version": "1",
+    "happiness": 50,
+    "safety": 50,
+    "cleanliness": 50,
+    "overall_pollution": 0
+  },
+  "messages": [
+    {
+      "type": "READY",
+      "result_view": true
+    },
+    {
+      "type": "RESULT_FRAME",
+      "result_version": "1"
+    }
+  ],
+  "viewport": [
+    1280,
+    720
+  ],
+  "captures": [
+    "finalized-scored-report.png",
+    "finalized-scored-city.png"
+  ]
+}
