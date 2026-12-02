@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { StatusPanel, StatusScreen } from "../components/StatusScreen";
+import statusStyles from "../components/StatusScreen.module.css";
 import CitizenCard from "./components/CitizenCard";
 import ProfileEntry from "./components/ProfileEntry";
 import SituationCard from "./components/SituationCard";
@@ -20,27 +22,42 @@ export default function ParticipatePage() {
     <h2>이전 회차 제출 확인</h2><p>이전 선택의 접수 여부를 확인해 주세요.</p>
     <p role="status">{state.messages[state.pending.event_id ?? state.pending.request_key]}</p><button className={styles.button} disabled={state.submitting !== null} onClick={() => void state.retryPending()}>이전 제출 다시 확인</button>
   </section>;
-  if (state.loading) return <main className={styles.page}><div className={styles.stateCard} role="status">참여 정보를 불러오는 중이에요…</div></main>;
+  if (state.loading) return <StatusScreen>
+    <StatusPanel title="참여 정보를 불러오는 중이에요…" description="참여할 수 있는 회차와 이전 참여 기록을 확인하고 있어요." loading />
+  </StatusScreen>;
   if (state.loadError && (!state.session || !state.profile || state.authExpired)) return (
-    <main className={styles.page}><div className={styles.stateCard}>
-      <h1>{state.authExpired ? "참여 인증이 만료되었습니다" : "정보를 불러오지 못했습니다"}</h1>
-      <p role="alert">{state.authExpired ? "새 시민으로 시작하면 시민증과 응답 기록이 새로 시작돼요." : state.loadError}</p>
-      {state.authExpired
-        ? <button className={styles.button} onClick={state.restart}>새 참여 시작</button>
-        : <button className={styles.button} onClick={state.retryLoad}>다시 불러오기</button>}
-      <Link className={styles.textLink} href="/">처음으로</Link>
-    </div></main>
+    <StatusScreen>
+      <StatusPanel error
+        title={state.authExpired ? "참여 인증이 만료되었습니다" : "정보를 불러오지 못했습니다"}
+        description={state.authExpired ? "새 시민으로 시작하면 시민증과 응답 기록이 새로 시작돼요." : state.loadError}
+        actions={<>
+          <button className={statusStyles.primary} type="button" onClick={state.authExpired ? state.restart : state.retryLoad}>
+            {state.authExpired ? "새 참여 시작" : "다시 불러오기"}
+          </button>
+          <Link className={statusStyles.secondary} href="/">처음으로</Link>
+        </>} />
+    </StatusScreen>
   );
   if (!state.session) {
     const previous = state.latestSession;
     return (
-      <main className={styles.page}><div className={styles.stateCard}>
-        <p className={styles.eyebrow}>SIM:US 시민 선택</p>
-        <h1>{previous?.status === "FINALIZED" ? "결과가 확정되었습니다" : previous?.status === "CLOSING" ? "결과를 준비하고 있습니다" : "참여 가능한 회차가 없습니다"}</h1>
-        <p>{previous ? previous.name : "새 회차가 열리면 이 화면에서 바로 참여할 수 있습니다."}</p>
-        {previous && <Link className={styles.buttonLink} href={`/result/${previous.id}`}>내 결과 확인</Link>}
-        <button className={styles.secondaryButton} onClick={state.retryLoad}>상태 새로고침</button>
-      </div>{pendingNotice}{history}</main>
+      <StatusScreen>
+        <StatusPanel
+          title={previous?.status === "FINALIZED" ? "결과가 확정되었습니다" : previous?.status === "CLOSING" ? "결과를 준비하고 있습니다" : "참여 가능한 회차가 없습니다"}
+          description={previous?.name ?? "새 회차가 열리면 이 화면에서 바로 참여할 수 있습니다."}
+          actions={<>
+            {previous && <Link className={statusStyles.primary} href={`/result/${previous.id}`}>내 결과 확인</Link>}
+            <button className={statusStyles.secondary} type="button" onClick={state.retryLoad}>상태 새로고침</button>
+          </>}>
+          {state.history.length > 0 && <section className={statusStyles.history} aria-labelledby="round-history">
+            <h2 id="round-history">지난 회차 결과</h2>
+            <ul>{state.history.map(item => <li key={item.id}>
+              <Link href={`/result/${item.id}`}>{item.name} 결과 보기<span className={statusStyles.chevron} aria-hidden="true">›</span></Link>
+            </li>)}</ul>
+          </section>}
+        </StatusPanel>
+        {pendingNotice}
+      </StatusScreen>
     );
   }
   const sessionId = state.session.id;
