@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { ApiError, authenticate, checkOrigin, handle, json, transaction, uuid } from "@/lib/api";
 import type { PoolClient } from "pg";
+import { onlineParticipant } from "@/lib/participants/online-presence";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,12 +11,8 @@ async function readPopulation(db: PoolClient, sessionId: string) {
   const result = await db.query(`SELECT s.id AS session_id,
       (SELECT count(*)::int FROM simus.participant_sessions ps
         JOIN simus.participants p ON p.id=ps.participant_id
-        WHERE ps.session_id=s.id AND ps.profile_completed_at IS NOT NULL
-          AND s.status IN ('RUNNING','CLOSING')
-          AND p.last_seen_at > clock_timestamp()-interval '45 seconds'
-          AND EXISTS (SELECT 1 FROM simus.participant_credentials c
-            WHERE c.participant_id=p.id AND c.revoked_at IS NULL
-              AND (c.expires_at IS NULL OR c.expires_at > clock_timestamp()))) AS online_count
+        WHERE ps.session_id=s.id AND s.status IN ('RUNNING','CLOSING')
+          AND ${onlineParticipant}) AS online_count
     FROM simus.simulation_sessions s WHERE s.id=$1`, [sessionId]);
   if (!result.rowCount) throw new ApiError(404, "SESSION_NOT_FOUND", "회차를 찾을 수 없습니다.");
   return result.rows[0];

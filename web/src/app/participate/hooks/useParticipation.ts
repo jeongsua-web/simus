@@ -13,7 +13,7 @@ async function errorMessage(response: Response, fallback: string) {
 export function useParticipation() {
   const [session, setSession] = useState<Session | null>(null);
   const [eventState, setEventState] = useState<EventState | null>(null);
-  const [eventAction, setEventAction] = useState<"start" | "speed" | "confirm" | null>(null);
+  const [eventAction, setEventAction] = useState<"start" | "speed" | "confirm" | "reset" | null>(null);
   const [eventActionError, setEventActionError] = useState("");
   const [motionRefresh, setMotionRefresh] = useState(0);
   const [responseCount, setResponseCount] = useState(0);
@@ -156,11 +156,15 @@ export function useParticipation() {
     return () => { mounted.current = false; controller.current?.abort(); window.clearTimeout(first); window.clearInterval(timer); window.removeEventListener("online", refresh); document.removeEventListener("visibilitychange", refresh); };
   }, [loadState]);
 
-  async function changeEventMotion(options: { multiplier?: NpcSpeedMultiplier; situationId?: string; confirm?: boolean } = {}) {
+  async function changeEventMotion(options: { multiplier?: NpcSpeedMultiplier; situationId?: string; confirm?: boolean; reset?: boolean } = {}) {
     if (!session || authExpired || busy.current) return;
-    const { multiplier, situationId, confirm } = options;
+    const { multiplier, situationId, confirm, reset } = options;
     let command;
-    if (confirm) {
+    if (reset) {
+      if (!eventState?.can_reset_responses ||
+        !window.confirm("같은 프로필로 새 테스트를 시작할까요? 응답과 상황 진행은 처음부터 시작합니다.")) return;
+      command = { action: "reset" as const, path: "/reset", method: "POST", body: {}, fallback: "응답을 초기화하지 못했습니다." };
+    } else if (confirm) {
       if (eventState?.phase !== "RESULT" || !eventState.event || pendingRequest.current) return;
       command = { action: "confirm" as const, path: "/confirm", method: "POST", body: { event_id: eventState.event.id }, fallback: "결과를 확인하지 못했습니다." };
     } else {
@@ -192,6 +196,11 @@ export function useParticipation() {
           setLoadError(message);
         }
         throw new Error(message);
+      }
+      if (command.action === "reset") {
+        rememberPending(null);
+        window.location.reload();
+        return;
       }
       const nextEvent = await response.json() as EventState;
       if (mounted.current && activeSession.current === sessionId) {
@@ -240,6 +249,7 @@ export function useParticipation() {
         setMessages(previous => ({ ...previous, [occurrenceKey]: "응답이 완료되었습니다." }));
         setEventState(null);
         await loadState(false);
+        setMotionRefresh(previous => previous + 1);
         return;
       }
       if (response.status === 401) {

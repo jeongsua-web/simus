@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StatusPanel, StatusScreen } from "../components/StatusScreen";
 import statusStyles from "../components/StatusScreen.module.css";
 import CitizenCard from "./components/CitizenCard";
@@ -17,6 +17,13 @@ export default function ParticipatePage() {
   const [enteringSession, setEnteringSession] = useState<string | null>(null);
   const [testSituationId, setTestSituationId] = useState("");
   const [cityReady, setCityReady] = useState(false);
+  const [playedReaction, setPlayedReaction] = useState<string>();
+  const reactionEvent = state.eventState?.outcome?.music_response ? state.eventState.event?.id : undefined;
+  useEffect(() => {
+    if (!reactionEvent || !cityReady) return;
+    const timer = window.setTimeout(() => setPlayedReaction(reactionEvent), 3800);
+    return () => window.clearTimeout(timer);
+  }, [reactionEvent, cityReady]);
   const history = state.history.length > 0 && <section className={styles.stateCard}><h2>지난 회차 결과</h2>{state.history.map(item => <p key={item.id}><Link className={styles.textLink} href={`/result/${item.id}`}>{item.name} 결과 보기</Link></p>)}</section>;
   const pendingNotice = state.pending && (!state.pending.event_id || state.pending.session_id !== state.session?.id || state.pending.event_id !== state.eventState?.event?.id) && <section className={styles.stateCard}>
     <h2>이전 회차 제출 확인</h2><p>이전 선택의 접수 여부를 확인해 주세요.</p>
@@ -82,7 +89,6 @@ export default function ParticipatePage() {
   const activeSituation = activeEvent?.situation;
   const resultState = state.eventState?.phase === "RESULT" ? state.eventState : null;
   const cityOutcome = resultState?.outcome?.city;
-  const plazaCompleted = state.eventState?.plaza_completed === true;
   const allCompleted = state.eventState?.situations_remaining === 0;
   const guiding = state.eventState?.phase === "GUIDING";
   const speedMultiplier = state.eventState?.speed_multiplier;
@@ -91,8 +97,8 @@ export default function ParticipatePage() {
   const testSituation = testSituations.find(situation => situation.id === testSituationId);
   const waitingMessage = closed ? "이벤트 접수가 마감되었습니다"
     : allCompleted ? "이번 회차의 모든 상황에 응답했어요"
+    : state.eventState?.waiting_for_crosswalk ? "횡단보도에 도착했어요. 보행 신호를 기다리고 있어요"
     : guiding ? "새로운 상황을 만나러 이동 중이에요"
-    : plazaCompleted ? "시민이 광장을 둘러보고 있어요"
     : state.eventState?.plaza_completed === false && !state.eventState.can_start ? "지금은 광장 상황을 시작할 수 없어요"
     : "도시를 둘러보고 있어요";
   return (
@@ -122,7 +128,7 @@ export default function ParticipatePage() {
       </section>}
       <section className={styles.cityExperience} aria-label="도시와 선택">
         <UnityCity key={state.session.id} sessionId={state.session.id} motionRefresh={state.motionRefresh}
-          onReady={setCityReady} eventCode={activeSituation?.code ?? resultState?.event?.situation.code} />
+          onReady={setCityReady} eventCode={state.eventState ? activeSituation?.code ?? resultState?.event?.situation.code ?? null : undefined} />
         <details className={styles.choicePanel} open>
           <summary><span>도시에서 선택하기</span><small>{cityOutcome ? "결과 확인" : activeEvent ? "상황 발생" : allCompleted ? "응답 완료" : guiding ? "이동 중" : "이벤트 대기"}</small></summary>
           <div className={styles.choicePanelBody}>
@@ -131,7 +137,7 @@ export default function ParticipatePage() {
               {!guiding && !allCompleted && (state.eventState?.plaza_completed !== undefined || state.eventState?.can_start) &&
                 <button type="button" className={styles.button} aria-describedby="situation-status"
                   disabled={closed || !cityReady || !state.eventState?.can_start || state.eventAction !== null || Boolean(state.pending)}
-                  onClick={() => void state.changeEventMotion()}>{state.eventAction === "start" ? "상황을 시작하는 중…" : plazaCompleted ? "다음 상황" : "상황 발생"}</button>}
+                  onClick={() => void state.changeEventMotion()}>{state.eventAction === "start" ? "상황을 시작하는 중…" : "다음 상황"}</button>}
               {!closed && testSituations.length > 0 && <form className={styles.testSituationPicker} onSubmit={event => {
                 event.preventDefault();
                 if (testSituation && cityReady) void state.changeEventMotion({ situationId: testSituation.id });
@@ -161,7 +167,8 @@ export default function ParticipatePage() {
               <h2>이 선택이 반영된 시점의 변화</h2>
               <ul className={styles.cityChanges}>{([["행복", cityOutcome.happiness], ["치안", cityOutcome.safety], ["청결", cityOutcome.cleanliness]] as const).map(([label, value]) =>
                 <li key={label}>{label} {value > 0 ? "+" : ""}{value}</li>)}</ul>
-              <button type="button" className={styles.button} disabled={!cityReady || state.eventAction !== null || Boolean(state.pending)}
+              <button type="button" className={styles.button}
+                disabled={!cityReady || Boolean(reactionEvent && reactionEvent !== playedReaction) || state.eventAction !== null || Boolean(state.pending)}
                 onClick={() => void state.changeEventMotion({ confirm: true })}>
                 {state.eventAction === "confirm" ? "결과를 확인하는 중…" : "확인하고 이동 재개"}
               </button>
@@ -173,6 +180,13 @@ export default function ParticipatePage() {
               retrying={state.pending?.session_id === state.session.id && state.pending?.event_id === activeEvent.id} hasPendingSubmission={state.pending !== null}
               message={state.messages[activeEvent.id] ?? ""} onSelect={choiceId => state.selectChoice(activeEvent.id, choiceId)}
               onSubmit={() => void state.submit(activeSituation)} />}
+            {state.eventState?.can_reset_responses && !closed && <div className={styles.emptySituation}>
+              <button type="button" className={styles.secondaryButton} disabled={state.eventAction !== null || state.submitting !== null}
+                onClick={() => void state.changeEventMotion({ reset: true })}>
+                {state.eventAction === "reset" ? "초기화 중…" : "응답 초기화"}
+              </button>
+              {activeSituation && state.eventActionError && <p role="alert">{state.eventActionError}</p>}
+            </div>}
           </div>
         </details>
       </section>

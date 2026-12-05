@@ -3,7 +3,9 @@ import { isV002MapVersion, routeBetween, pathLength, distance } from "../city/ci
 import { V003_MAP_VERSION } from "../city/city-builds";
 
 type Motion = Npc['motion'];
-export type ReturnMotion = Motion & { rejoin_after_ms?: number; rejoin_motion?: Motion; test_return?: true };
+export type ReturnMotion = Motion & {
+  rejoin_after_ms?: number; rejoin_motion?: Motion; test_return?: true; v003_roam_route?: number;
+};
 export type GraphState = {
   motion_epoch: Date | string; paused_ms: string | number;
   resume_motion: ReturnMotion | null; guidance_motion?: Motion | null;

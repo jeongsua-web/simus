@@ -279,11 +279,33 @@
 .blackout {
     opacity: 0;
     background: radial-gradient(circle at center, #0000 0 8vmin, #080d20ac 13vmin, #050818e8 24vmin);
-    transition: opacity .45s ease;
 }
 
 .blackout[data-active="true"] {
     opacity: 1;
+    animation: powerCut 1.2s ease-in-out;
+}
+
+.blackout[data-active="false"] {
+    animation: powerRestored 1.2s ease-in-out;
+}
+
+@keyframes powerCut {
+    0% { opacity: 0; }
+    18% { opacity: .68; }
+    37% { opacity: .3; }
+    56% { opacity: .85; }
+    73% { opacity: .56; }
+    100% { opacity: 1; }
+}
+
+@keyframes powerRestored {
+    0% { opacity: 1; }
+    18% { opacity: .39; }
+    37% { opacity: .73; }
+    56% { opacity: .19; }
+    73% { opacity: .43; }
+    100% { opacity: 0; }
 }
 
 .rain {
@@ -760,6 +782,11 @@
 }
 
 @media(prefers-reduced-motion:reduce) {
+    .blackout[data-active] {
+        animation: none;
+        transition: opacity .45s ease;
+    }
+
     .choice {
         transition: none;
     }

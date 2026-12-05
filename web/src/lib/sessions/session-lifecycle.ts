@@ -81,7 +81,8 @@ export async function startSession(adminId: string, sessionId: string, requestKe
 
 async function verifyConsistency(db: PoolClient, sessionId: string) {
   const result = await db.query(`SELECT
-    c.version=(SELECT count(*) FROM simus.choice_records WHERE session_id=$1) AS city_ok,
+    c.version=(SELECT count(*) FROM simus.choice_records WHERE session_id=$1)
+      +(SELECT count(*) FROM simus.admin_city_adjustments WHERE session_id=$1) AS city_ok,
     NOT EXISTS(SELECT 1 FROM simus.participant_alignments a WHERE a.session_id=$1 AND
       ROW(a.x_score,a.y_score,a.response_count) IS DISTINCT FROM
       (SELECT ROW(COALESCE(sum(r.alignment_dx),0)::bigint,COALESCE(sum(r.alignment_dy),0)::bigint,count(r.*)::bigint)

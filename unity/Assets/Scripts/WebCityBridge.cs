@@ -31,6 +31,8 @@ namespace Simus
         [Tooltip("Configured animated SIMUS character template; kept inactive in the scene.")]
         public GameObject npcTemplate;
         public GameObject childTemplate, carrierTemplate, catTemplate;
+        public Transform streetLitter;
+        public V003ParkMusic parkMusic;
 #if UNITY_WEBGL && !UNITY_EDITOR
         [DllImport("__Internal")] private static extern void SimusBridgeEmit(string json);
 #endif
@@ -57,6 +59,19 @@ namespace Simus
                 var own = GetActor(state.OwnNpcId, true, state.Own.Npcs[0].CharacterId, state.Own.Npcs[0].GlassesId);
                 MoveActor(own, state.Own.Npcs[0].PositionAt(state.Own.MotionTime(Time.realtimeSinceStartupAsDouble)), state.Own.Npcs[0].Hidden, (float)state.Own.Npcs[0].Speed);
                 RefreshEventActors();
+                if (parkMusic)
+                {
+                    GameObject listener = null;
+                    if (state.EventActors != null)
+                        foreach (var npc in state.EventActors.Npcs)
+                            if (npc.EventRole == "park_music_listener") listener = eventActors[npc.Id];
+                    parkMusic.SetScene(state.ParkMusicResponse, listener, own.transform);
+                }
+                if (streetLitter)
+                {
+                    if (state.LitterPoint is Vector3 point) streetLitter.position = point;
+                    streetLitter.gameObject.SetActive(state.LitterPoint.HasValue);
+                }
                 if (followCamera == null) throw new InvalidOperationException("CAMERA_MISSING");
                 if (followCamera.followTarget != own.transform) followCamera.SetFollowTarget(own.transform);
                 if (visible && polling == null) polling = StartCoroutine(Poll());
@@ -137,6 +152,8 @@ namespace Simus
                 eventActors.Add(npc.Id, actor);
             }
         }
+        internal bool? CrosswalkRed(double now) => state?.CrosswalkRed(now);
+
         internal bool HasPedestrianInCrossing(V003Traffic.Crossing crossing)
         {
             foreach (var actor in actors.Values)
@@ -307,6 +324,7 @@ namespace Simus
         {
             if (disposed) return;
             visible = value == "true";
+            if (parkMusic) parkMusic.SetVisible(visible);
             Application.targetFrameRate = visible ? 30 : 1;
             if (followCamera != null) followCamera.GetComponent<Camera>().enabled = visible;
             StopPolling();
@@ -323,6 +341,7 @@ namespace Simus
             if (disposed) return;
             foreach (var visual in FindObjectsByType<QualityCityStateVisuals>(FindObjectsSortMode.None)) visual.EndDeveloperPreview();
             disposed = true; StopPolling(); City.Pause();
+            if (parkMusic) parkMusic.SetScene(null, null, null);
             if (followCamera != null) followCamera.SetFollowTarget(null);
             foreach (var actor in actors.Values) Destroy(actor);
             foreach (var actor in eventActors.Values) Destroy(actor);

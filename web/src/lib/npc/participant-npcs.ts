@@ -4,7 +4,7 @@ import { guidanceMotion, guidancePosition, resumedNpc, projectedRevision } from 
 import { participantMotion } from "./participant-npc-motion";
 import { ApiError } from "../api";
 import { syncNpcEvents } from "./npc-events";
-import { eventTestsEnabled } from "../routes/v003-event-routes";
+import { auditedEventRoute, BUS_STOP_EVENT, busStopActors, CROSSWALK_EVENT, CROSSWALK_SIGNAL, eventTestsEnabled, PARK_MUSIC_EVENT, parkMusicResponse } from "../routes/v003-event-routes";
 
 import { V003_MAP_VERSION } from "../city/city-builds";
 // Caller holds the session row lock, shared with choices and lifecycle transitions.
@@ -28,8 +28,9 @@ export async function joinSession(db: PoolClient, sessionId: string, participant
   return true;
 }
 
-export async function readNpcs(db: PoolClient, sessionId: string, participantId?: string) {
-  await syncNpcEvents(db, sessionId, participantId);
+export async function readNpcs(db: PoolClient, sessionId: string, participantId?: string,
+  { syncEvents = true } = {}) {
+  const litter = syncEvents ? await syncNpcEvents(db, sessionId, participantId) : undefined;
   // One statement gives lifecycle, clock and membership the same snapshot.
   const result = await db.query(`WITH snapshot AS (
     SELECT s.*,statement_timestamp() AS server_time,
@@ -49,27 +50,59 @@ export async function readNpcs(db: PoolClient, sessionId: string, participantId?
   if (participantId && result.rows[0].npcs.length === 0)
     throw new ApiError(404, "NOT_JOINED", "이 회차에 입장한 기록이 없습니다.");
   const snapshot = result.rows[0];
+  if (litter) snapshot.litter_point = litter;
   if (participantId && snapshot.map_version === V003_MAP_VERSION && eventTestsEnabled())
     snapshot.event_walks = true;
-  const states = await db.query(`SELECT p.npc_id,st.*,e.started_at FROM simus.participant_sessions p JOIN simus.npc_event_states st ON st.session_id=p.session_id AND st.participant_id=p.participant_id LEFT JOIN simus.npc_events e ON e.session_id=p.session_id AND e.participant_id=p.participant_id AND e.status='ACTIVE' WHERE p.session_id=$1`, [sessionId]);
+  const states = await db.query(`SELECT p.npc_id,st.*,e.started_at,e.place_id AS event_place_id,
+      t.code AS event_code,c.choice_id AS park_music_choice
+    FROM simus.participant_sessions p JOIN simus.npc_event_states st USING(session_id,participant_id)
+    LEFT JOIN simus.npc_events e ON e.session_id=p.session_id AND e.participant_id=p.participant_id AND e.status='ACTIVE'
+    LEFT JOIN simus.session_situations t ON t.session_id=e.session_id AND t.id=e.situation_id
+    LEFT JOIN simus.choice_records c ON c.session_id=e.session_id AND c.participant_id=e.participant_id
+      AND c.event_id=e.id AND t.code=$3 AND p.participant_id=$2
+    WHERE p.session_id=$1`, [sessionId, participantId ?? null, PARK_MUSIC_EVENT]);
+  const roamingEventRoute = (st: { event_place_id?: string; guidance_point?: number[] }) =>
+    st.event_place_id && !st.guidance_point && snapshot.map_version === V003_MAP_VERSION &&
+    (process.env.SIMUS_V003_LOCAL_TEST === "1" || st.event_place_id === PARK_MUSIC_EVENT)
+    ? auditedEventRoute(st.event_place_id) : undefined;
   const ownState = participantId && states.rows.find(st => st.npc_id === snapshot.npcs[0]?.npc_id);
+  if (participantId && snapshot.map_version === V003_MAP_VERSION) {
+    snapshot.crosswalk_signal = {
+      ...CROSSWALK_SIGNAL,
+      held_red: Boolean(ownState?.started_at &&
+        (ownState.guidance_motion?.event_code === CROSSWALK_EVENT || ownState.event_place_id === CROSSWALK_EVENT)),
+    };
+  }
   const encounter = ownState && ownState.guidance_motion?.encounter;
-  if (encounter) {
-    const code = ownState.guidance_motion.event_code;
-    const role = ({ EXHIBITION_05: "child", EXHIBITION_16: "carrier", EXHIBITION_18: "cat" } as Record<string, string>)[code] ?? "citizen";
-    const epoch = new Date(ownState.guidance_motion.encounter_epoch ?? ownState.guidance_started_at).getTime();
+  const roamingRoute = ownState ? roamingEventRoute(ownState) : undefined;
+  if ((ownState?.event_code === PARK_MUSIC_EVENT || ownState?.guidance_motion?.event_code === PARK_MUSIC_EVENT) &&
+      snapshot.map_version === V003_MAP_VERSION && !snapshot.frozen) {
+    snapshot.park_music = { response: parkMusicResponse(ownState.park_music_choice) ?? "playing" };
+  }
+  if (ownState?.guidance_motion?.event_code === BUS_STOP_EVENT) {
+    snapshot.event_npcs = busStopActors(ownState.guidance_motion, new Date(ownState.guidance_started_at).getTime());
+  } else if (roamingRoute && ownState.event_place_id === BUS_STOP_EVENT) {
+    snapshot.event_npcs = busStopActors(snapshot.npcs[0].motion, new Date(ownState.started_at).getTime(), true);
+  } else if (encounter || roamingRoute?.kind === "encounter") {
+    const guidance = ownState.guidance_motion;
+    const code = guidance?.event_code ?? ownState.event_place_id;
+    const role = ({ EXHIBITION_05: "child", [PARK_MUSIC_EVENT]: "park_music_listener",
+      EXHIBITION_16: "carrier", EXHIBITION_18: "cat" } as Record<string, string>)[code] ?? "citizen";
+    const epoch = new Date(guidance ? guidance.encounter_epoch ?? ownState.guidance_started_at : ownState.started_at).getTime();
     snapshot.event_npcs = Array.from({ length: code === "EXHIBITION_21" ? 2 : 1 }, (_, index) => {
+      const point = roamingRoute?.points.at(-1 - index);
       const actor = {
         npc_id: `ee000000-0000-4000-8000-000000000${code.slice(-2)}${index + 1}`,
         character_id: index ? "npc_03" : "npc_02", event_role: role,
-        epoch: new Date(epoch - index * 2300).toISOString(), motion: encounter,
+        epoch: new Date(point ? ownState.started_at : epoch - index * 2300).toISOString(),
+        motion: point ? { ...snapshot.npcs[0].motion, points: [point, point], speed_mps: 0, loop: false } : encounter,
       };
       // The participant stops for ACTIVE and RESULT; keep their encounter partner
       // at the same authoritative meeting time until confirmation clears guidance.
-      if (ownState.started_at) {
-        const point = npcPosition(actor, new Date(ownState.started_at).getTime());
-        if (point) return { ...actor, epoch: new Date(ownState.started_at).toISOString(),
-          motion: { ...encounter, points: [point, point], speed_mps: 0 } };
+      if (ownState.started_at && !point) {
+        const meeting = npcPosition(actor, new Date(ownState.started_at).getTime());
+        if (meeting) return { ...actor, epoch: new Date(ownState.started_at).toISOString(),
+          motion: { ...encounter, points: [meeting, meeting], speed_mps: 0 } };
       }
       return actor;
     });
@@ -89,7 +122,7 @@ export async function readNpcs(db: PoolClient, sessionId: string, participantId?
     if (st.guidance_point) projected = { ...projected, epoch: new Date(st.guidance_started_at).toISOString(), motion: { ...guidanceMotion(st, npc.motion), revision } };
     if (st.started_at) {
       const point = st.guidance_point ? guidancePosition(st, npc.motion, at) : npcPosition(projected as Parameters<typeof npcPosition>[0], at);
-      if (point) return { ...projected, hidden: st.guidance_motion?.event_kind === "entrance",
+      if (point) return { ...projected, hidden: (st.guidance_motion?.event_kind ?? roamingEventRoute(st)?.kind) === "entrance",
         epoch: new Date(st.started_at).toISOString(), motion: { ...projected.motion, points: [point, point], speed_mps: 0, freeze_at: new Date(st.started_at).toISOString() } };
     }
     return projected;

@@ -3,6 +3,7 @@ import { ApiError, authenticate, body, checkOrigin, handle, json, requireOpen, t
 import { completeEvent } from "@/lib/npc/npc-events";
 import { V003_MAP_VERSION } from "@/lib/city/city-builds";
 import { choiceOutcome } from '@/lib/routes/v003-local-event';
+import { PARK_MUSIC_EVENT } from "@/lib/routes/v003-event-routes";
 export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
   return handle(async () => {
@@ -28,7 +29,9 @@ export async function POST(request: NextRequest) {
       }
       if (!eid) throw new ApiError(400, "EVENT_REQUIRED", "현재 이벤트 식별자가 필요합니다.");
       await requireOpen(db, sid);
-      const occurrence = await db.query(`SELECT id FROM simus.npc_events WHERE id=$1 AND session_id=$2 AND participant_id=$3 AND situation_id=$4 AND status='ACTIVE' FOR UPDATE`, [eid, sid, pid, tid]);
+      const occurrence = await db.query(`SELECT e.id,t.code FROM simus.npc_events e
+        JOIN simus.session_situations t ON t.session_id=e.session_id AND t.id=e.situation_id
+        WHERE e.id=$1 AND e.session_id=$2 AND e.participant_id=$3 AND e.situation_id=$4 AND e.status='ACTIVE' FOR UPDATE OF e`, [eid, sid, pid, tid]);
       if (!occurrence.rowCount) throw new ApiError(409, "EVENT_NOT_ACTIVE", "현재 발생한 이벤트에만 응답할 수 있습니다.");
       const choice = await db.query(`SELECT c.id FROM simus.session_choices c JOIN simus.simulation_sessions s ON s.id=c.session_id
         WHERE c.session_id=$1 AND c.situation_id=$2 AND c.id=$3 AND s.impact_scale <> 'NaN'::numeric
@@ -75,7 +78,8 @@ export async function POST(request: NextRequest) {
       ) INSERT INTO simus.choice_record_region_effects(choice_record_id,session_id,region_id,delta_requested,delta_applied)
         SELECT $4,$1,o.region_id,o.delta,u.pollution-o.pollution FROM old o JOIN updated u ON u.region_id=o.region_id`, [sid, tid, cid, record.rows[0].id]);
       await db.query("UPDATE simus.participants SET last_seen_at=clock_timestamp() WHERE id=$1", [pid]);
-      if (session.rows[0].npc_motion?.map_version !== V003_MAP_VERSION || process.env.SIMUS_V003_LOCAL_TEST !== "1")
+      if (session.rows[0].npc_motion?.map_version !== V003_MAP_VERSION ||
+          (process.env.SIMUS_V003_LOCAL_TEST !== "1" && occurrence.rows[0].code !== PARK_MUSIC_EVENT))
         await completeEvent(db, sid, pid, eid);
       // Roll back if admission closed while the transaction was processing.
       await requireOpen(db, sid);

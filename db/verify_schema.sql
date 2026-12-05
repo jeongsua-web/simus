@@ -1,4 +1,4 @@
--- 관리형 init/upgrade (022 포함) 실행 후 핵심 제약조건을 검증한다.
+-- 관리형 init/upgrade (023 포함) 실행 후 핵심 제약조건을 검증한다.
 -- 테스트 데이터는 마지막에 ROLLBACK하므로 DB에 남지 않는다.
 \set ON_ERROR_STOP on
 BEGIN;
@@ -23,8 +23,12 @@ BEGIN
   SELECT count(*) INTO actual_count
   FROM information_schema.tables
   WHERE table_schema='simus' AND table_type='BASE TABLE';
-  IF actual_count <> 26 THEN
-    RAISE EXCEPTION 'Expected 26 tables, found %', actual_count;
+  IF actual_count <> 27 THEN
+    RAISE EXCEPTION 'Expected 27 tables, found %', actual_count;
+  END IF;
+
+  IF to_regclass('simus.admin_city_adjustments') IS NULL THEN
+    RAISE EXCEPTION 'Admin city adjustment ledger is missing';
   END IF;
 
   IF to_regclass('simus.npc_event_start_requests') IS NULL THEN

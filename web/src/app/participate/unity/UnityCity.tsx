@@ -10,20 +10,27 @@ import Population from "../components/Population";
 type View = { phase: "loading" | "ready" | "error"; message: string; src?: string; zoomSupported?: boolean };
 
 export default function UnityCity({ sessionId, onReady, motionRefresh = 0, eventCode }: {
-  sessionId: string; onReady?: (ready: boolean) => void; motionRefresh?: number; eventCode?: string;
+  sessionId: string; onReady?: (ready: boolean) => void; motionRefresh?: number; eventCode?: string | null;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
+  const blackoutLayer = useRef<HTMLDivElement>(null);
   const zoomCommand = useRef<((zoom: number) => void) | null>(null);
   const refreshMotion = useRef<(() => void) | null>(null);
   const [zoom, setZoom] = useState(1);
   const [attempt, setAttempt] = useState(0);
   const [view, setView] = useState<View>({ phase: "loading", message: "도시를 준비하고 있습니다…" });
-  const blackout = eventCode === "EXHIBITION_26";
   const alarm = eventCode === "EXHIBITION_29";
 
   useEffect(() => { onReady?.(view.phase === "ready"); }, [view.phase, onReady]);
   useEffect(() => { if (motionRefresh) refreshMotion.current?.(); }, [motionRefresh]);
   useEffect(() => { refreshMotion.current?.(); }, [eventCode]);
+  useEffect(() => {
+    const layer = blackoutLayer.current;
+    // A missing snapshot can occur while saving a choice or retrying a request.
+    if (!layer || eventCode === undefined) return;
+    if (eventCode === "EXHIBITION_26") layer.dataset.active = "true";
+    else if (layer.dataset.active === "true") layer.dataset.active = "false";
+  }, [eventCode]);
   useEffect(() => {
     if (!alarm || typeof AudioContext === "undefined") return;
     const context = new AudioContext();
@@ -172,7 +179,7 @@ export default function UnityCity({ sessionId, onReady, motionRefresh = 0, event
   return <section className={styles.cityTrack} aria-label="내 캐릭터를 따라가는 도시" aria-busy={view.phase === "loading"}>
     {view.src && <iframe key={view.src} ref={frame} src={view.src} title="SIM:US 도시" className={styles.cityFrame}
       style={{ visibility: view.phase === "ready" ? "visible" : "hidden" }} onError={() => setView({ phase: "error", message: "도시를 불러오지 못했습니다. 다시 시도해 주세요." })} />}
-    <div className={styles.blackout} data-active={blackout} aria-hidden="true" />
+    <div ref={blackoutLayer} className={styles.blackout} aria-hidden="true" />
     {eventCode === "EXHIBITION_27" && <div className={styles.rain} aria-hidden="true" />}
     {alarm && <div className={styles.alarm} aria-hidden="true" />}
     <div className={styles.cityOverlay}>

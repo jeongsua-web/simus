@@ -12,6 +12,7 @@ type State = {
   can_start: boolean;
   plaza_completed?: boolean;
   situations_remaining?: number;
+  waiting_for_crosswalk?: boolean;
   event: { id: string; trigger_kind: string; situation: Situation } | null;
   outcome?: { city: { happiness: number; safety: number; cleanliness: number } } | null
 };
@@ -89,6 +90,22 @@ export default function LocalTest() {
     } catch (e) { setError((e as Error).message); }
     finally { lock.current = false; setBusy(false); }
   }
+  async function resetResponses() {
+    if (lock.current || !session) return;
+    if (!window.confirm("같은 프로필로 새 테스트를 시작할까요? 응답과 상황 진행은 처음부터 시작합니다.")) return;
+    lock.current = true;
+    setBusy(true);
+    generation.current++;
+    try {
+      await request(`/api/sessions/${session.id}/event/reset`, {});
+      localStorage.removeItem(storageKey);
+      window.location.reload();
+    } catch (e) {
+      setError((e as Error).message);
+      lock.current = false;
+      setBusy(false);
+    }
+  }
   if (loading) return <main className={styles.page}><p role="status">로컬 테스트 준비 중…</p></main>;
   if (!session) return <main className={styles.page}><h1>v003 로컬 테스트</h1><p role="alert">{error}</p><button onClick={() => location.reload()}>다시 연결</button></main>;
   if (!profile) return <ProfileEntry session={session} departments={departments} onSaved={() => { }} onEntered={setProfile} onStale={() => location.reload()} />;
@@ -97,11 +114,12 @@ export default function LocalTest() {
   const completed = state?.situations_remaining === 0 && !result;
   return <main className={styles.page}>
     <header><h1>SIM:US · 상황 로컬 테스트</h1><p>{profile.nickname}</p></header>
-    <div className={styles.city}><UnityCity sessionId={session.id} onReady={setReady} eventCode={state?.event?.situation.code} /></div>
+    <div className={styles.city}><UnityCity sessionId={session.id} onReady={setReady} eventCode={state ? state.event?.situation.code ?? null : undefined} /></div>
     <section className={styles.panel} aria-label="상황 플레이">
       <p role="status">{state?.phase === "CLOSED" ? "이벤트 접수가 마감되었습니다"
-        : state?.phase === "GUIDING" ? "광장의 상자를 향해 이동 중이에요. 내 캐릭터를 따라가 보세요."
-        : active?.trigger_kind === "LOCATION" ? "광장에 도착했어요. 캐릭터가 멈춰서 선택을 기다려요."
+        : state?.waiting_for_crosswalk ? "횡단보도에 도착했어요. 보행 신호를 기다리고 있어요."
+        : state?.phase === "GUIDING" ? "상황이 일어나는 장소로 이동 중이에요."
+        : active?.trigger_kind === "LOCATION" ? "도착했어요. 캐릭터가 멈춰서 선택을 기다려요."
         : active ? "새로운 상황이 발생했어요."
         : result ? "선택이 도시에 반영되었어요. 확인하면 이동을 재개해요."
         : completed ? "이번 회차의 모든 상황에 응답했어요"
@@ -116,6 +134,7 @@ export default function LocalTest() {
       {active && <SituationCard situation={active.situation} selectedChoiceId={choice} done={false} acceptingChoices={session.accepting_choices} submitting={busy} submissionInProgress={busy} retrying={false} hasPendingSubmission={!!pending} message="" onSelect={setChoice} onSubmit={() => void command({ url: "/api/choices", body: { session_id: session.id, event_id: active.id, situation_id: active.situation.id, choice_id: choice, request_key: crypto.randomUUID() } })} />}
       {result && <section aria-label="이 선택의 도시 변화"><h2>이 선택이 반영된 시점의 변화</h2>{state.outcome ? <ul>{([['happiness', '행복'], ['safety', '치안'], ['cleanliness', '청결']] as const).map(([key, label]) => <li key={key}>{label}: {state.outcome!.city[key] > 0 ? "+" : ""}{state.outcome!.city[key]}</li>)}</ul> : <p>도시 변화 정보를 확인하고 있어요.</p>}<button disabled={busy || !!pending} onClick={() => void command({ url: `/api/sessions/${session.id}/event/confirm`, body: { event_id: state.event!.id } })}>확인하고 이동 재개</button></section>}
       <button disabled={busy} onClick={() => void refresh(session.id)}>상태 새로고침</button>
+      <button disabled={busy || state?.phase === "CLOSED"} onClick={() => void resetResponses()}>응답 초기화</button>
     </section>
   </main>;
 }

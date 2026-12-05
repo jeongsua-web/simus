@@ -23,8 +23,10 @@ export type EventState = {
   plaza_completed?: boolean;
   situations_remaining?: number;
   test_situations?: { id: string; code: string; title: string }[];
+  can_reset_responses?: boolean;
   speed_multiplier?: NpcSpeedMultiplier;
-  outcome?: { city: { happiness: number; safety: number; cleanliness: number } };
+  waiting_for_crosswalk?: boolean;
+  outcome?: { city: { happiness: number; safety: number; cleanliness: number }; music_response?: "quiet" | "louder" };
   server_time: string;
   waiting_since: string | null;
   deadline_at: string | null;

@@ -16,11 +16,16 @@ const evidence = { started_at: new Date().toISOString(), base, scope: 'Real API/
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const distance = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
 const routes = JSON.parse(await readFile(new URL('../src/lib/routes/data/v003-event-routes.json', import.meta.url), 'utf8'));
+const plaza = JSON.parse(await readFile(new URL('../src/lib/routes/data/v003-local-route.json', import.meta.url), 'utf8'));
+const plazaCode = 'EXHIBITION_30';
+const litterCode = 'EXHIBITION_01';
 
-async function check(situation) {
-  const row = { code: situation.code, kind: routes.routes[situation.code]?.kind ?? (situation.code === 'EXHIBITION_30' ? 'plaza' : 'manual'), status: 'RUNNING' };
-  evidence.results.push(row);
-  let cookie;
+async function check(situation, previous) {
+  const row = { code: situation.code, kind: situation.code === litterCode ? 'litter' :
+    routes.routes[situation.code]?.kind ?? (situation.code === plazaCode ? 'plaza' : 'manual'), status: 'RUNNING' };
+  if (previous) evidence.chained_plaza = row;
+  else evidence.results.push(row);
+  let cookie = previous?.cookie;
   async function call(path, data) {
     const response = await fetch(base + path, { method: data ? 'POST' : 'GET', headers: {
       origin: base, 'content-type': 'application/json', ...(cookie ? { cookie } : {}),
@@ -32,29 +37,60 @@ async function check(situation) {
   const event = () => call(`/api/sessions/${sid}/event`);
   const npc = () => call(`/api/sessions/${sid}/npc`);
   try {
-    assert.equal((await call('/api/participants', {})).status, 201);
-    assert.equal((await call(`/api/sessions/${sid}/profile`, {
-      nickname: `상황검사${situation.code.slice(-2)}`, department_id: 'dept-23', mbti: 'INFP', character_id: 'npc_01', glasses_id: 'none',
-    })).status, 201);
+    if (!previous) {
+      assert.equal((await call('/api/participants', {})).status, 201);
+      assert.equal((await call(`/api/sessions/${sid}/profile`, {
+        nickname: `상황검사${situation.code.slice(-2)}`, department_id: 'dept-23', mbti: 'INFP', character_id: 'npc_01', glasses_id: 'none',
+      })).status, 201);
+    }
     const waiting = (await event()).body;
     assert.equal(waiting.phase, 'WAITING');
-    assert.ok(waiting.test_situations.some(item => item.id === situation.id));
-    const startBody = { request_key: randomUUID(), situation_id: situation.id };
+    assert.equal(waiting.test_situations.some(item => item.id === situation.id), row.kind !== 'litter');
+    const startBody = { request_key: randomUUID(), ...(previous ? {} : { situation_id: situation.id }) };
     const startAt = Date.now();
-    const start = await call(`/api/sessions/${sid}/event/start`, startBody);
-    assert.equal(start.status, 200, JSON.stringify(start.body));
-    assert.ok(['GUIDING', 'ACTIVE'].includes(start.body.phase));
-    const replay = await call(`/api/sessions/${sid}/event/start`, startBody);
-    assert.equal(replay.status, 200);
+    let active = waiting;
+    if (row.kind !== 'litter') {
+      const start = await call(`/api/sessions/${sid}/event/start`, startBody);
+      assert.equal(start.status, 200, JSON.stringify(start.body));
+      assert.ok(['GUIDING', 'ACTIVE'].includes(start.body.phase));
+      const replay = await call(`/api/sessions/${sid}/event/start`, startBody);
+      assert.equal(replay.status, 200);
+      active = replay.body;
+    }
     const approach = (await npc()).body;
-    let active = replay.body;
+    let queueCutter;
+    if (row.code === 'EXHIBITION_04') {
+      const queue = approach.event_npcs.filter(actor => actor.event_role === 'bus_passenger');
+      assert.equal(queue.length, 3);
+      assert.ok(queue.every(actor => actor.motion.speed_mps === 0));
+      queueCutter = approach.event_npcs.find(actor => actor.event_role === 'queue_cutter');
+      assert.ok(queueCutter);
+      assert.ok(Date.parse(queueCutter.epoch) > Date.parse(approach.motion_time), 'the cutter waits for the participant');
+      assert.ok(queueCutter.motion.points.at(-1)[0] > Math.max(...queue.map(actor => actor.motion.points[0][0])));
+    }
+    if (row.kind === 'plaza') {
+      assert.equal(active.phase, 'GUIDING');
+      assert.equal(active.speed_multiplier, 4);
+      assert.equal(approach.npcs[0].motion.speed_mps, plaza.speed_mps * 4);
+      if (previous) {
+        row.from = previous.code;
+        assert.ok(distance(approach.npcs[0].motion.points[0], plaza.points[0]) > 20, 'plaza walk starts away from spawn after the previous event');
+      }
+    }
     while (active.phase !== 'ACTIVE' && Date.now() - startAt < 120000) {
       await pause(500);
       active = (await event()).body;
     }
     assert.equal(active.phase, 'ACTIVE', 'real arrival within 120s');
     assert.equal(active.event.situation.code, situation.code);
+    assert.equal(active.event.trigger_kind, row.kind === 'manual' ? 'MANUAL' : 'LOCATION');
     assert.equal(active.event.situation.choices.length, situation.choice_count);
+    if (queueCutter) {
+      const points = queueCutter.motion.points;
+      const cutDistance = points.slice(1).reduce((sum, point, index) => sum + distance(point, points[index]), 0);
+      const cutFinish = Date.parse(queueCutter.epoch) + cutDistance / queueCutter.motion.speed_mps * 1000;
+      assert.ok(Date.parse(active.event.started_at) >= cutFinish, 'choices open after the cutter reaches the front');
+    }
     row.arrival_ms = Date.now() - startAt;
     row.event_id = active.event.id;
     const stopped = (await npc()).body;
@@ -63,6 +99,15 @@ async function check(situation) {
     assert.equal(own.hidden === true, row.kind === 'entrance');
     row.hidden_at_event = own.hidden === true;
     row.stop = own.motion.points[0];
+    if (row.kind === 'litter') {
+      assert.deepEqual(approach.litter_point, plaza.points[1]);
+      assert.equal(active.event.place_id, 'V003_PATROL_LITTER');
+      assert.ok(distance(row.stop, approach.litter_point) <= 1.2);
+    }
+    if (row.kind === 'plaza') {
+      assert.equal(active.event.place_id, plaza.event_location.place_id);
+      assert.ok(distance(row.stop, plaza.interaction.point) <= plaza.interaction.radius_m);
+    }
     if (row.kind === 'encounter') {
       assert.equal(stopped.event_npcs.length, situation.code === 'EXHIBITION_21' ? 2 : 1);
       const at = Date.parse(active.event.started_at);
@@ -121,6 +166,7 @@ async function check(situation) {
     row.status = 'FAIL'; row.error = error.stack;
   }
   console.log(row.status, row.code, row.kind, `${row.arrival_ms ?? '?'}ms`, row.error?.split('\n')[0] ?? '');
+  return row.status === 'PASS' ? cookie : undefined;
 }
 
 try {
@@ -130,9 +176,25 @@ try {
     FROM simus.session_situations s WHERE session_id=$1 AND code LIKE 'EXHIBITION_%' ORDER BY display_order,id`, [sid])).rows;
   assert.equal(situations.length, 30);
   assert.equal(situations.reduce((n, row) => n + row.choice_count, 0), 91);
+  const initialPollution = (await pool.query(`UPDATE simus.region_states rs SET pollution=10,updated_at=clock_timestamp()
+    FROM simus.region_states old WHERE rs.session_id=$1 AND (rs.session_id,rs.region_id)=(old.session_id,old.region_id)
+    RETURNING old.region_id,old.pollution`, [sid])).rows;
+  try { await check(situations.find(situation => situation.code === litterCode)); }
+  finally {
+    for (const { region_id, pollution } of initialPollution)
+      await pool.query('UPDATE simus.region_states SET pollution=$3,updated_at=clock_timestamp() WHERE session_id=$1 AND region_id=$2',
+        [sid, region_id, pollution]);
+  }
+  const plazaSituation = situations.find(situation => situation.code === plazaCode);
+  const otherSituations = situations.filter(situation => situation.code !== litterCode);
   let cursor = 0;
   await Promise.all(Array.from({ length: 6 }, async () => {
-    while (cursor < situations.length) await check(situations[cursor++]);
+    while (cursor < otherSituations.length) {
+      const situation = otherSituations[cursor++];
+      const cookie = await check(situation);
+      if (situation.code === 'EXHIBITION_29' && cookie)
+        await check(plazaSituation, { code: situation.code, cookie });
+    }
   }));
 } finally {
   await pool.end();
@@ -145,3 +207,4 @@ try {
 }
 assert.equal(evidence.results.length, 30);
 assert.equal(evidence.failed, 0);
+assert.equal(evidence.chained_plaza?.status, 'PASS');

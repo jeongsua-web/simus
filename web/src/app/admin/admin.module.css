@@ -5,3 +5,48 @@
 .creationSettings,.copiedSettings{grid-column:1/-1}.creationSettings{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.creationSettings>p{grid-column:1/-1}.copiedSettings{padding:16px;border-radius:14px;background:#f3f5f4}.copiedSettings dl{display:flex;flex-wrap:wrap;gap:16px 28px;margin:12px 0}.copiedSettings dt{color:#68746d;font-size:.82rem}.copiedSettings dd{margin:4px 0 0;overflow-wrap:anywhere}
 
 .developerCity{display:block;width:100%;height:clamp(280px,50vw,560px);border:0;border-radius:12px;margin:16px 0}.creation .developerStats{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.developerStats input[type="range"]{padding:0;accent-color:#225f42}.developerStats output{font-weight:800;font-variant-numeric:tabular-nums}
+
+.live { max-width: 1100px; margin: 0 auto 22px; }
+.liveHeader { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 18px; }
+.liveTiming, .mapTools, .mapTools > div, .statActions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.liveTiming { gap: 18px; }
+.liveTiming > div { display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
+.liveTiming span, .mapTools > span, .liveStats > p { color: #526359; font-size: .85rem; }
+.liveLayout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(215px, 27%); gap: 16px; margin-top: 12px; }
+.mapViewport { position: relative; height: clamp(300px, 45vw, 510px); overflow: hidden; border-radius: 12px; isolation: isolate; background: #18252d; }
+.mapViewport iframe { width: 100%; height: 100%; border: 0; }
+.mapNotice, .mapSurface { position: absolute; inset: 0; }
+.mapNotice { display: grid; place-content: center; gap: 12px; padding: 20px; color: #edf8f1; text-align: center; background: #18252d; }
+.mapSurface { cursor: grab; touch-action: none; user-select: none; }
+.mapSurface:active { cursor: grabbing; }
+.mapSurface:focus-visible { outline: 3px solid #a9efc5; outline-offset: -3px; }
+.page .mapPin { position: absolute; z-index: 1; min-height: 26px; padding: 0 8px; transform: translate(-50%, -105%); border: 1px solid #a9efc5; border-radius: 6px; background: #143d30; font-size: .72rem; white-space: nowrap; box-shadow: 0 2px 8px #10281d80; }
+.mapPin:hover, .mapPin:focus-visible { z-index: 2; }
+.mapTools { justify-content: space-between; margin-top: 9px; }
+.mapTools > div { gap: 5px; }
+.roster { min-width: 0; padding: 14px; border: 1px solid #d9e0dc; border-radius: 12px; background: #f5f8f6; }
+.roster h3 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px; font-size: 1rem; }
+.roster h3 span { color: #225f42; }
+.roster > p, .roster li span { font-size: .82rem; color: #526359; }
+.roster > p { margin-top: 10px; }
+.roster ul { list-style: none; display: grid; gap: 6px; max-height: 250px; overflow-y: auto; margin-top: 10px; }
+.roster li button { display: grid; width: 100%; gap: 3px; padding: 9px; background: #fff; border: 1px solid #d9e0dc; color: #17221c; text-align: left; overflow-wrap: anywhere; }
+.roster li button[aria-pressed="true"] { background: #e0f3e8; border-color: #36835d; }
+.participantDetail { border-top: 1px solid #d9e0dc; margin-top: 14px; padding-top: 12px; }
+.participantDetail dl { display: grid; gap: 7px; margin-top: 8px; }
+.participantDetail dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; font-size: .82rem; }
+.participantDetail dt { color: #526359; }
+.participantDetail dd { font-weight: 700; }
+.liveStats { margin-top: 20px; padding-top: 16px; border-top: 1px solid #d9e0dc; }
+.liveStats > p { margin: 5px 0 12px; }
+.liveStats fieldset { border: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.liveStats label { display: grid; gap: 6px; align-content: start; min-height: 85px; padding: 10px 12px; border-radius: 10px; background: #f0f5f2; }
+.liveStats label > span { display: flex; justify-content: space-between; gap: 8px; }
+.liveStats input { margin: 3px 0; width: 100%; accent-color: #225f42; }
+.liveStats output, .statActions > span { color: #225f42; font-size: .84rem; }
+.liveError, .statActions > [role="alert"] { color: #9b2f25; }
+.liveError { margin-top: 10px; }
+@media(max-width: 760px) {
+  .liveLayout { grid-template-columns: 1fr; }
+  .roster ul { max-height: 180px; }
+}

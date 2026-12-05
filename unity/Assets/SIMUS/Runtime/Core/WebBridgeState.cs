@@ -12,10 +12,20 @@ namespace Simus.City
         public string OwnNpcId { get; private set; }
         public NpcCrowdSnapshot Own { get; private set; }
         public NpcCrowdSnapshot EventActors { get; private set; }
+        public UnityEngine.Vector3? LitterPoint { get; private set; }
+        public string ParkMusicResponse { get; private set; }
         public string BridgeId { get; private set; }
         public readonly string MapVersion;
         private JToken ownMotion;
+        private int crosswalkCycleMs, crosswalkRedMs;
+        private bool crosswalkHeldRed;
         public WebBridgeState(string mapVersion) { MapVersion = mapVersion; }
+
+        public bool? CrosswalkRed(double now)
+        {
+            if (Own == null || crosswalkCycleMs <= 0) return null;
+            return crosswalkHeldRed || Own.MotionTime(now) % crosswalkCycleMs < crosswalkRedMs;
+        }
 
         public bool Apply(string json, double now)
         {
@@ -31,6 +41,12 @@ namespace Simus.City
             var root = m["snapshot"] as JObject ?? throw new FormatException("SNAPSHOT");
             var next = ParseSnapshot(root, session, now);
             if (next.Npcs.Count != 1 || next.Npcs[0].Id != own) throw new FormatException("OWN_NPC");
+            UnityEngine.Vector3? litter = null;
+            if (root["litter_point"] is JToken point)
+            {
+                if (!(point is JArray xyz) || xyz.Count != 3) throw new FormatException("LITTER_POINT");
+                litter = new UnityEngine.Vector3((float)Number(xyz[0]), (float)Number(xyz[1]), (float)Number(xyz[2]));
+            }
             var signature = new JObject { ["epoch"] = root["npcs"][0]["epoch"], ["motion"] = root["npcs"][0]["motion"] };
             if (Own != null)
             {
@@ -48,6 +64,12 @@ namespace Simus.City
             {
                 if (Own != null) next.FreezeAtMs = Math.Min(next.FreezeAtMs, Own.FreezeAtMs);
                 Own = next;
+                LitterPoint = litter;
+                ParkMusicResponse = (root["park_music"] as JObject)?.Value<string>("response");
+                var signal = root["crosswalk_signal"] as JObject;
+                crosswalkCycleMs = signal?.Value<int>("cycle_ms") ?? 0;
+                crosswalkRedMs = signal?.Value<int>("red_ms") ?? 0;
+                crosswalkHeldRed = signal?.Value<bool>("held_red") ?? false;
                 EventActors = null;
                 if (root["event_npcs"] is JArray eventNpcs)
                 {

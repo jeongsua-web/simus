@@ -212,14 +212,14 @@ export async function runInitialSessionIntegration({ pool, env, privateKey, publ
       assert.equal(waiting.body.situations_remaining,30);
       const pickerEnabled = env.SIMUS_EVENT_TEST_PICKER === '1';
       if (pickerEnabled) {
-        assert.deepEqual(waiting.body.test_situations.map(s => s.id),situations.map(s => s.id));
+        assert.deepEqual(waiting.body.test_situations.map(s => s.id),situations.slice(1).map(s => s.id));
       } else {
         assert.equal(waiting.body.test_situations,undefined);
         const forbidden = await call(`${sessionPath}/event/start`,{request_key:randomUUID(),situation_id:situations[0].id},token,{cookie});
         assert.equal(forbidden.status,403);
         assert.equal(forbidden.body.error.code,'EVENT_PICKER_DISABLED');
       }
-      const startRequest={request_key:randomUUID(),...(pickerEnabled ? {situation_id:situations[29].id} : {})};
+      const startRequest={request_key:randomUUID()};
       for (let i=0;i<2;i++) {
         const started=await call(`${sessionPath}/event/start`,startRequest,token,{cookie});
         assert.equal(started.status,200,JSON.stringify(started.body));
@@ -264,34 +264,36 @@ export async function runInitialSessionIntegration({ pool, env, privateKey, publ
       assert.equal(finished.body.can_start,true);
       assert.equal(finished.body.plaza_completed,true);
       assert.equal(finished.body.situations_remaining,29);
-      const patrol = await readNpc();
-      assert.deepEqual(patrol.motion.points, [stopped.motion.points[0], ...v003Route.resume_points.slice(1), v003Route.points[1]]);
-      assert.equal(patrol.motion.loop,true);
-      assert.ok(patrol.motion.revision > stopped.motion.revision);
-      const epoch = Date.parse(patrol.epoch);
-      assert.ok(npcPosition(patrol,epoch+12_000)[2] > npcPosition(patrol,epoch+10_000)[2],
-        'NPC keeps walking after reaching the end of the original return route');
+      const returning = await readNpc();
+      assert.deepEqual(returning.motion.points[0], stopped.motion.points[0]);
+      assert.deepEqual(returning.motion.points.at(-1), v003Route.points[0]);
+      assert.ok(returning.motion.revision > stopped.motion.revision);
+      await pool.query(`UPDATE simus.npc_event_states SET
+        motion_epoch=clock_timestamp()-interval '1 minute' WHERE session_id=$1`, [sid]);
+      const roaming = await readNpc();
+      assert.ok(roaming.motion.points.length > v003Route.points.length);
+      assert.ok(roaming.motion.revision > returning.motion.revision);
       // Reproduce a participant who already parked on an older return route.
       await pool.query(`UPDATE simus.npc_event_states SET resume_motion=$2,paused_ms=0,
         motion_epoch=clock_timestamp()-interval '1 minute' WHERE session_id=$1`, [sid, {
-        ...patrol.motion, points:patrol.motion.points.slice(0,v003Route.resume_points.length), loop:false
+        ...returning.motion, test_return:undefined, v003_roam_route:undefined, loop:false
       }]);
       const upgraded = await readNpc();
-      assert.equal(upgraded.motion.loop,true);
-      assert.ok(upgraded.motion.revision > patrol.motion.revision);
+      assert.ok(upgraded.motion.points.length > v003Route.points.length);
+      assert.ok(upgraded.motion.revision > roaming.motion.revision);
       const pose = npcPosition(upgraded,Date.now());
       assert.ok(Math.hypot(...pose.map((value,i) => value-v003Route.points[0][i])) < 1,
         'Existing NPC restarts from the previous endpoint');
       const replayedPlaza = await call(`${sessionPath}/event/start`,startRequest,token,{cookie});
       assert.equal(replayedPlaza.body.phase,'WAITING');
       const seen = new Set([active.situation_id]);
-      for (let step = 1; step <= 29; step++) {
-        const number = pickerEnabled ? (step === 1 ? 29 : step - 1) : step;
-        const walks = pickerEnabled && number !== 12 && number !== 26;
+      for (let step = 1; step <= 28; step++) {
+        const number = pickerEnabled ? (step === 1 ? 29 : step) : step + 1;
+        const walks = number !== 12 && number !== 26;
         const indoors = walks && [8,9,10,15,19,23,29].includes(number);
         const encounter = walks && [5,6,16,18,21,22].includes(number);
         const request = {request_key:randomUUID(),...(pickerEnabled ? {situation_id:situations[number-1].id} : {})};
-        const results = await Promise.all(Array.from({length: number === 1 ? 2 : 1}, () =>
+        const results = await Promise.all(Array.from({length: number === 2 ? 2 : 1}, () =>
           call(`${sessionPath}/event/start`,request,token,{cookie})));
         for (const result of results) {
           assert.equal(result.status,200,`Situation ${number}: ${JSON.stringify(result.body)}`);
@@ -303,7 +305,7 @@ export async function runInitialSessionIntegration({ pool, env, privateKey, publ
           let enRoute = (await call(`${sessionPath}/npc`,undefined,token,{cookie})).body;
           assert.ok(enRoute.npcs[0].motion.points.length > 2);
           assert.ok(enRoute.npcs[0].motion.speed_mps > 0);
-          assert.equal(enRoute.event_npcs?.length ?? 0, encounter ? (number === 21 ? 2 : 1) : 0);
+          assert.equal(enRoute.event_npcs?.length ?? 0, number === 4 ? 4 : encounter ? (number === 21 ? 2 : 1) : 0);
           if (encounter) assert.ok(enRoute.event_npcs[0].motion.loop);
           if ([2, 5].includes(number)) {
             const original = enRoute;
@@ -318,15 +320,59 @@ export async function runInitialSessionIntegration({ pool, env, privateKey, publ
           const path = enRoute.npcs[0].motion;
           const seconds = path.points.slice(1).reduce((total, point, index) =>
             total + Math.hypot(...point.map((value, axis) => value-path.points[index][axis])),0) / path.speed_mps;
+          if (number === 3 || number === 4) {
+            const landmark = number === 3 ? [-137, 2.196, 168] : [91.65, .14, 41.5];
+            const stop = path.points.at(-1);
+            const distance = Math.hypot(...stop.map((value, axis) => value-landmark[axis]));
+            assert.ok(number === 3 ? distance >= .9 && distance <= 1.35 : distance <= .1);
+            await pool.query(`UPDATE simus.npc_event_states
+              SET guidance_started_at=clock_timestamp()-$2*interval '1 second'
+              WHERE session_id=$1`,[sid,seconds + .05]);
+            const atStop = await call(`${sessionPath}/event`,undefined,token,{cookie});
+            assert.equal(atStop.body.phase,'GUIDING',number === 3 ? 'Wait for the wallet to be noticed' : 'Wait for the cutter to move');
+            assert.equal(atStop.body.event,null);
+          }
+          if (number === 2) {
+            assert.ok(path.points.at(-1)[2] > 58.95, 'The citizen waits on the north sidewalk');
+            const { cycle_ms: cycle, red_ms: red } = enRoute.crosswalk_signal;
+            assert.equal(enRoute.crosswalk_signal.held_red,false);
+            await pool.query(`UPDATE simus.npc_event_states
+              SET guidance_started_at=clock_timestamp()+interval '60 seconds'
+              WHERE session_id=$1`,[sid]);
+            let greenWindow = false;
+            for (let i = 0; i < 110 && !greenWindow; i++) {
+              const { rows: [{ phase }] } = await pool.query(`SELECT
+                mod(floor(extract(epoch FROM clock_timestamp())*1000)::bigint,$1::bigint)::int AS phase`,[cycle]);
+              greenWindow = phase >= red && phase < cycle - 2500;
+              if (!greenWindow) await new Promise(resolve=>setTimeout(resolve,200));
+            }
+            assert.ok(greenWindow,'The database clock entered a green phase');
+          }
           // Advance the isolated motion clock, using the unchanged authoritative route and arrival scan.
+          const settleSeconds = encounter ? 10 : number === 4 ? 5 : 1;
           await pool.query(`UPDATE simus.npc_event_states
             SET guidance_started_at=clock_timestamp()-$2*interval '1 second',
               location_evaluated_at=clock_timestamp()-$2*interval '1 second',
               guidance_motion=CASE WHEN guidance_motion ? 'encounter'
                 THEN jsonb_set(guidance_motion,'{encounter_epoch}',to_jsonb(clock_timestamp()-$2*interval '1 second'))
                 ELSE guidance_motion END
-            WHERE session_id=$1`,[sid,seconds + (encounter ? 10 : 0.5)]);
-          const arrived = await call(`${sessionPath}/event`,undefined,token,{cookie});
+            WHERE session_id=$1`,[sid,seconds + settleSeconds]);
+          let arrived = await call(`${sessionPath}/event`,undefined,token,{cookie});
+          if (number === 2) {
+            assert.equal(arrived.body.phase,'GUIDING','Arrival on green keeps choices closed');
+            assert.equal(arrived.body.waiting_for_crosswalk,true);
+            assert.equal(arrived.body.event,null);
+            const signal = enRoute.crosswalk_signal;
+            const greenAt = Date.parse(arrived.body.server_time);
+            assert.ok(greenAt % signal.cycle_ms >= signal.red_ms);
+            for (let i = 0; arrived.body.phase === 'GUIDING' && i < 50; i++) {
+              await new Promise(resolve=>setTimeout(resolve,200));
+              arrived = await call(`${sessionPath}/event`,undefined,token,{cookie});
+            }
+            const openedAt = Date.parse(arrived.body.event?.started_at);
+            assert.ok(openedAt % signal.cycle_ms < signal.red_ms,'Choices open on red');
+            assert.equal((await call(`${sessionPath}/npc`,undefined,token,{cookie})).body.crosswalk_signal.held_red,true);
+          }
           assert.equal(arrived.body.phase,'ACTIVE',`Situation ${number}: ${JSON.stringify(arrived.body)}`);
           next = arrived.body.event;
           const arrivedNpc = await readNpc();
@@ -338,7 +384,7 @@ export async function runInitialSessionIntegration({ pool, env, privateKey, publ
         assert.equal(next.place_id,null);
         assert.equal(seen.has(next.situation_id),false);
         seen.add(next.situation_id);
-        const frozen = number === 1 ? await readNpc() : null;
+        const frozen = number === 2 ? await readNpc() : null;
         if (frozen) {
           assert.equal(frozen.motion.speed_mps,0);
           await new Promise(resolve=>setTimeout(resolve,1_000));
@@ -349,16 +395,16 @@ export async function runInitialSessionIntegration({ pool, env, privateKey, publ
         },token,{cookie});
         assert.equal(answer.status,201,JSON.stringify(answer.body));
         if (frozen) {
+          assert.equal((await call(`${sessionPath}/npc`,undefined,token,{cookie})).body.crosswalk_signal.held_red,false);
           const resumed = await readNpc();
           const position = npcPosition(resumed,Date.now());
-          assert.equal(resumed.motion.loop,!walks);
           assert.ok(Math.hypot(...position.map((value,i) => value-frozen.motion.points[0][i])) < 1,
             'Completing another situation resumes the patrol from the frozen pose');
         }
-        if (step === 1 || step === 29) {
+        if (step === 1 || step === 28) {
           const replay = await call(`${sessionPath}/event/start`,request,token,{cookie});
           assert.equal(replay.body.phase,'WAITING');
-          assert.equal(replay.body.can_start,step < 29);
+          assert.equal(replay.body.can_start,step < 28);
         }
         if (pickerEnabled && step === 1) {
           const duplicate = await call(`${sessionPath}/event/start`,{...request,request_key:randomUUID()},token,{cookie});
@@ -366,13 +412,26 @@ export async function runInitialSessionIntegration({ pool, env, privateKey, publ
           assert.equal(duplicate.body.error.code,'TEST_SITUATION_UNAVAILABLE');
         }
       }
-      assert.equal(seen.size,30);
+      assert.equal(seen.size,29);
+      assert.equal((await call(`${sessionPath}/event/start`,{request_key:randomUUID()},token,{cookie})).body.error.code,'LITTER_ENCOUNTER_PENDING');
+      // Place the clock on the audited plaza approach after the litter appears.
+      await pool.query(`UPDATE simus.region_states SET pollution=10,
+        updated_at=clock_timestamp()-interval '2 seconds' WHERE session_id=$1`,[sid]);
+      await pool.query(`UPDATE simus.npc_event_states SET
+        resume_motion=$2,paused_ms=0,motion_epoch=clock_timestamp()-interval '5 seconds',
+        location_evaluated_at=clock_timestamp()-interval '2 seconds' WHERE session_id=$1`,[sid,roaming.motion]);
+      const litter=(await call(`${sessionPath}/event`,undefined,token,{cookie})).body.event;
+      assert.equal(litter.situation.code,'EXHIBITION_01');
+      assert.equal(litter.place_id,'V003_PATROL_LITTER');
+      assert.equal((await call('/api/choices',{
+        session_id:sid,event_id:litter.id,situation_id:litter.situation_id,choice_id:litter.situation.choices[0].id,request_key:randomUUID(),
+      },token,{cookie})).status,201);
       const completed=await call(`${sessionPath}/event`,undefined,token,{cookie});
       assert.equal(completed.body.phase,'WAITING');
       assert.equal(completed.body.can_start,false);
       assert.equal(completed.body.situations_remaining,0);
       assert.equal((await call(`${sessionPath}/event/start`,{request_key:randomUUID()},token,{cookie})).body.error.code,'EVENTS_EXHAUSTED');
-      if (pickerEnabled) console.log('PASS picker API: all 30 situations, walking routes, moving targets, indoor visibility, resumption and replay');
+      if (pickerEnabled) console.log('PASS picker and litter API: all 30 situations, walking routes, moving targets, indoor visibility, resumption and replay');
       if (pickerEnabled && env.TEST_EVENT_PLAYWRIGHT_MODULE) await verifyEventBrowser({ env, sessionPath });
     }
   }

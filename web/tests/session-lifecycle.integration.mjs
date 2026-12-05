@@ -1,5 +1,5 @@
 import { prepareChoice } from './event-fixture.mjs';
-// Run against a disposable database initialized with db/001 and db/002.
+// Run against a disposable database initialized by isolated-runner.mjs.
 import assert from 'node:assert/strict';
 import { SignJWT } from 'jose';
 import pg from 'pg';
@@ -46,6 +46,18 @@ try {
   assert.equal((await call(`/api/admin/sessions/${sid}/start`,{auth:token,data:{request_key:'55000000-0000-0000-0000-000000000001'}})).status,200);
   const participant = await call('/api/participants',{method:'POST'});
   const choice = {session_id:sid,situation_id:'33000000-0000-0000-0000-000000000001',choice_id:'44000000-0000-0000-0000-000000000001',request_key:'66000000-0000-0000-0000-000000000001'};
+  const livePath = `/api/admin/sessions/${sid}/live`;
+  const adjustment = {
+    request_key:'78000000-0000-0000-0000-000000000001',
+    changes:{happiness:60,pollution:35}
+  };
+  const patch = (data = adjustment, auth = token) => call(livePath,{method:'PATCH',auth,data});
+  assert.equal((await patch(adjustment, null)).status,401);
+  const applied = await patch();
+  assert.equal(applied.status,200);
+  assert.equal(applied.body.stats.version,'1');
+  assert.equal((await patch()).body.stats.version,'1');
+  assert.equal((await patch({...adjustment,changes:{happiness:61}})).status,409);
   assert.equal((await call('/api/choices',{cookie:participant.cookie,data:choice})).status,201);
   assert.equal((await call(`/api/sessions/${sid}/result`,{cookie:participant.cookie})).status,409);
   const endKey='77000000-0000-0000-0000-000000000001';
@@ -57,6 +69,10 @@ try {
   const own = await call(`/api/sessions/${sid}/result`,{cookie:participant.cookie});
   assert.equal(own.status,200); assert.equal(own.body.result.alignment_code,'TRUE_NEUTRAL');
   assert.equal(own.body.result.interpretation,'result:TRUE_NEUTRAL');
+  assert.equal(own.body.city_state.version,'2');
+  assert.equal(own.body.city_state.happiness,61);
+  assert.equal(own.body.city_state.overall_pollution,35);
+  assert.equal((await patch({...adjustment,request_key:'78000000-0000-0000-0000-000000000002'})).status,409);
   const finalList = await call('/api/admin/sessions',{auth:token});
   assert.equal(finalList.body.sessions.find(x=>x.id===sid).status,'FINALIZED');
   const stranger = await call('/api/participants',{method:'POST'});

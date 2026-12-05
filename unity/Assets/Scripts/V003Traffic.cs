@@ -17,6 +17,37 @@ namespace Simus.City
         private Vehicle[] vehicles;
         private MeshCollider asphalt;
         private WebCityBridge bridge;
+        private SignalHead[] signalHeads;
+        private bool crossingRed;
+        private const string EventCrossing = "CW00";
+
+        private readonly struct SignalHead
+        {
+            private readonly Renderer redLens, greenLens;
+            private readonly Material redOn, greenOn, off;
+
+            public SignalHead(GameObject signal)
+            {
+                var roots = new[] { signal };
+                redLens = Find<Renderer>(roots, "EVS_02_PEDESTRIAN_LENS_RED");
+                greenLens = Find<Renderer>(roots, "EVS_02_PEDESTRIAN_LENS_GREEN");
+                var redEmitter = Find<Renderer>(roots, "EVS_02_PEDESTRIAN_EMITTER_RED");
+                var greenEmitter = Find<Renderer>(roots, "EVS_02_PEDESTRIAN_EMITTER_GREEN");
+                if (!redLens || !greenLens || !redEmitter || !greenEmitter)
+                    throw new InvalidOperationException("Missing CW00 signal lenses or emitters.");
+                off = redLens.sharedMaterial;
+                redOn = redEmitter.sharedMaterial;
+                greenOn = greenEmitter.sharedMaterial;
+                // Apply the actual lamp material on the outer lens, visible in the follow camera.
+                redEmitter.enabled = greenEmitter.enabled = false;
+            }
+
+            public void Show(bool red)
+            {
+                redLens.sharedMaterial = red ? redOn : off;
+                greenLens.sharedMaterial = red ? off : greenOn;
+            }
+        }
 
         internal readonly struct Crossing
         {
@@ -43,7 +74,7 @@ namespace Simus.City
 
         // Crossings intersecting the two routes, from the v003 pedestrian network.
         private static readonly Crossing[] Crossings = {
-            new Crossing("CW00", 45, 50, true, 17, 4),
+            new Crossing(EventCrossing, 45, 50, true, 17, 4),
             new Crossing("CW01", -148.307f, 50, true, 17.2f),
             new Crossing("CW02", -45.485f, 50, true, 17.2f),
             new Crossing("CW03", 57.336f, 50, true, 17.2f),
@@ -100,6 +131,7 @@ namespace Simus.City
             var traffic = root.AddComponent<V003Traffic>();
             traffic.asphalt = road;
             traffic.bridge = Find<WebCityBridge>(roots);
+            traffic.CreateCrosswalkSignals(roots);
             // Keep the event taxi beside its pickup point and clear the bus lane.
             var taxiPosition = taxi.position;
             taxiPosition.z = 44.35f;
@@ -113,6 +145,27 @@ namespace Simus.City
                 traffic.CreateVehicle(ambientSedan, SedanRoute(), null, 2f, 4f, false)
             };
             return traffic;
+        }
+
+        private void CreateCrosswalkSignals(GameObject[] roots)
+        {
+            var south = Find<Transform>(roots, "EVS_02_traffic_signal_pedestrian_v001");
+            if (!south) throw new InvalidOperationException("Missing CW00 pedestrian signal.");
+            var crossing = Crossings[0];
+            var north = Instantiate(south, transform, true);
+            north.name = "CW00 north pedestrian signal";
+            var position = south.position;
+            position.x = 2 * crossing.Center.x - position.x;
+            position.z = crossing.Center.z + crossing.HalfLength + 1.4f;
+            north.SetPositionAndRotation(position, Quaternion.AngleAxis(180f, Vector3.up) * south.rotation);
+            signalHeads = new[] { new SignalHead(south.gameObject), new SignalHead(north.gameObject) };
+            ShowCrosswalkSignal(false);
+        }
+
+        private void ShowCrosswalkSignal(bool red)
+        {
+            crossingRed = red;
+            foreach (var head in signalHeads) head.Show(red);
         }
 
         private static Vector3 Point(float x, float z) => new Vector3(x, 0, z);
@@ -174,6 +227,9 @@ namespace Simus.City
         private void LateUpdate()
         {
             if (vehicles == null) return;
+            var now = Time.realtimeSinceStartupAsDouble;
+            var red = (bridge ? bridge.CrosswalkRed(now) : null) ?? now % 20 < 12;
+            if (crossingRed != red) ShowCrosswalkSignal(red);
             foreach (var vehicle in vehicles)
             {
                 vehicle.Advance(Time.deltaTime, IsCrossingOccupied);
@@ -181,7 +237,8 @@ namespace Simus.City
             }
         }
 
-        private bool IsCrossingOccupied(Crossing crossing) => bridge && bridge.HasPedestrianInCrossing(crossing);
+        private bool IsCrossingOccupied(Crossing crossing) =>
+            (crossing.Id == EventCrossing && !crossingRed) || (bridge && bridge.HasPedestrianInCrossing(crossing));
 
         private bool Ground(Vector3 point, out float height)
         {
