@@ -344,6 +344,7 @@ namespace Simus
                 Audio.loop = true;
                 Audio.playOnAwake = false;
                 Audio.spatialBlend = 1f;
+                Audio.dopplerLevel = 0f;
                 Audio.rolloffMode = AudioRolloffMode.Linear;
                 Audio.minDistance = 3f;
                 Audio.maxDistance = 24f;

@@ -3,6 +3,7 @@ import { ApiError, authenticate, body, checkOrigin, handle, json, requireOpen, t
 import { completeEvent } from "@/lib/npc/npc-events";
 import { V003_MAP_VERSION } from "@/lib/city/city-builds";
 import { choiceOutcome } from '@/lib/routes/v003-local-event';
+import { v003ChoiceReaction } from "@/lib/routes/v003-choice-reactions";
 import { PARK_MUSIC_EVENT } from "@/lib/routes/v003-event-routes";
 export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
@@ -78,8 +79,10 @@ export async function POST(request: NextRequest) {
       ) INSERT INTO simus.choice_record_region_effects(choice_record_id,session_id,region_id,delta_requested,delta_applied)
         SELECT $4,$1,o.region_id,o.delta,u.pollution-o.pollution FROM old o JOIN updated u ON u.region_id=o.region_id`, [sid, tid, cid, record.rows[0].id]);
       await db.query("UPDATE simus.participants SET last_seen_at=clock_timestamp() WHERE id=$1", [pid]);
+      const code = occurrence.rows[0].code;
+      const playReaction = input.play_reaction === true && v003ChoiceReaction(code, cid);
       if (session.rows[0].npc_motion?.map_version !== V003_MAP_VERSION ||
-          (process.env.SIMUS_V003_LOCAL_TEST !== "1" && occurrence.rows[0].code !== PARK_MUSIC_EVENT))
+          (process.env.SIMUS_V003_LOCAL_TEST !== "1" && code !== PARK_MUSIC_EVENT && !playReaction))
         await completeEvent(db, sid, pid, eid);
       // Roll back if admission closed while the transaction was processing.
       await requireOpen(db, sid);

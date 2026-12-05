@@ -246,7 +246,6 @@ public static class CityMasterplanV003LocalBuild
         cameraObject.AddComponent<Camera>().farClipPlane = 1500;
         foreach (var listener in UnityEngine.Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
             listener.enabled = false;
-        cameraObject.AddComponent<AudioListener>();
         var follow = cameraObject.AddComponent<CityPreviewCamera>();
         follow.previewControls = false;
         follow.followSize = 9;
@@ -269,9 +268,23 @@ public static class CityMasterplanV003LocalBuild
         bridge.carrierTemplate = CreateEncounterTemplate("heavy_carrier_v001", "SIMUS_NPC_HeavyCarrier", "HeavyCarrier", 1.7f);
         bridge.catTemplate = CreateEncounterTemplate("tuxedo_cat_v001", "SIMUS_Cat_Tuxedo", "SIMUS_Cat_Tuxedo", .35f);
         bridge.streetLitter = PrepareStreetLitter();
-        var eventStaging = Environment.GetEnvironmentVariable("SIMUS_V003_EVENT_STAGING") == "1";
+        bridge.choiceReactions = bridge.gameObject.AddComponent<V003ChoiceReactions>();
+        var reactions = bridge.choiceReactions;
+        reactions.propShader = Shader.Find("Sprites/Default");
+        reactions.plazaLid = GameObject.Find("EVS_30_MYSTERY_CRATE_LID_PANEL").GetComponent<MeshRenderer>();
+        reactions.plazaInterior = GameObject.Find("EVS_30_CRATE_INNER_GLOW_PANEL").GetComponent<MeshRenderer>();
+        reactions.plazaHinges = new[] { "-0.25", "0.25" }
+            .Select(side => GameObject.Find("EVS_30_MYSTERY_CRATE_HINGE_" + side).GetComponent<MeshRenderer>()).ToArray();
+        reactions.plazaLidPieces = new[] { "MYSTERY_CRATE_LID_PANEL", "MYSTERY_CRATE_LID_RIM",
+            "HINGE_LID_LEAF_-0.25", "HINGE_LID_LEAF_0.25" }
+            .Select(name => GameObject.Find("EVS_30_" + name).transform).ToArray();
+        foreach (var piece in reactions.plazaLidPieces)
+            GameObjectUtility.SetStaticEditorFlags(piece.gameObject, 0);
+        var eventStaging = Environment.GetEnvironmentVariable("SIMUS_V003_EVENT_STAGING") != "0";
         if (File.Exists(TemporaryScene)) throw new InvalidOperationException("Temporary scene exists. Refusing overwrite.");
         var waitingControllerPath = AssetDatabase.GenerateUniqueAssetPath("Assets/V003CitizenWaiting.controller");
+        var interactionControllerPath = eventStaging
+            ? AssetDatabase.GenerateUniqueAssetPath("Assets/V003CitizenInteraction.controller") : null;
         var output = Environment.GetEnvironmentVariable("SIMUS_V003_WEBGL_OUTPUT") ?? "Builds/city_masterplan_v003_local";
         var oldTemplate = PlayerSettings.WebGL.template;
         var oldCompression = PlayerSettings.WebGL.compressionFormat;
@@ -290,7 +303,24 @@ public static class CityMasterplanV003LocalBuild
             music.idleController = waiting;
             music.effectShader = Shader.Find("Sprites/Default");
             bridge.parkMusic = music;
-            if (eventStaging) CityMasterplanV003EventStaging.Apply(bridge.npcTemplate, waiting);
+            if (eventStaging)
+            {
+                var interactionClip = AssetDatabase.LoadAllAssetsAtPath(CharacterPath).OfType<AnimationClip>()
+                    .Single(clip => clip.name == "Interact");
+                var interaction = UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPathWithClip(
+                    interactionControllerPath, waitingClip);
+                var machine = interaction.layers[0].stateMachine;
+                var idle = machine.defaultState;
+                var gesture = machine.AddState("Interact");
+                gesture.motion = interactionClip;
+                var begin = idle.AddTransition(gesture, true);
+                begin.exitTime = .96f;
+                begin.duration = .1f;
+                var end = gesture.AddTransition(idle, true);
+                end.exitTime = .98f;
+                end.duration = .13f;
+                CityMasterplanV003EventStaging.Apply(bridge.npcTemplate, waiting, interaction);
+            }
             EditorSceneManager.SaveScene(scene, TemporaryScene);
             PlayerSettings.WebGL.template = "PROJECT:simus_city";
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
@@ -315,8 +345,8 @@ public static class CityMasterplanV003LocalBuild
                 ["initial_memory_mb"] = 512, ["maximum_memory_mb"] = 2048,
                 ["memory_growth"] = "geometric", ["run_in_background"] = true,
                 ["building_transparency"] = false, ["opaque_camera_avoidance"] = true,
-                ["event_walks"] = true, ["traffic_enabled"] = true,
-                ["event_staging"] = eventStaging
+                ["event_walks"] = true, ["traffic_enabled"] = true, ["park_music"] = true,
+                ["event_staging"] = eventStaging, ["choice_reactions"] = true
             }.ToString());
         }
         finally
@@ -330,6 +360,7 @@ public static class CityMasterplanV003LocalBuild
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
             AssetDatabase.DeleteAsset(TemporaryScene);
             AssetDatabase.DeleteAsset(waitingControllerPath);
+            if (interactionControllerPath != null) AssetDatabase.DeleteAsset(interactionControllerPath);
         }
     }
 }

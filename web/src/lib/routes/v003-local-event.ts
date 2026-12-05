@@ -2,6 +2,7 @@ import type { PoolClient } from 'pg';
 import { ApiError, requireOpen } from '../api';
 import { V003_MAP_VERSION, V003_PATH_VERSION } from "../city/city-builds";
 import { advanceEvent, completeEvent } from "../npc/npc-events";
+import { v003ChoiceReaction } from "./v003-choice-reactions";
 import { PARK_MUSIC_EVENT, parkMusicResponse } from "./v003-event-routes";
 
 export function requireV003Local() {
@@ -17,6 +18,7 @@ export async function choiceOutcome(db: PoolClient, sid: string, pid: string, ei
   return row ? {
     record_id: row.record_id, state_version: row.state_version,
     music_response: row.code === PARK_MUSIC_EVENT ? parkMusicResponse(row.choice_id) : undefined,
+    reaction: v003ChoiceReaction(row.code, row.choice_id),
     city: { happiness: row.happiness, safety: row.safety, cleanliness: row.cleanliness }
   } : null;
 }
@@ -28,10 +30,11 @@ export async function startV003Event(db: PoolClient, sid: string, pid: string, s
   return advanceEvent(db, sid, pid, { startRequestKey, situationId });
 }
 export async function confirmEventResult(db: PoolClient, sid: string, pid: string, eid: string) {
-  const event = (await db.query(`SELECT e.status,t.code FROM simus.npc_events e
+  const event = (await db.query(`SELECT e.status,t.code,c.choice_id FROM simus.npc_events e
     JOIN simus.session_situations t ON t.session_id=e.session_id AND t.id=e.situation_id
+    LEFT JOIN simus.choice_records c ON c.session_id=e.session_id AND c.participant_id=e.participant_id AND c.event_id=e.id
     WHERE e.id=$1 AND e.session_id=$2 AND e.participant_id=$3`, [eid, sid, pid])).rows[0];
-  if (event?.code !== PARK_MUSIC_EVENT) requireV003Local();
+  if (event?.code !== PARK_MUSIC_EVENT && !v003ChoiceReaction(event?.code, event?.choice_id)) requireV003Local();
   const session = (await db.query('SELECT npc_motion FROM simus.simulation_sessions WHERE id=$1', [sid])).rows[0];
   if (session.npc_motion?.map_version !== V003_MAP_VERSION) throw new ApiError(409, 'NPC_MAP_MISMATCH', 'v003 로컬 테스트 회차가 아닙니다.');
   const result = await choiceOutcome(db, sid, pid, eid);

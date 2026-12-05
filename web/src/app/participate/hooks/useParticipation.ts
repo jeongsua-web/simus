@@ -216,7 +216,7 @@ export function useParticipation() {
     }
   }
 
-  async function submit(situation: Situation) {
+  async function submit(situation: Situation, playReaction = false) {
     if (authExpired || busy.current) return;
     const retry = pendingRequest.current;
     if (retry && retry.situation_id !== situation.id) return;
@@ -227,6 +227,7 @@ export function useParticipation() {
     const payload: Submission = retry ?? {
       event_id: activeEvent!.id, session_id: session!.id, situation_id: situation.id,
       choice_id: selected[activeEvent!.id], request_key: crypto.randomUUID(),
+      ...(playReaction && { play_reaction: true }),
     };
     if (!payload.choice_id) return;
     try { rememberPending(payload); }

@@ -44,7 +44,6 @@ def main():
     queue = [UNITY / SCENE, UNITY / CHARACTER, UNITY / CONTROLLER, UNITY / 'Assets/Editor/CityMasterplanV003LocalBuild.cs']
     queue.extend(UNITY / name for name in [
         'Assets/Editor/CityMasterplanV003EventStaging.cs',
-        'Assets/SIMUS/Scenes/city_rebuild_v002/event_placement/police_idle.controller',
     ])
     # The builder loads encounter models/controllers by string, not serialized GUID.
     for folder, model, controller in [

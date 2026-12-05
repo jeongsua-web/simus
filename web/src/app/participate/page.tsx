@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { StatusPanel, StatusScreen } from "../components/StatusScreen";
 import statusStyles from "../components/StatusScreen.module.css";
 import CitizenCard from "./components/CitizenCard";
@@ -9,6 +9,8 @@ import ProfileEntry from "./components/ProfileEntry";
 import SituationCard from "./components/SituationCard";
 import UnityCity from "./unity/UnityCity";
 import { useParticipation } from "./hooks/useParticipation";
+import { useParkMusicReaction } from "./hooks/useParkMusicReaction";
+import { useChoiceReaction } from "./hooks/useChoiceReaction";
 import { NPC_SPEED_MULTIPLIERS } from "./lib/npc-motion";
 import styles from "./participate.module.css";
 
@@ -17,13 +19,10 @@ export default function ParticipatePage() {
   const [enteringSession, setEnteringSession] = useState<string | null>(null);
   const [testSituationId, setTestSituationId] = useState("");
   const [cityReady, setCityReady] = useState(false);
-  const [playedReaction, setPlayedReaction] = useState<string>();
-  const reactionEvent = state.eventState?.outcome?.music_response ? state.eventState.event?.id : undefined;
-  useEffect(() => {
-    if (!reactionEvent || !cityReady) return;
-    const timer = window.setTimeout(() => setPlayedReaction(reactionEvent), 3800);
-    return () => window.clearTimeout(timer);
-  }, [reactionEvent, cityReady]);
+  const [parkMusicAvailable, setParkMusicAvailable] = useState(false);
+  const [choiceReactionsAvailable, setChoiceReactionsAvailable] = useState(false);
+  const choiceReaction = useChoiceReaction(state.eventState, choiceReactionsAvailable);
+  const playingMusic = useParkMusicReaction(state.eventState, parkMusicAvailable);
   const history = state.history.length > 0 && <section className={styles.stateCard}><h2>지난 회차 결과</h2>{state.history.map(item => <p key={item.id}><Link className={styles.textLink} href={`/result/${item.id}`}>{item.name} 결과 보기</Link></p>)}</section>;
   const pendingNotice = state.pending && (!state.pending.event_id || state.pending.session_id !== state.session?.id || state.pending.event_id !== state.eventState?.event?.id) && <section className={styles.stateCard}>
     <h2>이전 회차 제출 확인</h2><p>이전 선택의 접수 여부를 확인해 주세요.</p>
@@ -128,7 +127,9 @@ export default function ParticipatePage() {
       </section>}
       <section className={styles.cityExperience} aria-label="도시와 선택">
         <UnityCity key={state.session.id} sessionId={state.session.id} motionRefresh={state.motionRefresh}
-          onReady={setCityReady} eventCode={state.eventState ? activeSituation?.code ?? resultState?.event?.situation.code ?? null : undefined} />
+          onReady={setCityReady} onParkMusicAvailable={setParkMusicAvailable}
+          onChoiceReactionsAvailable={setChoiceReactionsAvailable} onReactionFinished={choiceReaction.onFinished}
+          eventCode={state.eventState ? activeSituation?.code ?? resultState?.event?.situation.code ?? null : undefined} />
         <details className={styles.choicePanel} open>
           <summary><span>도시에서 선택하기</span><small>{cityOutcome ? "결과 확인" : activeEvent ? "상황 발생" : allCompleted ? "응답 완료" : guiding ? "이동 중" : "이벤트 대기"}</small></summary>
           <div className={styles.choicePanelBody}>
@@ -165,12 +166,13 @@ export default function ParticipatePage() {
             </div>}
             {cityOutcome && <section className={styles.emptySituation} aria-label="이 선택의 도시 변화">
               <h2>이 선택이 반영된 시점의 변화</h2>
+              {resultState?.outcome?.reaction && <p>{resultState.outcome.reaction.caption}</p>}
               <ul className={styles.cityChanges}>{([["행복", cityOutcome.happiness], ["치안", cityOutcome.safety], ["청결", cityOutcome.cleanliness]] as const).map(([label, value]) =>
                 <li key={label}>{label} {value > 0 ? "+" : ""}{value}</li>)}</ul>
               <button type="button" className={styles.button}
-                disabled={!cityReady || Boolean(reactionEvent && reactionEvent !== playedReaction) || state.eventAction !== null || Boolean(state.pending)}
+                disabled={!cityReady || playingMusic || choiceReaction.playing || state.eventAction !== null || Boolean(state.pending)}
                 onClick={() => void state.changeEventMotion({ confirm: true })}>
-                {state.eventAction === "confirm" ? "결과를 확인하는 중…" : "확인하고 이동 재개"}
+                {state.eventAction === "confirm" ? "결과를 확인하는 중…" : playingMusic ? "스피커 반응을 보는 중…" : choiceReaction.playing ? "선택의 결과를 보는 중…" : "확인하고 이동 재개"}
               </button>
               {state.eventActionError && <p role="alert">{state.eventActionError}</p>}
             </section>}
@@ -179,7 +181,7 @@ export default function ParticipatePage() {
               submitting={state.submitting === activeEvent.id} submissionInProgress={state.submitting !== null}
               retrying={state.pending?.session_id === state.session.id && state.pending?.event_id === activeEvent.id} hasPendingSubmission={state.pending !== null}
               message={state.messages[activeEvent.id] ?? ""} onSelect={choiceId => state.selectChoice(activeEvent.id, choiceId)}
-              onSubmit={() => void state.submit(activeSituation)} />}
+              onSubmit={() => void state.submit(activeSituation, choiceReactionsAvailable)} />}
             {state.eventState?.can_reset_responses && !closed && <div className={styles.emptySituation}>
               <button type="button" className={styles.secondaryButton} disabled={state.eventAction !== null || state.submitting !== null}
                 onClick={() => void state.changeEventMotion({ reset: true })}>

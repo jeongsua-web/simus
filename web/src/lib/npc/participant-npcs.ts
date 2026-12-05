@@ -6,6 +6,7 @@ import { ApiError } from "../api";
 import { syncNpcEvents } from "./npc-events";
 import { auditedEventRoute, BUS_STOP_EVENT, busStopActors, CROSSWALK_EVENT, CROSSWALK_SIGNAL, eventTestsEnabled, PARK_MUSIC_EVENT, parkMusicResponse } from "../routes/v003-event-routes";
 
+import { v003ChoiceReaction } from "../routes/v003-choice-reactions";
 import { V003_MAP_VERSION } from "../city/city-builds";
 // Caller holds the session row lock, shared with choices and lifecycle transitions.
 export async function joinSession(db: PoolClient, sessionId: string, participantId: string) {
@@ -54,13 +55,13 @@ export async function readNpcs(db: PoolClient, sessionId: string, participantId?
   if (participantId && snapshot.map_version === V003_MAP_VERSION && eventTestsEnabled())
     snapshot.event_walks = true;
   const states = await db.query(`SELECT p.npc_id,st.*,e.started_at,e.place_id AS event_place_id,
-      t.code AS event_code,c.choice_id AS park_music_choice
+      t.code AS event_code,e.id AS event_id,c.choice_id
     FROM simus.participant_sessions p JOIN simus.npc_event_states st USING(session_id,participant_id)
     LEFT JOIN simus.npc_events e ON e.session_id=p.session_id AND e.participant_id=p.participant_id AND e.status='ACTIVE'
     LEFT JOIN simus.session_situations t ON t.session_id=e.session_id AND t.id=e.situation_id
     LEFT JOIN simus.choice_records c ON c.session_id=e.session_id AND c.participant_id=e.participant_id
-      AND c.event_id=e.id AND t.code=$3 AND p.participant_id=$2
-    WHERE p.session_id=$1`, [sessionId, participantId ?? null, PARK_MUSIC_EVENT]);
+      AND c.event_id=e.id AND p.participant_id=$2
+    WHERE p.session_id=$1`, [sessionId, participantId ?? null]);
   const roamingEventRoute = (st: { event_place_id?: string; guidance_point?: number[] }) =>
     st.event_place_id && !st.guidance_point && snapshot.map_version === V003_MAP_VERSION &&
     (process.env.SIMUS_V003_LOCAL_TEST === "1" || st.event_place_id === PARK_MUSIC_EVENT)
@@ -77,7 +78,11 @@ export async function readNpcs(db: PoolClient, sessionId: string, participantId?
   const roamingRoute = ownState ? roamingEventRoute(ownState) : undefined;
   if ((ownState?.event_code === PARK_MUSIC_EVENT || ownState?.guidance_motion?.event_code === PARK_MUSIC_EVENT) &&
       snapshot.map_version === V003_MAP_VERSION && !snapshot.frozen) {
-    snapshot.park_music = { response: parkMusicResponse(ownState.park_music_choice) ?? "playing" };
+    snapshot.park_music = { response: parkMusicResponse(ownState.choice_id) ?? "playing" };
+  }
+  if (ownState && snapshot.map_version === V003_MAP_VERSION && !snapshot.frozen) {
+    const reaction = v003ChoiceReaction(ownState.event_code, ownState.choice_id);
+    if (reaction) snapshot.choice_reaction = { event_id: ownState.event_id, prop: reaction.prop, motion: reaction.motion };
   }
   if (ownState?.guidance_motion?.event_code === BUS_STOP_EVENT) {
     snapshot.event_npcs = busStopActors(ownState.guidance_motion, new Date(ownState.guidance_started_at).getTime());

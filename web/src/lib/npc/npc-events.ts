@@ -189,6 +189,7 @@ function transitionFor(world: World, p: Member): Transition | null {
   // Legacy rows have no historical entry cursor: establish occupancy at the
   // current pose rather than replaying motion predating this policy.
   const from = Math.min(until, p.location_evaluated_at ? timestamp(p.location_evaluated_at) : until);
+  const departingAfterResult = v003 && p.resume_motion?.test_return && from === timestamp(p.waiting_since);
   const scan = (end: number) => {
     const occupancy: Record<string, Occupancy> = Object.assign(Object.create(null), p.location_occupancy);
     const entered = new Map<string, number>();
@@ -200,6 +201,10 @@ function transitionFor(world: World, p: Member): Transition | null {
         location === world.litter?.location ? Math.max(from, timestamp(world.litter.visibleSince)) : from;
       if (start > end) continue;
       if (start > from) state.inside = false;
+      // A guided test can end inside another audited event at the same entrance.
+      // Start the return already inside so only a later entry triggers that event.
+      if (departingAfterResult && start === from && id.startsWith("EXHIBITION_") && id !== CROSSWALK_EVENT)
+        state.inside = scanPlace(resumedNpc(p, p.npc_motion, start), start, start, location, state.inside).inside;
       for (const phase of motionPhases(p, start, end)) {
         const result = scanPlace(phase.npc, phase.from, phase.to, location, state.inside);
         if (result.firstEntry !== null && !entered.has(id) &&
@@ -500,8 +505,8 @@ export async function completeEvent(db: PoolClient, sid: string, pid: string, ei
     await db.query(`UPDATE simus.npc_event_states SET resume_motion=$3,motion_epoch=clock_timestamp(),paused_ms=0
       WHERE session_id=$1 AND participant_id=$2`, [sid, pid, JSON.stringify(route)]);
   }
-  await db.query(`UPDATE simus.npc_event_states st SET waiting_since=clock_timestamp(),
-    overdue_since=NULL,location_evaluated_at=clock_timestamp(),
+  await db.query(`UPDATE simus.npc_event_states st SET waiting_since=statement_timestamp(),
+    overdue_since=NULL,location_evaluated_at=statement_timestamp(),
     motion_revision=motion_revision+1,paused_ms=CASE WHEN st.guidance_point IS NOT NULL THEN 0
       ELSE st.paused_ms+floor(extract(epoch FROM(clock_timestamp()-e.started_at))*1000)::bigint END,
     guidance_point=NULL,guidance_origin=NULL,guidance_started_at=NULL,guidance_motion=NULL

@@ -13,6 +13,7 @@ namespace Simus.City
         public NpcCrowdSnapshot Own { get; private set; }
         public NpcCrowdSnapshot EventActors { get; private set; }
         public UnityEngine.Vector3? LitterPoint { get; private set; }
+        public JObject ChoiceReaction { get; private set; }
         public string ParkMusicResponse { get; private set; }
         public string BridgeId { get; private set; }
         public readonly string MapVersion;
@@ -65,6 +66,7 @@ namespace Simus.City
                 if (Own != null) next.FreezeAtMs = Math.Min(next.FreezeAtMs, Own.FreezeAtMs);
                 Own = next;
                 LitterPoint = litter;
+                ChoiceReaction = root["choice_reaction"] as JObject;
                 ParkMusicResponse = (root["park_music"] as JObject)?.Value<string>("response");
                 var signal = root["crosswalk_signal"] as JObject;
                 crosswalkCycleMs = signal?.Value<int>("cycle_ms") ?? 0;

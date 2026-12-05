@@ -4,25 +4,19 @@ using Simus;
 using Simus.City;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 // Builds the remaining event staging into the disposable local WebGL scene.
 internal static class CityMasterplanV003EventStaging
 {
-    internal const string IdleControllerPath =
-        "Assets/SIMUS/Scenes/city_rebuild_v002/event_placement/police_idle.controller";
-
-    internal static void Apply(GameObject participantTemplate, RuntimeAnimatorController waiting)
+    internal static void Apply(GameObject participantTemplate, RuntimeAnimatorController waiting,
+        RuntimeAnimatorController interaction)
     {
         var objects = UnityEngine.Object.FindObjectsByType<Transform>(
             FindObjectsInactive.Include, FindObjectsSortMode.None);
         Transform Find(string name) => objects.Single(obj => obj.name == name);
-        var idle = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(IdleControllerPath);
-        if (!idle) throw new InvalidOperationException("The staging citizens need the existing idle controller.");
-
         var staging = new GameObject("SIMUS local event staging").transform;
         Physics.SyncTransforms();
-        void Citizen(string name, string character, Vector3 position, Vector3 faces, RuntimeAnimatorController controller)
+        Animator Citizen(string name, string character, Vector3 position, Vector3 faces, RuntimeAnimatorController controller)
         {
             var hits = Physics.RaycastAll(position + Vector3.up * 2f, Vector3.down, 4f,
                     Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
@@ -48,6 +42,7 @@ internal static class CityMasterplanV003EventStaging
             actor.SetActive(true);
             foreach (var collider in actor.GetComponentsInChildren<Collider>())
                 UnityEngine.Object.DestroyImmediate(collider);
+            return animator;
         }
 
         // The landing and canopy base share y=.46801 m. The restaurant
@@ -95,8 +90,8 @@ internal static class CityMasterplanV003EventStaging
                 throw new InvalidOperationException("No grass surface beneath EX20 planting display.");
             planting.position += Vector3.up * (site.point.y + .04f - soil.y);
             soil = site.point;
-            Citizen("EX20 resident by shovel", "npc_02", soil + new Vector3(-1.3f, 0, .45f), soil, idle);
-            Citizen("EX20 resident by watering can", "npc_04", soil + new Vector3(.9f, 0, .85f), soil, idle);
+            Citizen("EX20 resident by shovel", "npc_02", soil + new Vector3(-1.3f, 0, .45f), soil, interaction);
+            Citizen("EX20 resident by watering can", "npc_04", soil + new Vector3(.9f, 0, .85f), soil, waiting);
         }
         finally
         {
@@ -104,8 +99,15 @@ internal static class CityMasterplanV003EventStaging
         }
 
         var table = Find("EVS_25_TableTop").GetComponent<Renderer>().bounds;
-        Citizen("EX25 person by merchandise", "npc_02",
-            new Vector3(table.min.x - .38f, table.min.y - .7f, table.center.z - .12f), table.center, idle);
+        var shopper = Citizen("EX25 person by merchandise", "npc_02",
+            new Vector3(table.min.x - .38f, table.min.y - .7f, table.center.z - .12f), table.center, interaction);
+        var item = objects.Where(obj => obj.name.StartsWith("EVS_25_StoreGoods", StringComparison.Ordinal))
+            .Select(obj => obj.GetComponent<MeshRenderer>())
+            .OrderBy(renderer => (renderer.bounds.center - shopper.transform.position).sqrMagnitude).First();
+        GameObjectUtility.SetStaticEditorFlags(item.gameObject, 0);
+        var merchandise = shopper.gameObject.AddComponent<V003StoreMerchandise>();
+        merchandise.item = item;
+        merchandise.shopper = shopper;
     }
 
     private static void RaiseFloorVisual(Transform floor, string name)
