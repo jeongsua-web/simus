@@ -5,7 +5,7 @@ function finiteScore(value: string) {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-export function AlignmentChart({ xScore, yScore }: { xScore: string; yScore: string }) {
+export function AlignmentChart({ xScore, yScore, positionLabel = "나의 위치" }: { xScore: string; yScore: string; positionLabel?: string }) {
   const x = finiteScore(xScore);
   const y = finiteScore(yScore);
   const extent = Math.max(5, Math.abs(x), Math.abs(y));
@@ -15,7 +15,7 @@ export function AlignmentChart({ xScore, yScore }: { xScore: string; yScore: str
 
   return <section className={styles.card} aria-labelledby="alignment-chart-title">
     <div className={styles.heading}>
-      <div><p>선택 성향 지도</p><h3 id="alignment-chart-title">나의 위치</h3></div>
+      <div><p>선택 성향 지도</p><h3 id="alignment-chart-title">{positionLabel}</h3></div>
       <span>중앙은 중립 구역</span>
     </div>
     <div className={styles.chart} role="img" aria-label={description}>
