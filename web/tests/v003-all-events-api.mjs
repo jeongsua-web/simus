@@ -157,9 +157,9 @@ async function check(situation, previous) {
     assert.equal(resumed.event_npcs, undefined, 'confirmation clears the encounter actor snapshot');
     assert.notEqual(resumed.npcs[0].hidden, true);
     assert.ok(resumed.npcs[0].motion.revision > own.motion.revision);
-    if (!['manual'].includes(row.kind)) {
-      assert.ok(resumed.npcs[0].motion.speed_mps > 0);
-      assert.ok(distance(npcPosition(resumed.npcs[0], Date.parse(resumed.motion_time) + 500), row.stop) > .1);
+    if (!['manual', 'litter'].includes(row.kind)) {
+      assert.equal(resumed.npcs[0].motion.speed_mps, 0);
+      assert.deepEqual(resumed.npcs[0].motion.points[0], row.stop);
     }
     row.status = 'PASS';
   } catch (error) {

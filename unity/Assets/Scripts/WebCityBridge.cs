@@ -34,6 +34,8 @@ namespace Simus
         public Transform streetLitter;
         public V003ParkMusic parkMusic;
         public V003ChoiceReactions choiceReactions;
+        public Transform cafeEntrance;
+        public MeshRenderer cafeChangeTray, cafeCupTray;
 #if UNITY_WEBGL && !UNITY_EDITOR
         [DllImport("__Internal")] private static extern void SimusBridgeEmit(string json);
 #endif
@@ -75,14 +77,23 @@ namespace Simus
                     streetLitter.gameObject.SetActive(state.LitterPoint.HasValue);
                 }
                 if (followCamera == null) throw new InvalidOperationException("CAMERA_MISSING");
+                if (followCamera.followTarget != own.transform) followCamera.SetFollowTarget(own.transform);
+                var cafeTray = state.CafeEvent switch
+                {
+                    "EXHIBITION_08" => cafeChangeTray,
+                    "EXHIBITION_15" => cafeCupTray,
+                    _ => null
+                };
+                Vector3? counter = cafeEntrance && cafeTray ? cafeTray.bounds.center : null;
+                if (cafeEntrance) followCamera.SetCounterView(counter + Vector3.up * .28f, cafeEntrance.position);
                 if (choiceReactions)
                 {
                     Transform partner = null;
                     if (state.EventActors?.Npcs.Count > 0)
                         partner = eventActors[state.EventActors.Npcs[0].Id].transform;
-                    choiceReactions.SetScene(state.ChoiceReaction, own.transform, partner, followCamera.transform, state.Own.Npcs[0].Hidden);
+                    choiceReactions.SetScene(state.ChoiceReaction, own.transform, partner, followCamera.transform,
+                        state.Own.Npcs[0].Hidden, counter);
                 }
-                if (followCamera.followTarget != own.transform) followCamera.SetFollowTarget(own.transform);
                 if (visible && polling == null) polling = StartCoroutine(Poll());
                 if (bound) Emit(new JObject { ["type"] = "BOUND", ["session_id"] = state.SessionId, ["npc_id"] = state.OwnNpcId });
             }
@@ -355,7 +366,11 @@ namespace Simus
             disposed = true; StopPolling(); City.Pause();
             if (parkMusic) parkMusic.SetScene(null, null, null);
             if (choiceReactions) choiceReactions.Clear();
-            if (followCamera != null) followCamera.SetFollowTarget(null);
+            if (followCamera != null)
+            {
+                followCamera.SetCounterView(null, Vector3.zero);
+                followCamera.SetFollowTarget(null);
+            }
             foreach (var actor in actors.Values) Destroy(actor);
             foreach (var actor in eventActors.Values) Destroy(actor);
             eventActors.Clear();
@@ -374,6 +389,8 @@ namespace Simus
                 ["position"] = new JArray(p.x, p.y, p.z), ["active"] = actor.activeInHierarchy,
                 ["renderer_count"] = renderers.Length,
                 ["following"] = followCamera != null && followCamera.IsFollowing,
+                ["counter_view"] = followCamera != null && followCamera.IsAtCounter,
+                ["camera_pitch"] = followCamera != null ? followCamera.transform.eulerAngles.x : 0,
                 ["follow_size"] = followCamera != null ? followCamera.followSize : 0,
                 ["zoom"] = followCamera != null ? followCamera.FollowZoom : 1,
                 ["camera_size"] = followCamera != null ? followCamera.GetComponent<Camera>().orthographicSize : 0,

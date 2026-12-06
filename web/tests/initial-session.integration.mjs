@@ -54,7 +54,7 @@ async function verifyEventBrowser({ env, sessionPath }) {
     await page.getByRole('button', { name: '선택 제출' }).click();
     await page.getByLabel('테스트할 상황').waitFor();
     npc = (await (await request.get(`${sessionPath}/npc`)).json()).npcs[0];
-    assert.ok(!npc.hidden && npc.motion.speed_mps > 0);
+    assert.ok(!npc.hidden && npc.motion.speed_mps === 0);
     console.log('PASS browser: actual v003 event WebGL, blackout, walking to the cafe, hiding and recovery');
   } finally {
     await browser.close();
@@ -257,36 +257,34 @@ export async function runInitialSessionIntegration({ pool, env, privateKey, publ
       const stopped = await readNpc();
       assert.equal(stopped.motion.speed_mps,0);
       const choice={session_id:sid,event_id:active.id,situation_id:active.situation_id,choice_id:active.situation.choices[0].id,request_key:randomUUID()};
-      assert.equal((await call('/api/choices',choice,token,{cookie})).status,201);
+      const plazaChoice = await call('/api/choices',choice,token,{cookie});
+      assert.equal(plazaChoice.status,201,JSON.stringify(plazaChoice.body));
       assert.equal((await call('/api/choices',choice,token,{cookie})).status,200);
       const finished=await call(`${sessionPath}/event`,undefined,token,{cookie});
       assert.equal(finished.body.phase,'WAITING');
       assert.equal(finished.body.can_start,true);
       assert.equal(finished.body.plaza_completed,true);
       assert.equal(finished.body.situations_remaining,29);
-      const returning = await readNpc();
-      assert.deepEqual(returning.motion.points[0], stopped.motion.points[0]);
-      assert.deepEqual(returning.motion.points.at(-1), v003Route.points[0]);
-      assert.ok(returning.motion.revision > stopped.motion.revision);
-      await pool.query(`UPDATE simus.npc_event_states SET
-        motion_epoch=clock_timestamp()-interval '1 minute' WHERE session_id=$1`, [sid]);
-      const roaming = await readNpc();
-      assert.ok(roaming.motion.points.length > v003Route.points.length);
-      assert.ok(roaming.motion.revision > returning.motion.revision);
-      // Reproduce a participant who already parked on an older return route.
+      const waitingNpc = await readNpc();
+      assert.deepEqual(waitingNpc.motion.points[0], stopped.motion.points[0]);
+      assert.equal(waitingNpc.motion.speed_mps, 0);
+      assert.ok(waitingNpc.motion.revision > stopped.motion.revision);
+      // Reproduce a participant who already parked on an older plaza return route.
       await pool.query(`UPDATE simus.npc_event_states SET resume_motion=$2,paused_ms=0,
         motion_epoch=clock_timestamp()-interval '1 minute' WHERE session_id=$1`, [sid, {
-        ...returning.motion, test_return:undefined, v003_roam_route:undefined, loop:false
+        ...waitingNpc.motion, points: [stopped.motion.points[0], ...v003Route.resume_points.slice(1)],
+        speed_mps: v003Route.speed_mps, v003_event_stop: undefined, loop: false,
       }]);
-      const upgraded = await readNpc();
-      assert.ok(upgraded.motion.points.length > v003Route.points.length);
-      assert.ok(upgraded.motion.revision > roaming.motion.revision);
-      const pose = npcPosition(upgraded,Date.now());
+      const roaming = await readNpc();
+      assert.ok(roaming.motion.points.length > v003Route.points.length);
+      assert.ok(roaming.motion.revision > waitingNpc.motion.revision);
+      const pose = npcPosition(roaming,Date.now());
       assert.ok(Math.hypot(...pose.map((value,i) => value-v003Route.points[0][i])) < 1,
         'Existing NPC restarts from the previous endpoint');
       const replayedPlaza = await call(`${sessionPath}/event/start`,startRequest,token,{cookie});
       assert.equal(replayedPlaza.body.phase,'WAITING');
       const seen = new Set([active.situation_id]);
+      let childEncounterStop;
       for (let step = 1; step <= 28; step++) {
         const number = pickerEnabled ? (step === 1 ? 29 : step) : step + 1;
         const walks = number !== 12 && number !== 26;
@@ -306,7 +304,7 @@ export async function runInitialSessionIntegration({ pool, env, privateKey, publ
           assert.ok(enRoute.npcs[0].motion.points.length > 2);
           assert.ok(enRoute.npcs[0].motion.speed_mps > 0);
           assert.equal(enRoute.event_npcs?.length ?? 0, number === 4 ? 4 : encounter ? (number === 21 ? 2 : 1) : 0);
-          if (encounter) assert.ok(enRoute.event_npcs[0].motion.loop);
+          if (encounter) assert.equal(enRoute.event_npcs[0].motion.loop, number !== 6);
           if ([2, 5].includes(number)) {
             const original = enRoute;
             const slower = await changeSpeed(2);
@@ -318,8 +316,15 @@ export async function runInitialSessionIntegration({ pool, env, privateKey, publ
             assert.deepEqual(enRoute.event_npcs,original.event_npcs);
           }
           const path = enRoute.npcs[0].motion;
-          const seconds = path.points.slice(1).reduce((total, point, index) =>
-            total + Math.hypot(...point.map((value, axis) => value-path.points[index][axis])),0) / path.speed_mps;
+          const distance = path.points.slice(1).reduce((total, point, index) =>
+            total + Math.hypot(...point.map((value, axis) => value-path.points[index][axis])),0);
+          if (number === 6) {
+            assert.deepEqual(path.points[0], childEncounterStop, 'The next walk begins at the previous encounter');
+            assert.ok(distance < 140, 'The nearby park event uses the direct audited route');
+            assert.ok(path.points.every(point => Math.hypot(...point.map((value, axis) =>
+              value - v003Route.points[0][axis])) > 1), 'The park walk stays clear of the plaza spawn');
+          }
+          const seconds = distance / path.speed_mps;
           if (number === 3 || number === 4) {
             const landmark = number === 3 ? [-137, 2.196, 168] : [91.65, .14, 41.5];
             const stop = path.points.at(-1);
@@ -378,6 +383,7 @@ export async function runInitialSessionIntegration({ pool, env, privateKey, publ
           const arrivedNpc = await readNpc();
           assert.equal(arrivedNpc.hidden,indoors);
           assert.equal(arrivedNpc.motion.speed_mps,0);
+          if (number === 5) childEncounterStop = arrivedNpc.motion.points[0];
         }
         assert.equal(next.situation.code,`EXHIBITION_${String(number).padStart(2,'0')}`);
         assert.equal(next.trigger_kind,walks ? 'LOCATION' : 'MANUAL');
@@ -394,6 +400,10 @@ export async function runInitialSessionIntegration({ pool, env, privateKey, publ
           session_id:sid,event_id:next.id,situation_id:next.situation_id,choice_id:next.situation.choices[0].id,request_key:randomUUID(),
         },token,{cookie});
         assert.equal(answer.status,201,JSON.stringify(answer.body));
+        if (number === 6) {
+          const confirmation = await call(`${sessionPath}/event/confirm`, { event_id: next.id }, token, {cookie});
+          assert.equal(confirmation.status, 200, JSON.stringify(confirmation.body));
+        }
         if (frozen) {
           assert.equal((await call(`${sessionPath}/npc`,undefined,token,{cookie})).body.crosswalk_signal.held_red,false);
           const resumed = await readNpc();

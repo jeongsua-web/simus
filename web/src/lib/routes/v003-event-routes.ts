@@ -3,6 +3,7 @@ import { npcPosition } from "@/app/participate/lib/npc-motion";
 import { ApiError } from "../api";
 import audited from "./data/v003-event-routes.json";
 import { localRoute } from "./v003-route";
+import { walkingLegLength as length, walkingNetwork } from "./v003-walking-network";
 
 type Point = number[];
 type Route = { kind: "place" | "entrance" | "road" | "encounter"; points: Point[] };
@@ -11,12 +12,12 @@ export type EventWalk = Motion & {
   situation_id: string;
   event_kind: Route["kind"];
   event_code: string;
-  hub_index: number;
+  direct_walk: true;
+  hub_index?: number;
   encounter?: Motion;
   encounter_epoch?: string;
 };
 const routes = audited.routes as Record<string, Route>;
-const length = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 export const CROSSWALK_EVENT = "EXHIBITION_02";
 export const CROSSWALK_SIGNAL = { cycle_ms: 20_000, red_ms: 12_000 };
 export const WALLET_EVENT = "EXHIBITION_03";
@@ -39,6 +40,8 @@ const busQueue = [[89, .14, 41.5], [90.1, .14, 41.5], [91.1, .14, 41.5]];
 const queueCutPath = [[89.35, .14, 40.85], [91.8, .14, 40.85], [92.35, .14, 41.17]];
 const queueCutterSpeed = 1.45;
 const queueCutLeadMs = 450;
+const queueCutDurationMs = Math.ceil(walkingDistance(queueCutPath) / queueCutterSpeed * 1000);
+const busChoiceDelayMs = queueCutLeadMs + queueCutDurationMs + 550;
 
 export function eventTestsEnabled() {
   return process.env.NODE_ENV === "development" || process.env.SIMUS_EVENT_TEST_PICKER === "1";
@@ -112,17 +115,46 @@ export function crosswalkApproach(route: Route): Route | undefined {
   return { ...route, points: route.points.slice(0, northCurb + 1) };
 }
 
+const shortestWalk = walkingNetwork([
+  localRoute().points,
+  ...Object.keys(routes).flatMap(code => {
+    const route = auditedEventRoute(code);
+    const approach = route && (code === CROSSWALK_EVENT ? crosswalkApproach(route) : route);
+    return approach ? [eventApproach(approach)] : [];
+  }),
+]);
+
+export function walkingPath(start: Point, end: Point) {
+  const points = shortestWalk(start, end);
+  if (!points || points.length > 2048)
+    throw new ApiError(409, "EVENT_ROUTE_UNAVAILABLE", "현재 위치에서 확인된 상황 이동 경로를 찾을 수 없습니다.");
+  return points.length > 1 ? points : [start, end];
+}
+
+export function walkToApproach(start: Point, approach: Point[], code: string) {
+  // Wallet visibility depends on the direction of the last steps.
+  const tail = approach.slice(code === WALLET_EVENT ? -4 : -1);
+  const points = [...walkingPath(start, tail[0]), ...tail.slice(1)];
+  if (points.length === 2 && length(points[0], points[1]) === 0) {
+    // Motion storage requires two distinct points even at co-located entrances.
+    const neighbor = approach.findLast(point => length(start, point) > 0)!;
+    const step = start.map((value, axis) => value + .001 * (neighbor[axis] - value));
+    return [start, step, tail[0]];
+  }
+  return points;
+}
+
 export function planEventWalk(npc: Npc, now: number, situation: { id: string; code: string }, route: Route): EventWalk {
-  const connector = backToSpawn(npc, now);
-  const points = eventApproach(route);
+  const approach = eventApproach(route);
+  const points = walkToApproach(npcPosition(npc, now)!, approach, situation.code);
   const motion = { ...npc.motion, loop: false, speed_mps: localRoute().speed_mps * 4 };
   const walk: EventWalk = {
-    ...motion, situation_id: situation.id, event_code: situation.code, event_kind: route.kind, hub_index: connector.length - 1,
-    points: [...connector, ...points.slice(1)],
+    ...motion, situation_id: situation.id, event_code: situation.code, event_kind: route.kind, direct_walk: true,
+    points,
   };
   if (route.kind === "encounter") {
     // Target patrols the same verified footpath and can cross the approach anywhere in this segment.
-    const patrol = points.slice(-8);
+    const patrol = approach.slice(-8);
     walk.encounter = situation.code === PARK_MUSIC_EVENT
       ? { ...motion, points: [patrol.at(-1)!, patrol.at(-1)!], speed_mps: 0 }
       : { ...motion, points: [...patrol, ...patrol.slice(1, -1).reverse()], speed_mps: .65, loop: true };
@@ -133,6 +165,20 @@ export function planEventWalk(npc: Npc, now: number, situation: { id: string; co
 
 export function eventWalkEnd(walk: Motion, epoch: number) {
   return Math.ceil(epoch + walkingDistance(walk.points) / walk.speed_mps * 1000);
+}
+
+export function skippedWalk(walk: Motion & Partial<EventWalk>, now: number) {
+  // Keep the full approach so the event retains its arrival position.
+  const delay = walk.event_code === BUS_STOP_EVENT ? busChoiceDelayMs : 0;
+  const encounter = walk.encounter;
+  // Leave room between the citizen and the encounter partner at the route end.
+  const stopShortMs = encounter ? Math.round(800 / walk.speed_mps) : 0;
+  const epoch = new Date(now - eventWalkEnd(walk, 0) - delay + stopShortMs);
+  if (!encounter || encounter.speed_mps === 0) return { walk, epoch };
+  const destination = walk.points.at(-1)!;
+  const meetingIndex = encounter.points.findIndex(point => length(point, destination) < .0001);
+  const meetingMs = Math.round(walkingDistance(encounter.points.slice(0, meetingIndex + 1)) / encounter.speed_mps * 1000);
+  return { walk: { ...walk, encounter_epoch: new Date(now - meetingMs).toISOString() }, epoch };
 }
 
 export function seesWallet(npc: Npc, at: number) {
@@ -149,7 +195,7 @@ export function seesWallet(npc: Npc, at: number) {
 
 export function busStopActors(walk: Motion, epoch: number, arrived = false) {
   const { map_version, path_version } = walk;
-  const cutStart = arrived ? epoch - Math.ceil(walkingDistance(queueCutPath) / queueCutterSpeed * 1000)
+  const cutStart = arrived ? epoch - queueCutDurationMs
     : eventWalkEnd(walk, epoch) + queueCutLeadMs;
   const actor = (number: number, character: string, points: Point[], speed: number, at: number, role: string) => ({
     npc_id: `ee000000-0000-4000-8000-00000000004${number}`,
@@ -175,9 +221,8 @@ export function eventArrival(walk: EventWalk, epoch: number, from: number, now: 
     return now >= noticeAt && seesWallet(citizen, end) ? noticeAt : null;
   }
   if (walk.event_code === BUS_STOP_EVENT) {
-    const cutFinish = end + queueCutLeadMs + Math.ceil(walkingDistance(queueCutPath) / queueCutterSpeed * 1000);
     // Let the cutter settle at the head of the queue before opening the choices.
-    const choiceAt = cutFinish + 550;
+    const choiceAt = end + busChoiceDelayMs;
     return now >= choiceAt ? choiceAt : null;
   }
   const started = new Date(epoch).toISOString();
@@ -190,6 +235,14 @@ export function eventArrival(walk: EventWalk, epoch: number, from: number, now: 
     if (at === now) break;
   }
   return null;
+}
+
+export function stopAtEvent(npc: Npc, at: number) {
+  const { before, after } = splitRoute(npc, at);
+  const point = after[0];
+  const neighbor = before.findLast(sample => length(sample, point) > 0) ??
+    after.find(sample => length(sample, point) > 0)!;
+  return [point, neighbor];
 }
 
 export function eventReturn(walk: Motion & { hub_index: number }, epoch: Date, at: number): Motion & { test_return: true } {

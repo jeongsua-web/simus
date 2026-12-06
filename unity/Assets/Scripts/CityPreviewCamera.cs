@@ -58,6 +58,10 @@ namespace Simus
         private float yaw = -36f;
         private float pitch = 55f;
         private float size;
+        private Vector3? counterFocus;
+        private Quaternion counterRotation, interruptedRotation;
+        private float interruptedSize;
+        public bool IsAtCounter => counterFocus.HasValue;
         public float FollowZoom { get; private set; } = 1f;
 
         public void SetFollowZoom(float zoom)
@@ -66,6 +70,30 @@ namespace Simus
             FollowZoom = Mathf.Clamp(zoom, .5f, 4f);
             if (followEnabled) size = Mathf.Max(1f, followSize / FollowZoom);
         }
+        public void SetCounterView(Vector3? focus, Vector3 entrance)
+        {
+            if (counterFocus == focus) return;
+            if (focus.HasValue)
+            {
+                if (!counterFocus.HasValue)
+                {
+                    interruptedRotation = transform.rotation;
+                    interruptedSize = view.orthographicSize;
+                }
+                var inward = Vector3.ProjectOnPlane(focus.Value - entrance, Vector3.up).normalized;
+                counterRotation = Quaternion.LookRotation(inward + Vector3.down * .50f, Vector3.up);
+            }
+            else
+            {
+                transform.rotation = interruptedRotation;
+                view.orthographicSize = interruptedSize;
+                zoomVelocity = 0;
+                nextOpaqueCheck = 0;
+            }
+            counterFocus = focus;
+            ApplyPose();
+        }
+
         private GUIStyle titleStyle;
         private GUIStyle noteStyle;
 
@@ -238,6 +266,12 @@ namespace Simus
         private void ApplyPose()
         {
             if (view == null) view = GetComponent<Camera>();
+            if (counterFocus is Vector3 counter)
+            {
+                transform.SetPositionAndRotation(counter - counterRotation * Vector3.forward * 1.85f, counterRotation);
+                view.orthographicSize = Mathf.Max(1.65f, 1.25f / view.aspect) / FollowZoom;
+                return;
+            }
             var posePitch = pitch;
             if (avoidOpaqueBuildingOcclusion && followEnabled && activeTarget != null)
             {

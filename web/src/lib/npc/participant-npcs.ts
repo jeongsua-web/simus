@@ -81,6 +81,8 @@ export async function readNpcs(db: PoolClient, sessionId: string, participantId?
     snapshot.park_music = { response: parkMusicResponse(ownState.choice_id) ?? "playing" };
   }
   if (ownState && snapshot.map_version === V003_MAP_VERSION && !snapshot.frozen) {
+    if (ownState.event_code === "EXHIBITION_08" || ownState.event_code === "EXHIBITION_15")
+      snapshot.cafe_event = ownState.event_code;
     const reaction = v003ChoiceReaction(ownState.event_code, ownState.choice_id);
     if (reaction) snapshot.choice_reaction = { event_id: ownState.event_id, prop: reaction.prop, motion: reaction.motion };
   }

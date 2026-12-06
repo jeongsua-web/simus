@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { Npc } from "@/app/participate/lib/npc-motion";
 import { V003_MAP_VERSION, V003_PATH_VERSION } from "../city/city-builds";
 import type { EventLocation } from "../events/event-locations";
-import { auditedEventRoute, BUS_STOP_EVENT, CROSSWALK_EVENT, crosswalkApproach, eventApproach, WALLET_EVENT } from "./v003-event-routes";
+import { auditedEventRoute, BUS_STOP_EVENT, CROSSWALK_EVENT, crosswalkApproach, eventApproach, walkToApproach, walkingPath, WALLET_EVENT } from "./v003-event-routes";
 import { localRoute } from "./v003-route";
 
 type Point = number[];
@@ -32,21 +32,17 @@ export function isV003RoamingMap(motion: Motion) {
   return motion.map_version === V003_MAP_VERSION && motion.path_version === V003_PATH_VERSION;
 }
 
-// Use the approved plaza anchor and the ground samples from the v003 NavMesh audit.
-// Change branches at a shared waypoint, following the audited segments in either direction.
+// Patrol each circuit through audited footpaths, including the plaza litter approach.
 const circuits = tours.map(stops => {
   const plaza = localRoute().points;
   const hub = plaza[0];
   const approaches = stops.map(number => roamingApproach(codeFor(number)));
   if (approaches.some(route => !route)) return null;
-  const legs = [plaza, ...approaches.map(route => [hub, ...eventApproach(route!).slice(1)]), [hub]];
   const points = [...plaza];
-  legs.slice(1).forEach((next, index) => {
-    const previous = legs[index];
-    let shared = 1;
-    while (shared < Math.min(previous.length, next.length) && samePoint(previous[shared], next[shared])) shared++;
-    points.push(...previous.slice(shared - 1, -1).reverse(), ...next.slice(shared));
-  });
+  approaches.forEach((route, index) => points.push(...walkToApproach(
+    points.at(-1)!, eventApproach(route!), codeFor(stops[index])
+  ).slice(1)));
+  points.push(...walkingPath(points.at(-1)!, hub).slice(1));
   if (points.length > 2048 || !samePoint(points.at(-1)!, hub))
     throw new Error("Invalid v003 roaming circuit");
   return points;

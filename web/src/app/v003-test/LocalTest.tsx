@@ -132,6 +132,11 @@ export default function LocalTest() {
         onClick={() => void command({ url: `/api/sessions/${session.id}/event/start`, body: { request_key: crypto.randomUUID() } })}>
         {state.plaza_completed ? "다음 상황" : "새로운 상황 만나기"}
       </button>}
+      {state?.can_skip_travel && (state.phase === "GUIDING" || state.can_start) &&
+        <button disabled={!ready || busy || !!pending} onClick={() => void command({
+          url: `/api/sessions/${session.id}/event/start`,
+          body: { request_key: crypto.randomUUID(), skip_travel: state.phase === "GUIDING" ? "guiding" : "start" },
+        })}>{state.phase === "GUIDING" ? "이동 건너뛰기" : "다음 상황으로 바로 이동"}</button>}
       {!ready && <p>도시 연결을 마치면 시작할 수 있어요.</p>}
       {active && <SituationCard situation={active.situation} selectedChoiceId={choice} done={false} acceptingChoices={session.accepting_choices} submitting={busy} submissionInProgress={busy} retrying={false} hasPendingSubmission={!!pending} message="" onSelect={setChoice} onSubmit={() => void command({ url: "/api/choices", body: { session_id: session.id, event_id: active.id, situation_id: active.situation.id, choice_id: choice, request_key: crypto.randomUUID() } })} />}
       {result && <section aria-label="이 선택의 도시 변화">
@@ -141,7 +146,7 @@ export default function LocalTest() {
           <li key={key}>{label}: {state.outcome!.city[key] > 0 ? "+" : ""}{state.outcome!.city[key]}</li>)}</ul> : <p>도시 변화 정보를 확인하고 있어요.</p>}
         <button disabled={busy || !!pending || playingMusic || choiceReaction.playing}
           onClick={() => void command({ url: `/api/sessions/${session.id}/event/confirm`, body: { event_id: state.event!.id } })}>
-          {playingMusic ? "스피커 반응을 보는 중…" : choiceReaction.playing ? "선택의 결과를 보는 중…" : "확인하고 이동 재개"}
+          {playingMusic ? "스피커 반응을 보는 중…" : choiceReaction.playing ? "선택의 결과를 보는 중…" : "결과 확인"}
         </button>
       </section>}
       <button disabled={busy} onClick={() => void refresh(session.id)}>상태 새로고침</button>

@@ -42,17 +42,17 @@ const result=(await event()).body;assert.equal(result.phase,'RESULT');assert.dee
 assert.ok(!/alignment|x_score|y_score/.test(JSON.stringify(result)),'Immediate result does not disclose alignment');
 const resultWaitStarted=Date.now();await pause(2100);assert.equal((await npc()).body.npcs[0].motion.speed_mps,0);evidence.result_wait_observed_ms=Date.now()-resultWaitStarted;
 assert.equal((await call(`/api/sessions/${sid}/event/confirm`,{event_id:active.event.id})).status,200);
-assert.equal((await event()).body.phase,'WAITING');const resumed=(await npc()).body;assert.ok(resumed.npcs[0].motion.speed_mps>0);assert.ok(resumed.npcs[0].motion.revision>still.npcs[0].motion.revision);
-assert.deepEqual(resumed.npcs[0].motion.points[0],stopped.npcs[0].motion.points[0],'Resume at the exact event stop');
+assert.equal((await event()).body.phase,'WAITING');const resumed=(await npc()).body;assert.equal(resumed.npcs[0].motion.speed_mps,0);assert.ok(resumed.npcs[0].motion.revision>still.npcs[0].motion.revision);
+assert.deepEqual(resumed.npcs[0].motion.points[0],stopped.npcs[0].motion.points[0],'Wait at the exact event stop');
 await pause(2100);const resumedLater=(await npc()).body;
 const posA=npcPosition(resumed.npcs[0],Date.parse(resumed.motion_time)),posB=npcPosition(resumedLater.npcs[0],Date.parse(resumedLater.motion_time));
-evidence.resumed_server_motion_distance_m=Math.hypot(...posA.map((v,i)=>v-posB[i]));assert.ok(evidence.resumed_server_motion_distance_m>1);
-assert.ok(posB[2]<posA[2],'Return moves toward the starting plaza side');
+evidence.resumed_server_motion_distance_m=Math.hypot(...posA.map((v,i)=>v-posB[i]));assert.equal(evidence.resumed_server_motion_distance_m,0);
 assert.equal((await call(`/api/sessions/${sid}/event/confirm`,{event_id:active.event.id})).status,200);
 const followUp=await call(`/api/sessions/${sid}/event/start`,{request_key:randomUUID()});
 assert.equal(followUp.status,200,JSON.stringify(followUp));
 assert.equal(followUp.body.phase,'GUIDING');
 assert.equal(followUp.body.event,null);
+assert.deepEqual((await npc()).body.npcs[0].motion.points[0], stopped.npcs[0].motion.points[0]);
 let crossing=(await event()).body;
 for(let n=0;n<60&&crossing.phase==='GUIDING';n++){
  await pause(500);

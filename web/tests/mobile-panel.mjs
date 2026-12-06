@@ -22,10 +22,11 @@ export async function checkMobilePanel(page, eventFixture) {
       const summary = page.locator('summary').filter({ hasText: '도시에서 선택하기' });
       const city = page.getByRole('region', { name: '내 캐릭터를 따라가는 도시' });
       const c = await city.boundingBox(), p = await summary.boundingBox();
-      assert.ok(c.y + c.height <= p.y + 1, 'city and panel must not overlap');
+      assert.ok(p.y > c.y && p.y + p.height <= c.y + c.height + 1, 'sheet opens over the city');
       await summary.focus();
       await page.keyboard.press('Enter');
       assert.equal(await page.getByRole('radio').first().isVisible(), false);
+      assert.deepEqual(await city.boundingBox(), c, 'collapsing the sheet preserves map size');
       await page.keyboard.press('Enter');
       await page.getByRole('radio').first().check();
       const submit = page.getByRole('button', { name: '선택 제출', exact: true });
@@ -46,5 +47,5 @@ export async function checkMobilePanel(page, eventFixture) {
     assert.equal(await page.getByRole('navigation', { name: '상황 이동' }).count(), 0);
     await page.unroute('**/api/sessions/*/event');
   }
-  console.log('PASS: 360/390/430px, 100/200% text, long content, no overlap/overflow, collapse keyboard focus, submit scroll reachability; waiting/guiding/closed hide choices (no WebGL build)');
+  console.log('PASS: 360/390/430px, 100/200% text, long content, overlay without map resize or overflow, collapse keyboard focus, submit scroll reachability; waiting/guiding/closed hide choices (no WebGL build)');
 }

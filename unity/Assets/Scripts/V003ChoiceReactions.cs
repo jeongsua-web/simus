@@ -9,6 +9,8 @@ namespace Simus
     {
         public Shader propShader;
         public MeshRenderer plazaLid, plazaInterior;
+        public MeshRenderer cafeMoney;
+        public MeshRenderer[] cafeMug, cafeCup;
         public Transform[] plazaLidPieces;
         public MeshRenderer[] plazaHinges;
         private static readonly Color Dark = new(.13f, .19f, .23f);
@@ -23,15 +25,19 @@ namespace Simus
         private Quaternion headRest, armRest, forearmRest, partnerRest;
         private Vector3 armAxis;
         private Vector3[] lidPositions;
+        private MeshRenderer[] counterItems;
+        private Vector3[] counterItemPositions;
+        private Quaternion counterPropRotation;
         private Quaternion[] lidRotations;
         private Vector3 lidPivot, lidAxis;
-        private bool usingPlazaLid, finished;
+        private bool usingPlazaLid, finished, atCounter;
         private string id, motion;
         private float age;
         private bool visible = true;
         public event Action<string> Finished;
 
-        public void SetScene(JObject cue, Transform actor, Transform partner, Transform camera, bool actorHidden)
+        public void SetScene(JObject cue, Transform actor, Transform partner, Transform camera, bool actorHidden,
+            Vector3? counter = null)
         {
             var next = cue?.Value<string>("event_id");
             if (next == id) return;
@@ -45,10 +51,17 @@ namespace Simus
             side.y = 0;
             var towardCamera = Vector3.Cross(Vector3.up, side.normalized);
             scene = new GameObject("Local choice reaction").transform;
-            scene.SetPositionAndRotation(actor.position, Quaternion.LookRotation(towardCamera));
+            atCounter = counter.HasValue;
+            var scenePosition = counter.HasValue ? counter.Value - Vector3.up * .78f : actor.position;
+            scene.SetPositionAndRotation(scenePosition, Quaternion.LookRotation(towardCamera));
             prop = new GameObject(cue.Value<string>("prop")).transform;
             prop.SetParent(scene, false);
-            if (prop.name != "mystery" || !PreparePlazaLid(actor.position)) BuildProp(prop.name);
+            if (atCounter) CaptureCounterItems(prop.name);
+            if (counterItems == null && (prop.name != "mystery" || !PreparePlazaLid(actor.position)))
+            {
+                BuildProp(prop.name);
+                if (atCounter) prop.localScale = Vector3.one * .64f;
+            }
             armAxis = actor.right;
             head = actorHidden ? null : Bone(actor, HumanBodyBones.Head);
             arm = actorHidden ? null : Bone(actor, HumanBodyBones.RightUpperArm);
@@ -62,6 +75,38 @@ namespace Simus
             if (head) headRest = head.localRotation;
             if (arm) armRest = arm.localRotation;
             if (partnerHead) partnerRest = partnerHead.localRotation;
+        }
+
+        private void CaptureCounterItems(string kind)
+        {
+            counterItems = kind switch {
+                "money" when cafeMoney => new[] { cafeMoney },
+                "mug" => cafeMug,
+                "cup" => cafeCup,
+                _ => null,
+            };
+            if (counterItems == null || counterItems.Length == 0)
+            {
+                counterItems = null;
+                return;
+            }
+            counterPropRotation = scene.rotation;
+            counterItemPositions = new Vector3[counterItems.Length];
+            for (var i = 0; i < counterItems.Length; i++)
+                counterItemPositions[i] = counterItems[i].transform.position;
+        }
+
+        private void PoseCounterItems(float action, float travel)
+        {
+            if (counterItems == null) return;
+            var local = motion switch {
+                "give" => new Vector3(-.32f * travel, .16f * action, -.22f * travel),
+                "collect" => new Vector3(.25f * travel, .22f * action, .34f * travel),
+                "show" => new Vector3(.13f * action, .42f * action, .12f * action),
+                _ => new Vector3(.10f * action, .35f * action, .18f * action),
+            };
+            for (var i = 0; i < counterItems.Length; i++)
+                counterItems[i].transform.position = counterItemPositions[i] + counterPropRotation * local;
         }
 
         private static Transform Bone(Transform actor, HumanBodyBones bone)
@@ -144,10 +189,13 @@ namespace Simus
                 case "open": lean = 24 * action; reach = -52 * action; break;
             }
             var toward = prop.name is "bus" or "car" ? 1.7f : .84f;
-            prop.localPosition = new Vector3(.9f + along, height, toward);
+            prop.localPosition = atCounter
+                ? new Vector3(.25f + along * .45f, Mathf.Max(.76f, height), .10f)
+                : new Vector3(.9f + along, height, toward);
             prop.localRotation = Quaternion.Euler(tip, 0, 0);
             if (usingPlazaLid) PosePlazaLid(-100f * travel);
             AnimateDetail(t, travel);
+            PoseCounterItems(action, travel);
             if (head) head.localRotation = headRest * Quaternion.Euler(lean, turn, 0);
             if (arm)
             {
@@ -371,6 +419,8 @@ namespace Simus
         {
             if (usingPlazaLid) PosePlazaLid(0);
             usingPlazaLid = false;
+            PoseCounterItems(0, 0);
+            counterItems = null;
             RestoreActors();
             if (scene) { scene.gameObject.SetActive(false); Destroy(scene.gameObject); }
             scene = prop = detail = flash = null;

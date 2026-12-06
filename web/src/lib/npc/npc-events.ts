@@ -10,7 +10,7 @@ import { scanPlace } from "./npc-place-trajectory";
 import { V003_MAP_VERSION, V003_PATH_VERSION } from "../city/city-builds";
 import { localRoute } from "../routes/v003-route";
 import { choiceOutcome } from "../routes/v003-local-event";
-import { auditedEventRoute, backToSpawn, BUS_STOP_EVENT, CROSSWALK_EVENT, crosswalkApproach, eventArrival, eventReturn, eventTestsEnabled, eventWalkEnd, isCrosswalkRed, planEventWalk, seesWallet, WALLET_EVENT, type EventWalk } from "../routes/v003-event-routes";
+import { auditedEventRoute, backToSpawn, BUS_STOP_EVENT, CROSSWALK_EVENT, crosswalkApproach, eventArrival, eventReturn, eventTestsEnabled, eventWalkEnd, isCrosswalkRed, planEventWalk, seesWallet, skippedWalk, stopAtEvent, walkingPath, WALLET_EVENT, type EventWalk } from "../routes/v003-event-routes";
 import { isV003RoamingMap, localRoamingLocation, matchesPlaza, roamingMotion } from "../routes/v003-roaming";
 type Point = number[];
 type State = {
@@ -114,12 +114,20 @@ async function readLitter(db: PoolClient, sid: string): Promise<World["litter"]>
   };
 }
 
-async function updateV003Roaming(db: PoolClient, session: Session, members: Member[], afterScan = false) {
+function isGuidedFollowUp(situation: Situation) {
+  return /^EXHIBITION_(0[2-9]|[12][0-9])$/.test(situation.code) && situation.event_location === null;
+}
+
+async function updateV003Roaming(db: PoolClient, { session, members, situations, answered }: World, afterScan = false) {
   const now = timestamp(session.now);
   const updates = members.flatMap(member => {
     const motion = member.resume_motion;
     if (member.active || member.guidance_point || !member.profile_completed_at || !isV003RoamingMap(member.npc_motion)) return [];
-    const hasCurrentRoute = motion && (motion.v003_roam_route !== undefined || motion.test_return);
+    if (motion?.v003_event_stop && situations.some(situation =>
+      (isGuidedFollowUp(situation) || (situation.code === "EXHIBITION_30" && matchesPlaza(situation.event_location))) &&
+      !answered.get(member.participant_id)?.has(situation.id))) return [];
+    const hasCurrentRoute = motion && !motion.v003_event_stop &&
+      (motion.v003_roam_route !== undefined || motion.test_return);
     if (afterScan !== Boolean(hasCurrentRoute)) return [];
     if (hasCurrentRoute && now < eventWalkEnd(motion, timestamp(member.motion_epoch) + Number(member.paused_ms))) return [];
 
@@ -127,7 +135,10 @@ async function updateV003Roaming(db: PoolClient, session: Session, members: Memb
     // Join the circuit at the hub from the last visible pose.
     let next: ReturnMotion = roamingMotion(member.npc_id, motion?.v003_roam_route);
     if (motion && !hasCurrentRoute) {
-      const points = backToSpawn(resumedNpc(member, member.npc_motion, now), now);
+      const current = resumedNpc(member, member.npc_motion, now);
+      const points = motion.v003_event_stop
+        ? walkingPath(current.motion.points[0], localRoute().points[0])
+        : backToSpawn(current, now);
       if (pathLength(points) > 0) next = { ...next, points, v003_roam_route: undefined, test_return: true };
     }
     member.motion_epoch = session.now;
@@ -189,7 +200,7 @@ function transitionFor(world: World, p: Member): Transition | null {
   // Legacy rows have no historical entry cursor: establish occupancy at the
   // current pose rather than replaying motion predating this policy.
   const from = Math.min(until, p.location_evaluated_at ? timestamp(p.location_evaluated_at) : until);
-  const departingAfterResult = v003 && p.resume_motion?.test_return && from === timestamp(p.waiting_since);
+  const departingAfterResult = v003 && (p.resume_motion?.test_return || p.resume_motion?.v003_event_stop) && from === timestamp(p.waiting_since);
   const scan = (end: number) => {
     const occupancy: Record<string, Occupancy> = Object.assign(Object.create(null), p.location_occupancy);
     const entered = new Map<string, number>();
@@ -293,7 +304,7 @@ function motionPhases(p: Member, from: number, to: number) {
 
 async function applyTransitions(db: PoolClient, world: World) {
   if (!isOpen(world.session)) return;
-  await updateV003Roaming(db, world.session, world.members);
+  await updateV003Roaming(db, world);
   const transitions = world.members.map(p => transitionFor(world, p)).filter(t => t !== null);
   const updates = transitions.filter(t => {
     const p = world.members.find(p => p.participant_id === t.participant_id)!;
@@ -341,14 +352,17 @@ async function applyTransitions(db: PoolClient, world: World) {
     }
   }
   // Scan the finished circuit before handing off, so a late poll still finds its events.
-  await updateV003Roaming(db, world.session, world.members, true);
+  await updateV003Roaming(db, world, true);
 }
 
-type EventOptions = { requestedSpeed?: NpcSpeedMultiplier; startRequestKey?: string; situationId?: string };
+export type SkipTravel = "start" | "guiding";
+type EventOptions = { requestedSpeed?: NpcSpeedMultiplier; startRequestKey?: string; situationId?: string; skipTravel?: SkipTravel };
 
 export async function advanceEvent(db: PoolClient, sid: string, pid: string, options: EventOptions = {}) {
-  const { requestedSpeed, startRequestKey, situationId } = options;
+  const { requestedSpeed, startRequestKey, situationId, skipTravel } = options;
   const testPickerEnabled = eventTestsEnabled();
+  if (skipTravel && !testPickerEnabled)
+    throw new ApiError(403, "TRAVEL_SKIP_DISABLED", "이동 건너뛰기는 테스트 모드에서 사용할 수 있습니다.");
   if (situationId && !testPickerEnabled)
     throw new ApiError(403, "EVENT_PICKER_DISABLED", "상황 직접 선택은 테스트 모드에서 사용할 수 있습니다.");
   const session = (await db.query<Session>(`SELECT *,clock_timestamp() AS now
@@ -394,7 +408,7 @@ export async function advanceEvent(db: PoolClient, sid: string, pid: string, opt
   const plazaCompleted = Boolean(plaza && answered?.has(plaza.id));
   const litterPending = v003 && world.situations.some(t => t.code === litterCode && !answered?.has(t.id));
   const followUps = v003 ? world.situations.filter(t =>
-    /^EXHIBITION_(0[2-9]|[12][0-9])$/.test(t.code) && t.event_location === null && !answered?.has(t.id)) : [];
+    isGuidedFollowUp(t) && !answered?.has(t.id)) : [];
   const remaining = followUps.length + Number(litterPending) + Number(Boolean(plaza && !plazaCompleted));
   const route = localRoute();
   const plazaReady = matchesPlaza(plaza?.event_location);
@@ -404,6 +418,12 @@ export async function advanceEvent(db: PoolClient, sid: string, pid: string, opt
   const testSituations = testPickerEnabled && waitingToStart
     ? [...followUps, ...(plaza && plazaReady && !plazaCompleted ? [plaza] : [])]
     : [];
+  const guidedSituation = phase === "GUIDING" &&
+    (p.guidance_motion?.direct_walk || p.guidance_motion?.hub_index !== undefined)
+    ? p.guidance_motion.situation_id
+      ? world.situations.find(t => t.id === p.guidance_motion?.situation_id)
+      : plazaReady ? plaza : undefined
+    : undefined;
   const state = {
     ...(outcome ? { outcome } : {}),
     ...(v003 ? { plaza_completed: plazaCompleted, situations_remaining: remaining } : {}),
@@ -412,6 +432,7 @@ export async function advanceEvent(db: PoolClient, sid: string, pid: string, opt
     ...(testSituations.length ? {
       test_situations: testSituations.map(({ id, code, title }) => ({ id, code, title }))
     } : {}),
+    ...(testPickerEnabled && (testSituations.length > 0 || guidedSituation) ? { can_skip_travel: true } : {}),
     ...(speedMultiplier === undefined ? {} : { speed_multiplier: speedMultiplier }),
     ...(waitingForCrosswalk ? { waiting_for_crosswalk: true } : {}),
     phase, can_start: waitingToStart && Boolean(nextSituation),
@@ -424,6 +445,12 @@ export async function advanceEvent(db: PoolClient, sid: string, pid: string, opt
   const request = await db.query(`INSERT INTO simus.npc_event_start_requests(session_id,participant_id,request_key)
     VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING request_key`, [sid, pid, startRequestKey]);
   if (!request.rowCount) return state;
+  if (skipTravel === "guiding") {
+    if (!guidedSituation || !p.guidance_motion) return state;
+    await saveEventGuidance(db, sid, pid, guidedSituation.id, p.guidance_motion, session.now);
+    await requireOpen(db, sid);
+    return advanceEvent(db, sid, pid);
+  }
   const picked = situationId ? testSituations.find(t => t.id === situationId) : nextSituation;
   if (phase !== "WAITING") return state;
   if (situationId && !picked)
@@ -443,17 +470,14 @@ export async function advanceEvent(db: PoolClient, sid: string, pid: string, opt
     const now = timestamp(session.now);
     const current = resumedNpc(p, p.npc_motion, now);
     const walked = planEventWalk(current, now, picked, pickedRoute ?? { kind: "place", points: route.points });
-    // Keep the plaza's radius trigger and return route. Test runs can reach it
-    // from the far end of another event's route, so use the usual test pace.
-    const useTestPace = testPickerEnabled && (situationId !== undefined || p.resume_motion?.test_return === true);
+    // Keep the plaza radius trigger and use the test pace for picker-driven walks.
+    const useTestPace = testPickerEnabled &&
+      (situationId !== undefined || p.resume_motion?.test_return || p.resume_motion?.v003_event_stop);
     const guidance = pickedRoute ? walked : {
       map_version: V003_MAP_VERSION, path_version: V003_PATH_VERSION, points: walked.points,
-      speed_mps: useTestPace ? walked.speed_mps : route.speed_mps, loop: false, hub_index: walked.hub_index,
+      speed_mps: useTestPace ? walked.speed_mps : route.speed_mps, loop: false, direct_walk: walked.direct_walk,
     };
-    await db.query(`UPDATE simus.npc_event_states SET guidance_origin=$3,guidance_point=$4,
-      guidance_motion=$5,guidance_started_at=clock_timestamp(),location_evaluated_at=clock_timestamp(),
-      motion_revision=motion_revision+1 WHERE session_id=$1 AND participant_id=$2`,
-      [sid, pid, JSON.stringify(guidance.points[0]), JSON.stringify(guidance.points[guidance.points.length - 1]), JSON.stringify(guidance)]);
+    await saveEventGuidance(db, sid, pid, picked.id, guidance, skipTravel ? session.now : undefined);
   } else {
     // Only the authored current-location situations have no destination.
     await db.query(`WITH started AS (
@@ -464,6 +488,20 @@ export async function advanceEvent(db: PoolClient, sid: string, pid: string, opt
   }
   await requireOpen(db, sid);
   return advanceEvent(db, sid, pid);
+}
+
+async function saveEventGuidance(db: PoolClient, sid: string, pid: string, situationId: string,
+  guidance: Npc["motion"] & Partial<EventWalk>, skipAt?: Date) {
+  const skipped = skipAt && skippedWalk(guidance, timestamp(skipAt));
+  const walk = skipped ? skipped.walk : guidance;
+  await db.query(`UPDATE simus.npc_event_states SET guidance_origin=$3,guidance_point=$4,
+    guidance_motion=$5,guidance_started_at=COALESCE($6,clock_timestamp()),location_evaluated_at=COALESCE($7,clock_timestamp()),
+    motion_revision=motion_revision+1 WHERE session_id=$1 AND participant_id=$2`,
+    [sid, pid, JSON.stringify(walk.points[0]), JSON.stringify(walk.points.at(-1)), JSON.stringify(walk), skipped?.epoch, skipAt]);
+  if (skipAt) {
+    await db.query(`INSERT INTO simus.npc_events(session_id,participant_id,situation_id,trigger_kind,started_at)
+      VALUES($1,$2,$3,'LOCATION',$4)`, [sid, pid, situationId, skipAt]);
+  }
 }
 
 // Position snapshots reconcile the same authoritative event state before rendering,
@@ -491,16 +529,25 @@ export async function completeEvent(db: PoolClient, sid: string, pid: string, ei
     JOIN simus.npc_events e ON e.id=$3 WHERE st.session_id=$1 AND st.participant_id=$2`, [sid, pid, eid])).rows[0];
   if (row.guidance_point) {
     const original = { ...row.npc_motion, speed_mps: row.resume_motion?.speed_mps ?? row.npc_motion.speed_mps };
-    const point = guidancePosition(row, original, timestamp(row.started_at));
-    let route: ReturnMotion = row.guidance_motion?.hub_index !== undefined
-      ? eventReturn(row.guidance_motion as EventWalk, row.guidance_started_at!, timestamp(row.started_at))
-      : original.map_version === V003_MAP_VERSION
-      ? { ...original, points: [point, ...localRoute().resume_points.slice(1)], loop: false,
-        speed_mps: localRoute().speed_mps, test_return: true }
-      : returnMotion(original, point);
-    if (isV003RoamingMap(original)) {
-      const previous = row.resume_motion?.v003_roam_route;
-      route = pathLength(route.points) > 0 ? { ...route, v003_roam_route: previous } : roamingMotion(row.npc_id, previous);
+    const startedAt = timestamp(row.started_at);
+    const authoredWalk = row.guidance_motion;
+    let route: ReturnMotion;
+    if (isV003RoamingMap(original) && (authoredWalk?.direct_walk || authoredWalk?.hub_index !== undefined)) {
+      const npc = { npc_id: row.npc_id, epoch: row.guidance_started_at!.toISOString(), motion: authoredWalk };
+      route = { ...original, points: stopAtEvent(npc, startedAt), loop: false,
+        speed_mps: 0, v003_event_stop: true, v003_roam_route: row.resume_motion?.v003_roam_route };
+    } else {
+      const point = guidancePosition(row, original, startedAt);
+      route = authoredWalk?.hub_index !== undefined
+        ? eventReturn({ ...authoredWalk, hub_index: authoredWalk.hub_index }, row.guidance_started_at!, startedAt)
+        : original.map_version === V003_MAP_VERSION
+          ? { ...original, points: [point, ...localRoute().resume_points.slice(1)], loop: false,
+            speed_mps: localRoute().speed_mps, test_return: true }
+          : returnMotion(original, point);
+      if (isV003RoamingMap(original)) {
+        const previous = row.resume_motion?.v003_roam_route;
+        route = pathLength(route.points) > 0 ? { ...route, v003_roam_route: previous } : roamingMotion(row.npc_id, previous);
+      }
     }
     await db.query(`UPDATE simus.npc_event_states SET resume_motion=$3,motion_epoch=clock_timestamp(),paused_ms=0
       WHERE session_id=$1 AND participant_id=$2`, [sid, pid, JSON.stringify(route)]);

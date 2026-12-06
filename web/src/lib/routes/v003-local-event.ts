@@ -1,7 +1,7 @@
 import type { PoolClient } from 'pg';
 import { ApiError, requireOpen } from '../api';
 import { V003_MAP_VERSION, V003_PATH_VERSION } from "../city/city-builds";
-import { advanceEvent, completeEvent } from "../npc/npc-events";
+import { advanceEvent, completeEvent, type SkipTravel } from "../npc/npc-events";
 import { v003ChoiceReaction } from "./v003-choice-reactions";
 import { PARK_MUSIC_EVENT, parkMusicResponse } from "./v003-event-routes";
 
@@ -22,12 +22,12 @@ export async function choiceOutcome(db: PoolClient, sid: string, pid: string, ei
     city: { happiness: row.happiness, safety: row.safety, cleanliness: row.cleanliness }
   } : null;
 }
-export async function startV003Event(db: PoolClient, sid: string, pid: string, startRequestKey: string, situationId?: string) {
+export async function startV003Event(db: PoolClient, sid: string, pid: string, startRequestKey: string, situationId?: string, skipTravel?: SkipTravel) {
   await requireOpen(db, sid);
   const session = (await db.query('SELECT npc_motion FROM simus.simulation_sessions WHERE id=$1', [sid])).rows[0];
   if (session.npc_motion?.map_version !== V003_MAP_VERSION || session.npc_motion?.path_version !== V003_PATH_VERSION)
     throw new ApiError(409, 'NPC_MAP_MISMATCH', 'v003 상황을 시작할 수 없는 회차입니다.');
-  return advanceEvent(db, sid, pid, { startRequestKey, situationId });
+  return advanceEvent(db, sid, pid, { startRequestKey, situationId, skipTravel });
 }
 export async function confirmEventResult(db: PoolClient, sid: string, pid: string, eid: string) {
   const event = (await db.query(`SELECT e.status,t.code,c.choice_id FROM simus.npc_events e

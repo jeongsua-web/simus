@@ -13,7 +13,7 @@ async function errorMessage(response: Response, fallback: string) {
 export function useParticipation() {
   const [session, setSession] = useState<Session | null>(null);
   const [eventState, setEventState] = useState<EventState | null>(null);
-  const [eventAction, setEventAction] = useState<"start" | "speed" | "confirm" | "reset" | null>(null);
+  const [eventAction, setEventAction] = useState<"start" | "skip" | "speed" | "confirm" | "reset" | null>(null);
   const [eventActionError, setEventActionError] = useState("");
   const [motionRefresh, setMotionRefresh] = useState(0);
   const [responseCount, setResponseCount] = useState(0);
@@ -156,9 +156,9 @@ export function useParticipation() {
     return () => { mounted.current = false; controller.current?.abort(); window.clearTimeout(first); window.clearInterval(timer); window.removeEventListener("online", refresh); document.removeEventListener("visibilitychange", refresh); };
   }, [loadState]);
 
-  async function changeEventMotion(options: { multiplier?: NpcSpeedMultiplier; situationId?: string; confirm?: boolean; reset?: boolean } = {}) {
+  async function changeEventMotion(options: { multiplier?: NpcSpeedMultiplier; situationId?: string; confirm?: boolean; reset?: boolean; skipTravel?: boolean } = {}) {
     if (!session || authExpired || busy.current) return;
-    const { multiplier, situationId, confirm, reset } = options;
+    const { multiplier, situationId, confirm, reset, skipTravel } = options;
     let command;
     if (reset) {
       if (!eventState?.can_reset_responses ||
@@ -171,8 +171,13 @@ export function useParticipation() {
       if (!session.accepting_choices) return;
       if (multiplier === undefined) {
         const canStart = situationId ? eventState?.test_situations?.some(t => t.id === situationId) : eventState?.can_start;
-        if (!canStart || pendingRequest.current) return;
-        command = { action: "start" as const, path: "/start", method: "POST", body: { request_key: crypto.randomUUID(), situation_id: situationId }, fallback: "상황을 시작하지 못했습니다." };
+        const skippingGuidance = skipTravel && eventState?.phase === "GUIDING";
+        if (pendingRequest.current || (skipTravel && !eventState?.can_skip_travel) || (!canStart && !skippingGuidance)) return;
+        command = {
+          action: skipTravel ? "skip" as const : "start" as const, path: "/start", method: "POST",
+          body: { request_key: crypto.randomUUID(), situation_id: situationId, skip_travel: skipTravel ? (skippingGuidance ? "guiding" : "start") : undefined },
+          fallback: skipTravel ? "상황 장소로 바로 이동하지 못했습니다." : "상황을 시작하지 못했습니다.",
+        };
       } else {
         if (eventState?.speed_multiplier === undefined || eventState.speed_multiplier === multiplier) return;
         command = { action: "speed" as const, path: "", method: "PATCH", body: { speed_multiplier: multiplier }, fallback: "NPC 속도를 변경하지 못했습니다." };

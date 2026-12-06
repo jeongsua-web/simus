@@ -121,6 +121,37 @@ public static class CityMasterplanV003LocalBuild
         if (!passed) throw new InvalidOperationException("Representative route failed physical audit. Inspect the JSON report.");
     }
 
+    private static void ConfigureCafe(WebCityBridge bridge, V003ChoiceReactions reactions)
+    {
+        MeshRenderer Find(string name) => GameObject.Find(name).GetComponent<MeshRenderer>();
+
+        bridge.cafeEntrance = GameObject.Find("FULL_EVENT_08_START").transform;
+        bridge.cafeChangeTray = Find("EVS_08_ChangeTray");
+        bridge.cafeCupTray = Find("EVS_15_CupChoiceTray");
+
+        var top = Find("SET_CAFE_CounterTop").bounds;
+        var change = bridge.cafeChangeTray.bounds;
+        // Fit the authored tray and its loose change onto the visible countertop.
+        var clearance = change.extents + Vector3.one * .10f;
+        var center = change.center;
+        var seated = new Vector3(
+            Mathf.Clamp(center.x, top.min.x + clearance.x, top.max.x - clearance.x),
+            top.max.y + change.extents.y + .012f,
+            Mathf.Clamp(center.z, top.min.z + clearance.z, top.max.z - clearance.z));
+        bridge.cafeChangeTray.transform.parent.position += seated - center;
+
+        var handle = Find("EVS_15_Cup_Handle");
+        var cups = new[] { Find("EVS_15_Cup"), Find("EVS_15_Cup.001") }
+            .OrderBy(cup => (cup.bounds.center - handle.bounds.center).sqrMagnitude).ToArray();
+        var lids = new[] { Find("EVS_15_Cup_Lid"), Find("EVS_15_Cup_Lid.001") }
+            .OrderBy(lid => (lid.bounds.center - cups[0].bounds.center).sqrMagnitude).ToArray();
+        reactions.cafeMoney = Find("EVS_08_LoosePaper");
+        reactions.cafeMug = new[] { cups[0], lids[0], handle };
+        reactions.cafeCup = new[] { cups[1], lids[1] };
+        foreach (var piece in reactions.cafeMug.Concat(reactions.cafeCup).Append(reactions.cafeMoney))
+            GameObjectUtility.SetStaticEditorFlags(piece.gameObject, 0);
+    }
+
     private static GameObject CreateParticipantTemplate()
     {
         var character = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterPath);
@@ -270,6 +301,7 @@ public static class CityMasterplanV003LocalBuild
         bridge.streetLitter = PrepareStreetLitter();
         bridge.choiceReactions = bridge.gameObject.AddComponent<V003ChoiceReactions>();
         var reactions = bridge.choiceReactions;
+        ConfigureCafe(bridge, reactions);
         reactions.propShader = Shader.Find("Sprites/Default");
         reactions.plazaLid = GameObject.Find("EVS_30_MYSTERY_CRATE_LID_PANEL").GetComponent<MeshRenderer>();
         reactions.plazaInterior = GameObject.Find("EVS_30_CRATE_INNER_GLOW_PANEL").GetComponent<MeshRenderer>();

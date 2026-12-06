@@ -4,7 +4,7 @@ import { V003_MAP_VERSION } from "../city/city-builds";
 
 type Motion = Npc['motion'];
 export type ReturnMotion = Motion & {
-  rejoin_after_ms?: number; rejoin_motion?: Motion; test_return?: true; v003_roam_route?: number;
+  rejoin_after_ms?: number; rejoin_motion?: Motion; test_return?: true; v003_roam_route?: number; v003_event_stop?: true;
 };
 export type GraphState = {
   motion_epoch: Date | string; paused_ms: string | number;

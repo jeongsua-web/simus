@@ -20,6 +20,7 @@ export type ApiError = { error?: { code?: string; message?: string } };
 export type EventState = {
   phase: "WAITING" | "GUIDING" | "ACTIVE" | "RESULT" | "CLOSED";
   can_start: boolean;
+  can_skip_travel?: boolean;
   plaza_completed?: boolean;
   situations_remaining?: number;
   test_situations?: { id: string; code: string; title: string }[];

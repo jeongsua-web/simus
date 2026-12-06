@@ -1,0 +1,256 @@
+// Local presentation driver. All participant and city writes use the web APIs.
+import assert from 'node:assert/strict';
+import { randomInt, randomUUID } from 'node:crypto';
+import { setMaxListeners } from 'node:events';
+import { readFile } from 'node:fs/promises';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { parseArgs } from 'node:util';
+
+const sessionId = '16000000-0000-0000-0000-000000000001';
+const mapVersion = 'city-masterplan-v003-local-v1';
+const pathVersion = 'city-masterplan-v003-plaza30-v1';
+const eventCode = 'EXHIBITION_30';
+const personas = ['INFP', 'ESTJ', 'ISFJ', 'ENTP', 'ISTP', 'ENFJ'];
+const departments = ['dept-23', 'dept-01', 'dept-08', 'dept-17'];
+
+const options = {
+  state: { type: 'string' },
+  participants: { type: 'string', default: '10' },
+  'join-interval-ms': { type: 'string', default: '1200' },
+  'answer-min-ms': { type: 'string', default: '800' },
+  'answer-max-ms': { type: 'string', default: '5500' },
+  'choice-pattern': { type: 'string', default: '3,2,1,1,1' },
+  'result-hold-ms': { type: 'string', default: '1800' },
+  'hold-ms': { type: 'string', default: '60000' },
+  help: { type: 'boolean', short: 'h' },
+};
+
+const controller = new AbortController();
+const { signal } = controller;
+setMaxListeners(0, signal); // A run can have many independent timers on the stop signal.
+const pause = ms => sleep(ms, undefined, { signal });
+
+function integer(values, option, min, max) {
+  const value = Number(values[option]);
+  if (!/^\d+$/.test(values[option]) || !Number.isSafeInteger(value) || value < min || value > max)
+    throw new Error(`--${option}: expected an integer between ${min} and ${max}`);
+  return value;
+}
+
+function configuration(values) {
+  if (!values.state) throw new Error('--state requires local-state.json from v003-local.mjs --demo');
+  if (!/^[1-3](,[1-3])*$/.test(values['choice-pattern']))
+    throw new Error('--choice-pattern: expected comma-separated menu positions from 1 to 3');
+  const minAnswer = integer(values, 'answer-min-ms', 0, 60_000);
+  return {
+    count: integer(values, 'participants', 1, 100),
+    joinInterval: integer(values, 'join-interval-ms', 0, 60_000),
+    minAnswer,
+    maxAnswer: integer(values, 'answer-max-ms', minAnswer, 60_000),
+    pattern: values['choice-pattern'].split(',').map(Number),
+    resultHold: integer(values, 'result-hold-ms', 0, 60_000),
+    hold: integer(values, 'hold-ms', 0, 3_600_000),
+  };
+}
+
+function api(origin, headers = {}) {
+  let cookie;
+  return async (path, { data, issueCookie = false } = {}) => {
+    const request = {
+      method: issueCookie || data !== undefined ? 'POST' : 'GET',
+      headers: { origin, ...headers, ...(cookie ? { cookie } : {}),
+        ...(data === undefined ? {} : { 'content-type': 'application/json' }) },
+      body: data === undefined ? undefined : JSON.stringify(data),
+      redirect: 'error',
+    };
+    // Issuance has no request key; retrying a lost issuance could create another account.
+    const attempts = issueCookie ? 1 : 3;
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+      signal.throwIfAborted();
+      let response;
+      let payload;
+      try {
+        response = await fetch(origin + path, { ...request, signal: AbortSignal.timeout(8000) });
+        if (response.ok) payload = await response.json();
+      } catch (error) {
+        if (attempt === attempts) throw new Error(`${request.method} ${path}: ${error.message}`);
+        await pause(attempt * 350);
+        continue;
+      }
+      if (response.ok) {
+        if (issueCookie) {
+          const entry = response.headers.getSetCookie().find(value => value.startsWith('simus_participant='));
+          assert.ok(response.status === 201 && entry && payload.participant_id, 'New participant cookie missing');
+          cookie = entry.split(';', 1)[0];
+        }
+        return payload;
+      }
+      if (attempt < attempts && (response.status === 429 || response.status >= 500)) {
+        await response.body?.cancel();
+        await pause(attempt * 350);
+        continue;
+      }
+      const error = await response.json().catch(() => null);
+      throw new Error(`${request.method} ${path}: HTTP ${response.status} ${error?.error?.code ?? ''}`.trim());
+    }
+  };
+}
+
+async function waitForActive(call, path, state) {
+  const deadline = performance.now() + 120_000;
+  for (;;) {
+    if (state.phase === 'ACTIVE') return state.event;
+    if (!['WAITING', 'GUIDING'].includes(state.phase) || performance.now() >= deadline)
+      throw new Error(`ACTIVE not reached (phase=${state.phase})`);
+    await pause(randomInt(650, 1151));
+    state = await call(path);
+  }
+}
+
+async function main() {
+  const { values } = parseArgs({ options });
+  if (values.help) {
+    console.log('node scripts/dev/simulate-participants.mjs --state <local-state.json> [--participants 10]');
+    for (const [name, option] of Object.entries(options)) {
+      if (option.default !== undefined) console.log(`  --${name.padEnd(18)} default ${option.default}`);
+    }
+    return;
+  }
+  const config = configuration(values);
+  const local = JSON.parse(await readFile(values.state, 'utf8'));
+  if (local.presentation !== true || local.session_id !== sessionId || typeof local.admin_token !== 'string' ||
+      !Number.isInteger(local.port) || local.port < 1 || local.port > 65535)
+    throw new Error('Expected the presentation state file from v003-local.mjs --demo');
+
+  const origin = `http://127.0.0.1:${local.port}`;
+  const path = `/api/sessions/${sessionId}`;
+  const eventPath = path + '/event';
+  const admin = api(origin, { authorization: `Bearer ${local.admin_token}` });
+  const publicApi = api(origin);
+  const { sessions } = await admin('/api/admin/sessions');
+  const demo = sessions.find(session => session.id === sessionId);
+  const { session } = await publicApi('/api/sessions/current');
+  // Normal session start also adds the unplaced, neutral greeting.
+  const situations = session?.situations.filter(item => item.code !== 'SIMUS_COMMON_ENCOUNTER');
+  if (demo?.name !== 'SIM:US 기말발표 로컬 시연' || demo.status !== 'RUNNING' ||
+      demo.map_version !== mapVersion || demo.path_version !== pathVersion ||
+      session?.id !== sessionId || !session.accepting_choices ||
+      situations?.length !== 1 || situations[0].code !== eventCode)
+    throw new Error('Expected the open, isolated v003 presentation round with only EXHIBITION_30');
+  const plazaId = situations[0].id;
+  const { city_state: before } = await publicApi('/api/city-state');
+  assert.equal(before?.session_id, sessionId);
+  console.log(`START ${config.count} citizens | ${origin}/admin | ${origin}/participate`);
+  console.log(`CITY before version=${before.version} happiness=${before.happiness} safety=${before.safety} cleanliness=${before.cleanliness}`);
+
+  const label = randomUUID().slice(0, 4);
+  const workers = [];
+  const heartbeats = [];
+  const participantIds = new Set();
+  const citizens = new Set();
+  let answered = 0;
+  let confirmed = 0;
+  let failure;
+
+  function watch(task, name) {
+    return task.catch(error => {
+      if (signal.aborted) return;
+      failure = new Error(`${name}: ${error.message}`);
+      controller.abort();
+    });
+  }
+
+  async function keepOnline(call) {
+    for (;;) {
+      await pause(15_000);
+      await call(path + '/population', { data: {} });
+    }
+  }
+
+  async function participate(call, name, index) {
+    // The citizen's regular patrol crosses the approved plaza before branching.
+    const event = await waitForActive(call, eventPath, await call(eventPath));
+    assert.ok(event?.id && event.situation_id === plazaId && event.situation?.code === eventCode &&
+      event.trigger_kind === 'LOCATION' && event.place_id === eventCode, 'Unexpected event; choice withheld');
+    const position = config.pattern[index % config.pattern.length];
+    const choice = event.situation.choices.find(item => item.display_order === position);
+    assert.ok(choice, `Missing choice at position ${position}`);
+
+    const responseDelay = randomInt(config.minAnswer, config.maxAnswer + 1);
+    await pause(responseDelay);
+    const receipt = await call('/api/choices', { data: {
+      session_id: sessionId, situation_id: plazaId, event_id: event.id,
+      choice_id: choice.id, request_key: randomUUID(),
+    } });
+    answered++;
+    console.log(`CHOICE ${name} #${position} after=${responseDelay}ms version=${receipt.state_version}${receipt.replayed ? ' replayed' : ''}`);
+    const result = await call(eventPath);
+    if (result.phase === 'RESULT') {
+      assert.equal(result.event?.id, event.id);
+      assert.equal(result.outcome?.record_id, receipt.record_id);
+      await pause(config.resultHold);
+      const next = await call(eventPath + '/confirm', { data: { event_id: event.id } });
+      assert.ok(next.phase === 'WAITING' || next.phase === 'GUIDING' || next.phase === 'CLOSED',
+        `Unexpected phase after confirmation: ${next.phase}`);
+      confirmed++;
+      console.log(`CONFIRM ${name} phase=${next.phase}`);
+    } else {
+      assert.ok(['WAITING', 'GUIDING', 'CLOSED'].includes(result.phase), `Unexpected post-choice phase: ${result.phase}`);
+    }
+  }
+
+  async function join(index) {
+    const name = `시연${label}${String(index + 1).padStart(2, '0')}`;
+    const call = api(origin);
+    const { participant_id: id } = await call('/api/participants', { issueCookie: true });
+    assert.ok(!participantIds.has(id), 'Participant identity was reused');
+    participantIds.add(id);
+    const { profile } = await call(path + '/profile', { data: {
+      nickname: name, department_id: departments[index % departments.length],
+      mbti: personas[index % personas.length],
+      character_id: `npc_${String(index % 16 + 1).padStart(2, '0')}`, glasses_id: 'none',
+    } });
+    assert.ok(profile?.citizen_no && !citizens.has(profile.citizen_no), 'Missing or duplicate citizen number');
+    citizens.add(profile.citizen_no);
+    console.log(`JOIN ${citizens.size}/${config.count} ${name} citizen=${profile.citizen_no}`);
+    await call(path + '/population', { data: {} });
+    heartbeats.push(watch(keepOnline(call), name));
+    workers.push(watch(participate(call, name, index), name));
+  }
+
+  try {
+    for (let index = 0; index < config.count; index++) {
+      if (index > 0) await pause(config.joinInterval);
+      await join(index);
+    }
+    await Promise.all(workers);
+    signal.throwIfAborted();
+    const { city_state: after } = await publicApi('/api/city-state');
+    assert.equal(after?.session_id, sessionId);
+    console.log(`CITY after version=${after.version} happiness=${after.happiness} safety=${after.safety} cleanliness=${after.cleanliness}`);
+    console.log(`HOLD ${config.hold}ms for filming (Ctrl+C stops simulated activity)`);
+    await pause(config.hold);
+  } catch (error) {
+    if (!signal.aborted) failure = error;
+  } finally {
+    controller.abort();
+    await Promise.all([...workers, ...heartbeats]);
+    console.log(`STOP joined=${citizens.size}/${config.count} answered=${answered} confirmed=${confirmed}`);
+  }
+  if (failure) throw failure;
+}
+
+for (const [signum, code] of [['SIGINT', 130], ['SIGTERM', 143]]) {
+  process.on(signum, () => {
+    process.exitCode = code;
+    controller.abort();
+  });
+}
+try {
+  await main();
+} catch (error) {
+  if (!signal.aborted || !process.exitCode) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}
