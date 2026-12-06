@@ -7,6 +7,7 @@ services:
     command: sh -c "npm ci --no-audit --no-fund && npm run dev -- --hostname 0.0.0.0"
     environment:
       NODE_ENV: development
+      SIMUS_DEV_ALLOWED_ORIGINS: ${SIMUS_DEV_ALLOWED_ORIGINS:-}
       # 컨테이너 사이에서는 localhost가 아니라 Compose 서비스 이름으로 접속한다.
       DATABASE_URL: postgresql://simus:simus_dev_password@db:5432/simus
     ports:

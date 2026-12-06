@@ -146,7 +146,7 @@ localhost는 로컬 확인용이다. 프로덕션 모드는 참여 쿠키에 Sec
 | --- | --- |
 | 같은 PC 웹·참여·관리자 | `http://localhost:3000`, `/participate`, `/admin` |
 | 같은 PC Unity 데스크톱 | Server Base Url = `http://localhost:3000` |
-| LAN 개발 시연 | Next dev를 `--hostname 0.0.0.0`으로 실행, `http://<호스트 LAN IP>:3000`; 방화벽 확인 |
+| LAN 개발 시연 | `SIMUS_DEV_ALLOWED_ORIGINS=<호스트 LAN IP>`를 설정하고 Next dev를 `--hostname 0.0.0.0`으로 실행(설정 변경 시 서버 재시작), `http://<호스트 LAN IP>:3000`; 방화벽 확인 |
 | 실제 배포 서버 | 미지정. `https://simus.example.com`은 **예시**이며 실제 서비스 아님 |
 | 다른 PC Unity | localhost가 아니라 접근 가능한 서버의 HTTPS 기본 주소 |
 | WebGL 같은 출처 | `https://<실제 호스트>/city/index.html`, API는 같은 출처 `/api/city-state` |
