@@ -29,6 +29,7 @@ namespace Simus
         private Coroutine polling;
         private UnityWebRequest request;
         private bool disposed, visible = true, resultMode;
+        private bool statPreviewActive;
         [Tooltip("Configured animated SIMUS character template; kept inactive in the scene.")]
         public GameObject npcTemplate;
         public GameObject childTemplate, carrierTemplate, catTemplate;
@@ -47,7 +48,8 @@ namespace Simus
             if (choiceReactions) choiceReactions.Finished += EmitReactionFinished;
             Application.targetFrameRate = 30;
             Emit(new JObject { ["type"] = "READY", ["map_version"] = mapVersion, ["camera_zoom"] = true,
-                ["stat_preview"] = FindObjectsByType<QualityCityStateVisuals>(FindObjectsSortMode.None).Length > 0,
+                ["stat_preview"] = FindFirstObjectByType<CityStateDensity>() != null ||
+                    FindFirstObjectByType<QualityCityStateVisuals>() != null,
                 ["result_view"] = followCamera != null && FindFirstObjectByType<CityStateDensity>() != null });
         }
         public void Receive(string json)
@@ -265,10 +267,9 @@ namespace Simus
             try
             {
                 var value = JToken.Parse(json);
-                var visuals = FindObjectsByType<QualityCityStateVisuals>(FindObjectsSortMode.None);
                 if (value.Type == JTokenType.Null)
                 {
-                    foreach (var visual in visuals) visual.EndDeveloperPreview();
+                    ClearStatPreview();
                     return;
                 }
                 var metrics = new float[5];
@@ -281,9 +282,24 @@ namespace Simus
                     if (double.IsNaN(number) || double.IsInfinity(number) || number < 0 || number > 100) return;
                     metrics[i] = (float)number;
                 }
-                foreach (var visual in visuals) visual.BeginDeveloperPreview(metrics[0], metrics[1], metrics[2], metrics[3]);
+                var densityVisuals = FindObjectsByType<CityStateDensity>(FindObjectsSortMode.None);
+                if (!statPreviewActive && followCamera != null && state?.Own == null && densityVisuals.Length > 0 &&
+                    densityVisuals[0].TryGetCleanlinessPreviewFocus(out var focus))
+                    followCamera.FrameStatPreview(focus);
+                foreach (var visual in densityVisuals) visual.SetPreview(metrics[0], metrics[1], metrics[2], metrics[3]);
+                if (densityVisuals.Length == 0)
+                    foreach (var visual in FindObjectsByType<QualityCityStateVisuals>(FindObjectsSortMode.None))
+                        visual.BeginDeveloperPreview(metrics[0], metrics[1], metrics[2], metrics[3]);
+                statPreviewActive = true;
             }
             catch (Exception) { Debug.LogWarning("SIMUS invalid stat preview ignored."); }
+        }
+        private void ClearStatPreview()
+        {
+            if (!statPreviewActive) return;
+            statPreviewActive = false;
+            foreach (var visual in FindObjectsByType<CityStateDensity>(FindObjectsSortMode.None)) visual.ResumeLive();
+            foreach (var visual in FindObjectsByType<QualityCityStateVisuals>(FindObjectsSortMode.None)) visual.EndDeveloperPreview();
         }
         public void SetZoom(string value)
         {
@@ -311,6 +327,7 @@ namespace Simus
                 if (followCamera == null || visuals.Length == 0) throw new InvalidOperationException();
                 float h = Stat("happiness"), s = Stat("safety"), c = Stat("cleanliness");
                 float? p = scene["pollution"]?.Type == JTokenType.Null ? (float?)null : Stat("pollution");
+                ClearStatPreview();
                 resultMode = true;
                 StopPolling();
                 foreach (var poller in FindObjectsByType<CityStatePoller>(FindObjectsSortMode.None)) poller.enabled = false;
@@ -364,7 +381,7 @@ namespace Simus
         public void DisposeBridge()
         {
             if (disposed) return;
-            foreach (var visual in FindObjectsByType<QualityCityStateVisuals>(FindObjectsSortMode.None)) visual.EndDeveloperPreview();
+            ClearStatPreview();
             disposed = true; StopPolling(); City.Pause();
             if (parkMusic) parkMusic.SetScene(null, null, null);
             if (choiceReactions) choiceReactions.Clear();

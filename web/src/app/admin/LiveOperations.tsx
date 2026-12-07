@@ -25,7 +25,7 @@ export default function LiveOperations({ session, token, onEnd, ending }: {
 }) {
   const [view, setView] = useState<{ data: LiveSession; receivedAt: number } | null>(null);
   const [target, setTarget] = useState<string | null>(null);
-  const [mapRevision, setMapRevision] = useState(0);
+  const [mapView, setMapView] = useState({ revision: 0, inspectCleanliness: false });
   const [pollError, setPollError] = useState("");
   const [endConfirmation, setEndConfirmation] = useState(false);
   const endpoint = `/api/admin/sessions/${session.id}/live`;
@@ -76,12 +76,12 @@ export default function LiveOperations({ session, token, onEnd, ending }: {
   const participants = data?.participants ?? [];
   const selected = participants.find(p => p.npc_id === target);
 
-  function applied(update: LiveCity) {
+  function applied(update: LiveCity, inspectCleanliness: boolean) {
     const receivedAt = performance.now();
     setView(current => current && (!current.data.stats || !update.stats || BigInt(current.data.stats.version) <= BigInt(update.stats.version))
       ? { data: { ...current.data, ...update }, receivedAt }
       : current);
-    if (!target) setMapRevision(n => n + 1);
+    if (!target) setMapView(current => ({ revision: current.revision + 1, inspectCleanliness }));
   }
 
   return <section className={`${styles.card} ${styles.live}`} aria-label="실시간 회차 운영">
@@ -105,8 +105,9 @@ export default function LiveOperations({ session, token, onEnd, ending }: {
     {pollError && <p className={styles.liveError} role="status">{pollError} 마지막으로 불러온 정보를 표시합니다.</p>}
     <div className={styles.liveLayout}>
       <div>
-        <LiveMap key={mapRevision} sessionId={session.id} mapVersion={session.map_version} stats={data?.stats ?? null}
-          participants={participants} snapshot={data?.snapshot ?? null} target={target} onSelect={setTarget} />
+        <LiveMap key={mapView.revision} sessionId={session.id} mapVersion={session.map_version} stats={data?.stats ?? null}
+          participants={participants} snapshot={data?.snapshot ?? null} target={target}
+          inspectCleanliness={mapView.inspectCleanliness} onSelect={setTarget} />
       </div>
       <aside className={styles.roster} aria-label="온라인 참가자">
         <h3>접속 중인 참가자 <span>{data ? participants.length : "—"}명</span></h3>
@@ -153,7 +154,7 @@ function StatControls({ endpoint, token, stats, editable, onApplied }: {
   token: string;
   stats: LiveCity["stats"];
   editable: boolean;
-  onApplied: (city: LiveCity) => void;
+  onApplied: (city: LiveCity, inspectCleanliness: boolean) => void;
 }) {
   const [draft, setDraft] = useState<Partial<Record<CityStat, number>>>({});
   const [saving, setSaving] = useState(false);
@@ -174,7 +175,7 @@ function StatControls({ endpoint, token, stats, editable, onApplied }: {
       });
       const update = await response.json();
       if (!response.ok) throw new Error(update.error?.message ?? "도시 스탯을 저장하지 못했습니다.");
-      onApplied(update);
+      onApplied(update, draft.cleanliness !== undefined);
       setDraft({});
       requestKey.current = null;
       setMessage({ error: false, text: "현재 회차에 적용했습니다." });

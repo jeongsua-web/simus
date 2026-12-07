@@ -164,6 +164,16 @@ namespace Simus
             ApplyPose();
         }
 
+        public void FrameStatPreview(Vector3 focus)
+        {
+            followEnabled = false;
+            target = focus;
+            yaw = -36f;
+            pitch = 70f;
+            size = 12f;
+            ApplyPose();
+        }
+
         public void MoveResultView(float orbitX, float orbitY, float panX, float panY, float zoom)
         {
             yaw = Mathf.Repeat(yaw + orbitX * 220f, 360f);

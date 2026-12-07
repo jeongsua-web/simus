@@ -51,6 +51,7 @@ function Preview({ session, onClose }: { session: Session; onClose: () => void }
         setMessage("현재 WebGL 빌드는 스탯 조절을 지원하지 않습니다. 변경된 Unity 코드로 재빌드·배포가 필요합니다."); return;
       }
       command.current = value => send(value ? "SET_STAT_PREVIEW" : "CLEAR_STAT_PREVIEW", value ? { stats: value } : {});
+      command.current(initial);
       setReady(true);
       setMessage("테스트 준비 완료 · 슬라이더를 움직이면 이 도시 화면에만 반영됩니다.");
     }
@@ -63,7 +64,7 @@ function Preview({ session, onClose }: { session: Session; onClose: () => void }
       clearTimeout(deadline); window.removeEventListener("message", receive);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [session.id, session.map_version]);
+  }, [session.id, session.map_version, initial]);
 
   function change(next: Stats) { setStats(next); command.current?.(next); }
   return <div>

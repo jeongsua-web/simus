@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { cityBuildBase, V003_MAP_VERSION } from "@/lib/city/city-builds";
 import { motionTime, npcPosition, type NpcSnapshot } from "../participate/lib/npc-motion";
 import { BRIDGE_CHANNEL, BRIDGE_VERSION, matchesOwnSnapshot } from "../participate/unity/unity-bridge";
-import { frameWholeCity, initialCamera, moveOverview, projectCitizen, type CameraMove } from "./overview-camera";
+import { frameTrashPlacement, frameWholeCity, initialCamera, moveOverview, projectCitizen, type CameraMove } from "./overview-camera";
 import type { LiveCity, Participant } from "./live-types";
 import styles from "./admin.module.css";
 
@@ -15,6 +15,7 @@ type Props = {
   snapshot: NpcSnapshot | null;
   participants: Participant[];
   target: string | null;
+  inspectCleanliness: boolean;
   onSelect: (id: string | null) => void;
 };
 
@@ -34,7 +35,7 @@ export default function LiveMap(props: Props) {
   </>;
 }
 
-function MapFrame({ sessionId, mapVersion, stats, snapshot, participants, target, onSelect, onRetry }: Props & { onRetry: () => void }) {
+function MapFrame({ sessionId, mapVersion, stats, snapshot, participants, target, inspectCleanliness, onSelect, onRetry }: Props & { onRetry: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
@@ -42,7 +43,8 @@ function MapFrame({ sessionId, mapVersion, stats, snapshot, participants, target
   const sendSnapshot = useRef<null | (() => void)>(null);
   const commands = useRef<null | ((type: string, fields?: object) => void)>(null);
   const [phase, setPhase] = useState<"loading" | "ready" | "error">("loading");
-  const [camera, setCamera] = useState(() => moveOverview(initialCamera, frameWholeCity));
+  const [camera, setCamera] = useState(() => inspectCleanliness
+    ? frameTrashPlacement.reduce(moveOverview, initialCamera) : moveOverview(initialCamera, frameWholeCity));
   const [zoom, setZoom] = useState(1);
   const [following, setFollowing] = useState(false);
 
@@ -106,7 +108,8 @@ function MapFrame({ sessionId, mapVersion, stats, snapshot, participants, target
         }
       }
       if (mode === "binding" && !target && data.type === "RESULT_FRAME" && data.result_version === resultVersion) {
-        send("RESULT_CAMERA", { payload: frameWholeCity });
+        const moves = inspectCleanliness ? frameTrashPlacement : [frameWholeCity];
+        for (const payload of moves) send("RESULT_CAMERA", { payload });
         ready();
       }
       if (mode === "binding" && target && data.type === "BOUND" && data.session_id === sessionId && data.npc_id === target) {
@@ -124,7 +127,13 @@ function MapFrame({ sessionId, mapVersion, stats, snapshot, participants, target
       window.removeEventListener("message", receive);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [sessionId, mapVersion, target]);
+  }, [sessionId, mapVersion, target, inspectCleanliness]);
+
+  function inspectTrashPlacement() {
+    if (phase !== "ready" || !commands.current) return;
+    for (const payload of frameTrashPlacement) commands.current("RESULT_CAMERA", { payload });
+    setCamera(frameTrashPlacement.reduce(moveOverview, initialCamera));
+  }
 
   function move(input: CameraMove) {
     if (phase !== "ready" || !commands.current) return;
@@ -191,6 +200,8 @@ function MapFrame({ sessionId, mapVersion, stats, snapshot, participants, target
     <div className={styles.mapTools}>
       <span>{target ? (following ? `${participants.find(p => p.npc_id === target)?.nickname ?? "참가자"} 추적 중` : "추적 연결 중") : "드래그하여 이동 · 참가자 표식을 눌러 추적"}</span>
       <div role="group" aria-label="지도 조작">
+        {!target && <button className={styles.quiet} type="button" onClick={inspectTrashPlacement}
+          disabled={phase !== "ready"}>쓰레기 배치 보기</button>}
         <button className={styles.quiet} type="button" onClick={() => changeZoom(1 / 1.25)} disabled={phase !== "ready" || (target ? zoom <= .5 : camera.size >= 190)} aria-label="지도 축소">−</button>
         <button className={styles.quiet} type="button" onClick={() => changeZoom(1.25)} disabled={phase !== "ready" || (target ? zoom >= 4 : camera.size <= 12)} aria-label="지도 확대">+</button>
         <button className={styles.quiet} type="button" onClick={() => target ? onSelect(null) : move({ reset: true })}

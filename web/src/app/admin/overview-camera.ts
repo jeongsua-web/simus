@@ -11,6 +11,19 @@ export const initialCamera = { x: 44, z: 95, size: 120 };
 
 export const frameWholeCity = { zoom: Math.log(120 / 190) };
 
+// v003 sidewalk at SD_TrashCluster_01, centered at the overview camera's minimum size.
+const trashPlacement = { x: -140.07, z: 134 };
+const trashDx = trashPlacement.x - initialCamera.x;
+const trashDz = trashPlacement.z - initialCamera.z;
+export const frameTrashPlacement: CameraMove[] = [
+  { reset: true },
+  {
+    panX: -(trashDx * cos - trashDz * sin) / (initialCamera.size * 2),
+    panY: (trashDx * sin + trashDz * cos) / (initialCamera.size * 2),
+  },
+  { zoom: 1 }, { zoom: 1 }, { zoom: 1 },
+];
+
 export function moveOverview(camera: typeof initialCamera, move: CameraMove) {
   if (move.reset) return initialCamera;
   const right = -clamp(move.panX ?? 0, -1, 1) * camera.size * 2;
