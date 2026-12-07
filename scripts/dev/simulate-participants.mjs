@@ -101,14 +101,15 @@ function api(origin, headers = {}) {
   };
 }
 
-async function waitForActive(call, path, state) {
-  const deadline = performance.now() + 120_000;
+async function waitForActive(call, path, state, deadline, startAvailable) {
   for (;;) {
     if (state.phase === 'ACTIVE') return state.event;
     if (!['WAITING', 'GUIDING'].includes(state.phase) || performance.now() >= deadline)
       throw new Error(`ACTIVE not reached (phase=${state.phase})`);
     await pause(randomInt(650, 1151));
-    state = await call(path);
+    state = startAvailable && state.phase === 'WAITING' && state.can_start
+      ? await call(path + '/start', { data: { request_key: randomUUID() } })
+      : await call(path);
   }
 }
 
@@ -124,7 +125,7 @@ async function resolveRound(values) {
     const plaza = session.situations?.find(item => item.code === eventCode);
     if (values.respond && !plaza?.id)
       throw new Error('The filming round must include EXHIBITION_30 to enable responses');
-    return { origin: url.origin, sessionId: session.id, plazaId: plaza?.id, walkOnly: !values.respond };
+    return { origin: url.origin, sessionId: session.id, plazaId: plaza?.id, walkOnly: !values.respond, deployedSituations: new Map(session.situations?.map(item => [item.id, item.code])) };
   }
 
   const local = JSON.parse(await readFile(values.state, 'utf8'));
@@ -158,7 +159,7 @@ async function main() {
     return;
   }
   const config = configuration(values);
-  const { origin, sessionId, plazaId, walkOnly } = await resolveRound(values);
+  const { origin, sessionId, plazaId, walkOnly, deployedSituations } = await resolveRound(values);
   const path = `/api/sessions/${sessionId}`;
   const eventPath = path + '/event';
   const publicApi = api(origin);
@@ -179,6 +180,7 @@ async function main() {
   const citizens = new Set();
   let answered = 0;
   let confirmed = 0;
+  let responseFailures = 0;
   let failure;
 
   function watch(task, name) {
@@ -197,35 +199,52 @@ async function main() {
   }
 
   async function participate(call, name, index) {
-    // The citizen's regular patrol crosses the approved plaza before branching.
-    const event = await waitForActive(call, eventPath, await call(eventPath));
-    assert.ok(event?.id && event.situation_id === plazaId && event.situation?.code === eventCode &&
-      event.trigger_kind === 'LOCATION' && event.place_id === eventCode, 'Unexpected event; choice withheld');
-    const position = config.pattern[index % config.pattern.length];
-    const choice = event.situation.choices.find(item => item.display_order === position);
-    assert.ok(choice, `Missing choice at position ${position}`);
+    const deadline = performance.now() + (deployedSituations ? 300_000 : 120_000);
+    let state = await call(eventPath);
+    for (;;) {
+      const event = await waitForActive(call, eventPath, state, deadline, Boolean(deployedSituations));
+      const code = event?.situation?.code;
+      const valid = deployedSituations
+        ? code && deployedSituations.get(event.situation_id) === code
+        : event?.situation_id === plazaId && code === eventCode &&
+          event.trigger_kind === 'LOCATION' && event.place_id === eventCode;
+      assert.ok(event?.id && valid, `Unexpected event (code=${code}, trigger=${event?.trigger_kind}, place=${event?.place_id}); choice withheld`);
+      state = await answer(call, name, index, event);
+      if (event.situation_id === plazaId || state.phase === 'CLOSED') return;
+      if (performance.now() >= deadline) throw new Error('Plaza response timed out');
+    }
+  }
+
+  async function answer(call, name, index, event) {
+    const choices = event.situation.choices;
+    const preferred = config.pattern[index % config.pattern.length];
+    const choice = choices.find(item => item.display_order === preferred) ??
+      (deployedSituations ? choices[index % choices.length] : undefined);
+    assert.ok(choice, `No usable choice for ${event.situation.code} (preferred position ${preferred})`);
 
     const responseDelay = randomInt(config.minAnswer, config.maxAnswer + 1);
     await pause(responseDelay);
     const receipt = await call('/api/choices', { data: {
-      session_id: sessionId, situation_id: plazaId, event_id: event.id,
+      session_id: sessionId, situation_id: event.situation_id, event_id: event.id,
       choice_id: choice.id, request_key: randomUUID(),
     } });
     answered++;
-    console.log(`CHOICE ${name} #${position} after=${responseDelay}ms version=${receipt.state_version}${receipt.replayed ? ' replayed' : ''}`);
+    console.log(`CHOICE ${name} ${event.situation.code} #${choice.display_order} after=${responseDelay}ms version=${receipt.state_version}${receipt.replayed ? ' replayed' : ''}`);
     const result = await call(eventPath);
     if (result.phase === 'RESULT') {
       assert.equal(result.event?.id, event.id);
       assert.equal(result.outcome?.record_id, receipt.record_id);
       await pause(config.resultHold);
       const next = await call(eventPath + '/confirm', { data: { event_id: event.id } });
-      assert.ok(next.phase === 'WAITING' || next.phase === 'GUIDING' || next.phase === 'CLOSED',
+      assert.ok(['WAITING', 'GUIDING', 'CLOSED', ...(deployedSituations ? ['ACTIVE'] : [])].includes(next.phase),
         `Unexpected phase after confirmation: ${next.phase}`);
       confirmed++;
       console.log(`CONFIRM ${name} phase=${next.phase}`);
-    } else {
-      assert.ok(['WAITING', 'GUIDING', 'CLOSED'].includes(result.phase), `Unexpected post-choice phase: ${result.phase}`);
+      return next;
     }
+    assert.ok(['WAITING', 'GUIDING', 'CLOSED', ...(deployedSituations ? ['ACTIVE'] : [])].includes(result.phase),
+      `Unexpected post-choice phase: ${result.phase}`);
+    return result;
   }
 
   async function join(index) {
@@ -244,7 +263,13 @@ async function main() {
     console.log(`JOIN ${citizens.size}/${config.count} ${name} citizen=${profile.citizen_no}`);
     await call(path + '/population', { data: {} });
     heartbeats.push(watch(keepOnline(call), name));
-    if (!walkOnly) workers.push(watch(participate(call, name, index), name));
+    if (walkOnly) return;
+    const task = participate(call, name, index);
+    workers.push(deployedSituations ? task.catch(error => {
+      if (signal.aborted) return;
+      responseFailures++;
+      console.error(`RESPONSE_ERROR ${name}: ${error.message}`);
+    }) : watch(task, name));
   }
 
   try {
@@ -262,9 +287,10 @@ async function main() {
   } finally {
     controller.abort();
     await Promise.all([...workers, ...heartbeats]);
-    console.log(`STOP joined=${citizens.size}/${config.count} answered=${answered} confirmed=${confirmed}`);
+    console.log(`STOP joined=${citizens.size}/${config.count} answered=${answered} confirmed=${confirmed} response_failures=${responseFailures}`);
   }
   if (failure) throw failure;
+  if (responseFailures) process.exitCode = 1;
 }
 
 for (const [signum, code] of [['SIGINT', 130], ['SIGTERM', 143]]) {
