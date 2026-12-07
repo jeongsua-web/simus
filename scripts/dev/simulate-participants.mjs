@@ -1,4 +1,4 @@
-// Local presentation driver. All participant and city writes use the web APIs.
+// Presentation driver. All participant and city writes use the web APIs.
 import assert from 'node:assert/strict';
 import { randomInt, randomUUID } from 'node:crypto';
 import { setMaxListeners } from 'node:events';
@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 
-const sessionId = '16000000-0000-0000-0000-000000000001';
+const localSessionId = '16000000-0000-0000-0000-000000000001';
 const mapVersion = 'city-masterplan-v003-local-v1';
 const pathVersion = 'city-masterplan-v003-plaza30-v1';
 const eventCode = 'EXHIBITION_30';
@@ -15,6 +15,9 @@ const departments = ['dept-23', 'dept-01', 'dept-08', 'dept-17'];
 
 const options = {
   state: { type: 'string' },
+  url: { type: 'string' },
+  'session-name': { type: 'string' },
+  respond: { type: 'boolean' },
   participants: { type: 'string', default: '10' },
   'join-interval-ms': { type: 'string', default: '1200' },
   'answer-min-ms': { type: 'string', default: '800' },
@@ -38,7 +41,9 @@ function integer(values, option, min, max) {
 }
 
 function configuration(values) {
-  if (!values.state) throw new Error('--state requires local-state.json from v003-local.mjs --demo');
+  if (values.url ? values.state !== undefined || !values['session-name']?.trim()
+    : !values.state || values['session-name'] !== undefined || values.respond)
+    throw new Error('Use --state <local-state.json> or --url <https-origin> --session-name <filming-round>');
   if (!/^[1-3](,[1-3])*$/.test(values['choice-pattern']))
     throw new Error('--choice-pattern: expected comma-separated menu positions from 1 to 3');
   const minAnswer = integer(values, 'answer-min-ms', 0, 60_000);
@@ -107,41 +112,65 @@ async function waitForActive(call, path, state) {
   }
 }
 
+async function resolveRound(values) {
+  if (values.url) {
+    const url = new URL(values.url);
+    if (url.protocol !== 'https:' || url.href !== url.origin + '/')
+      throw new Error('--url must be an HTTPS origin');
+    const { session } = await api(url.origin)('/api/sessions/current');
+    if (!session || session.name !== values['session-name'] || session.status !== 'RUNNING' ||
+        !session.accepting_choices)
+      throw new Error('Start the named filming round and make sure it is accepting participants');
+    const plaza = session.situations?.find(item => item.code === eventCode);
+    if (values.respond && !plaza?.id)
+      throw new Error('The filming round must include EXHIBITION_30 to enable responses');
+    return { origin: url.origin, sessionId: session.id, plazaId: plaza?.id, walkOnly: !values.respond };
+  }
+
+  const local = JSON.parse(await readFile(values.state, 'utf8'));
+  if (local.presentation !== true || local.session_id !== localSessionId || typeof local.admin_token !== 'string' ||
+      !Number.isInteger(local.port) || local.port < 1 || local.port > 65535)
+    throw new Error('Expected the presentation state file from v003-local.mjs --demo');
+
+  const origin = `http://127.0.0.1:${local.port}`;
+  const admin = api(origin, { authorization: `Bearer ${local.admin_token}` });
+  const { sessions } = await admin('/api/admin/sessions');
+  const demo = sessions.find(session => session.id === localSessionId);
+  const { session } = await api(origin)('/api/sessions/current');
+  // Normal session start also adds the unplaced, neutral greeting.
+  const situations = session?.situations.filter(item => item.code !== 'SIMUS_COMMON_ENCOUNTER');
+  if (demo?.name !== 'SIM:US 기말발표 로컬 시연' || demo.status !== 'RUNNING' ||
+      demo.map_version !== mapVersion || demo.path_version !== pathVersion ||
+      session?.id !== localSessionId || !session.accepting_choices ||
+      situations?.length !== 1 || situations[0].code !== eventCode)
+    throw new Error('Expected the open, isolated v003 presentation round with only EXHIBITION_30');
+  return { origin, sessionId: localSessionId, plazaId: situations[0].id, walkOnly: false };
+}
+
 async function main() {
   const { values } = parseArgs({ options });
   if (values.help) {
     console.log('node scripts/dev/simulate-participants.mjs --state <local-state.json> [--participants 10]');
+    console.log('node scripts/dev/simulate-participants.mjs --url <https-origin> --session-name <filming-round> [--participants 50] [--respond]');
     for (const [name, option] of Object.entries(options)) {
       if (option.default !== undefined) console.log(`  --${name.padEnd(18)} default ${option.default}`);
     }
     return;
   }
   const config = configuration(values);
-  const local = JSON.parse(await readFile(values.state, 'utf8'));
-  if (local.presentation !== true || local.session_id !== sessionId || typeof local.admin_token !== 'string' ||
-      !Number.isInteger(local.port) || local.port < 1 || local.port > 65535)
-    throw new Error('Expected the presentation state file from v003-local.mjs --demo');
-
-  const origin = `http://127.0.0.1:${local.port}`;
+  const { origin, sessionId, plazaId, walkOnly } = await resolveRound(values);
   const path = `/api/sessions/${sessionId}`;
   const eventPath = path + '/event';
-  const admin = api(origin, { authorization: `Bearer ${local.admin_token}` });
   const publicApi = api(origin);
-  const { sessions } = await admin('/api/admin/sessions');
-  const demo = sessions.find(session => session.id === sessionId);
-  const { session } = await publicApi('/api/sessions/current');
-  // Normal session start also adds the unplaced, neutral greeting.
-  const situations = session?.situations.filter(item => item.code !== 'SIMUS_COMMON_ENCOUNTER');
-  if (demo?.name !== 'SIM:US 기말발표 로컬 시연' || demo.status !== 'RUNNING' ||
-      demo.map_version !== mapVersion || demo.path_version !== pathVersion ||
-      session?.id !== sessionId || !session.accepting_choices ||
-      situations?.length !== 1 || situations[0].code !== eventCode)
-    throw new Error('Expected the open, isolated v003 presentation round with only EXHIBITION_30');
-  const plazaId = situations[0].id;
-  const { city_state: before } = await publicApi('/api/city-state');
-  assert.equal(before?.session_id, sessionId);
+
+  async function logCity(stage) {
+    const { city_state: state } = await publicApi('/api/city-state');
+    assert.equal(state?.session_id, sessionId);
+    console.log(`CITY ${stage} version=${state.version} happiness=${state.happiness} safety=${state.safety} cleanliness=${state.cleanliness}`);
+  }
+
   console.log(`START ${config.count} citizens | ${origin}/admin | ${origin}/participate`);
-  console.log(`CITY before version=${before.version} happiness=${before.happiness} safety=${before.safety} cleanliness=${before.cleanliness}`);
+  if (!walkOnly) await logCity('before');
 
   const label = randomUUID().slice(0, 4);
   const workers = [];
@@ -215,7 +244,7 @@ async function main() {
     console.log(`JOIN ${citizens.size}/${config.count} ${name} citizen=${profile.citizen_no}`);
     await call(path + '/population', { data: {} });
     heartbeats.push(watch(keepOnline(call), name));
-    workers.push(watch(participate(call, name, index), name));
+    if (!walkOnly) workers.push(watch(participate(call, name, index), name));
   }
 
   try {
@@ -225,9 +254,7 @@ async function main() {
     }
     await Promise.all(workers);
     signal.throwIfAborted();
-    const { city_state: after } = await publicApi('/api/city-state');
-    assert.equal(after?.session_id, sessionId);
-    console.log(`CITY after version=${after.version} happiness=${after.happiness} safety=${after.safety} cleanliness=${after.cleanliness}`);
+    if (!walkOnly) await logCity('after');
     console.log(`HOLD ${config.hold}ms for filming (Ctrl+C stops simulated activity)`);
     await pause(config.hold);
   } catch (error) {

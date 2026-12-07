@@ -49,3 +49,15 @@ node scripts/dev/simulate-participants.mjs --state "$STATE" --participants 30 \
 시뮬레이터 터미널에서 **Ctrl+C**를 누르면 새 입장, 선택·확인 요청, 접속 갱신을 중단한다. 이미 처리된 응답은 회차에 저장되며 온라인 인원에서는 마지막 접속 확인 약 45초 뒤 빠진다. 회차가 진행 중인 동안 생성된 NPC에는 서버의 기존 이동 규칙이 계속 적용된다. 이동까지 멈추고 결과를 확정하려면 관리자 화면에서 **현재 회차 종료 → 회차 종료 확정**을 누른다.
 
 서버와 DB는 실행기 터미널에서 **Ctrl+C**로 중지한다. 초기 상태로 다시 촬영하려면 실행기를 `--demo`로 다시 시작하고 새 `local-state.json`을 쓴다.
+
+
+## 배포 서버 촬영
+
+관리자 화면에서 v003 촬영용 회차를 만들고 시작한다. 실제 회차 이름을 `--session-name`에 입력한다. 순찰 중 광장 상자 상황 `EXHIBITION_30`에 응답하는 장면까지 찍으려면 `--respond`를 붙인다.
+
+```sh
+node scripts/dev/simulate-participants.mjs --url https://3.35.171.254 \
+  --session-name "NPC 촬영" --participants 50 --respond --hold-ms 600000
+```
+
+`JOIN`은 입장, `CHOICE`는 응답 저장, `CONFIRM`은 결과 확인과 이동 재개, `HOLD`는 전원 처리 후 접속 유지 구간이다. 응답과 도시 지표 변화는 촬영 회차에 기록된다. 촬영을 마치면 터미널에서 Ctrl+C로 접속 갱신을 중단하고 관리자 화면에서 촬영 회차를 종료한다.

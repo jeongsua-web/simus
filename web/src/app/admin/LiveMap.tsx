@@ -19,10 +19,19 @@ type Props = {
 };
 
 export default function LiveMap(props: Props) {
-  const [attempt, setAttempt] = useState(0);
+  const [overviewAttempt, setOverviewAttempt] = useState(0);
+  const [followAttempt, setFollowAttempt] = useState(0);
   if (props.mapVersion !== V003_MAP_VERSION) return <p>이 회차에서 사용할 수 있는 도시 지도가 없습니다.</p>;
   if (!props.stats) return <p>도시 상태를 불러오고 있습니다…</p>;
-  return <MapFrame key={`${props.target ?? "overview"}:${attempt}`} {...props} onRetry={() => setAttempt(n => n + 1)} />;
+  return <>
+    <div hidden={props.target !== null}>
+      <MapFrame key={`${props.sessionId}:${overviewAttempt}`} {...props} target={null}
+        snapshot={props.target === null ? props.snapshot : null}
+        onRetry={() => setOverviewAttempt(n => n + 1)} />
+    </div>
+    {props.target && <MapFrame key={`${props.sessionId}:${props.target}:${followAttempt}`} {...props}
+      onRetry={() => setFollowAttempt(n => n + 1)} />}
+  </>;
 }
 
 function MapFrame({ sessionId, mapVersion, stats, snapshot, participants, target, onSelect, onRetry }: Props & { onRetry: () => void }) {
