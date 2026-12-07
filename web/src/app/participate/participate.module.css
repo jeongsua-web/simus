@@ -741,12 +741,13 @@
 
 .npcSpeed {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
 }
 
 .npcSpeed button {
-    padding-inline: 8px;
+    padding-inline: 4px;
+    white-space: nowrap;
 }
 
 .npcSpeed button[aria-pressed="true"] {
@@ -771,6 +772,35 @@
 
     .choicePanelBody {
         max-height: min(65dvh, calc(100dvh - 160px));
+    }
+}
+
+@media (width < 800px) {
+    .choicePanel > summary {
+        min-height: 44px;
+        padding: 8px 16px;
+    }
+
+    .choicePanelBody {
+        max-height: 36dvh;
+    }
+
+    .situationContent {
+        padding: 12px 16px 0;
+    }
+
+    .choices {
+        margin-top: 12px;
+    }
+
+    .choice {
+        min-height: 44px;
+        margin-bottom: 6px;
+        padding: 8px 10px;
+    }
+
+    .actionDock {
+        padding-inline: 16px;
     }
 }
 

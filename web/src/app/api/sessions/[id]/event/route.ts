@@ -15,7 +15,10 @@ async function eventState(request: NextRequest, context: Context, changeSpeed = 
       checkOrigin(request);
       const input = await body(request);
       multiplier = NPC_SPEED_MULTIPLIERS.find(value => value === input.speed_multiplier);
-      if (!multiplier) throw new ApiError(400, "INVALID_NPC_SPEED", "NPC 속도는 1배속, 2배속, 4배속 중에서 선택해 주세요.");
+      if (multiplier === undefined) {
+        const choices = NPC_SPEED_MULTIPLIERS.map(value => `${value}배속`).join(", ");
+        throw new ApiError(400, "INVALID_NPC_SPEED", `NPC 속도는 ${choices} 중에서 선택해 주세요.`);
+      }
     }
     return json(await transaction(async db => {
       const pid = await authenticate(db, request);

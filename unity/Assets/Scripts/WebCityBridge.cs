@@ -14,6 +14,7 @@ namespace Simus
 {
     public sealed class WebCityBridge : MonoBehaviour
     {
+        private const float CitizenWalkSpeed = 1.4f;
         public const string TestMapVersion = "test-only-bridge-v1";
         public string mapVersion = TestMapVersion;
         public CityPreviewCamera followCamera;
@@ -61,7 +62,7 @@ namespace Simus
                     return;
                 }
                 var own = GetActor(state.OwnNpcId, true, state.Own.Npcs[0].CharacterId, state.Own.Npcs[0].GlassesId);
-                MoveActor(own, state.Own.Npcs[0].PositionAt(state.Own.MotionTime(Time.realtimeSinceStartupAsDouble)), state.Own.Npcs[0].Hidden, (float)state.Own.Npcs[0].Speed);
+                MoveActor(own, state.Own.Npcs[0].PositionAt(state.Own.MotionTime(Time.realtimeSinceStartupAsDouble)), state.Own.Npcs[0].Hidden, (float)state.Own.Npcs[0].Speed, participant: true);
                 RefreshEventActors();
                 if (parkMusic)
                 {
@@ -134,13 +135,13 @@ namespace Simus
         {
             if (mapDisplayOnly || disposed || !visible || state?.Own == null) return;
             var now = Time.realtimeSinceStartupAsDouble;
-            MoveActor(actors[state.OwnNpcId], state.Own.Npcs[0].PositionAt(state.Own.MotionTime(now)), state.Own.Npcs[0].Hidden, (float)state.Own.Npcs[0].Speed);
+            MoveActor(actors[state.OwnNpcId], state.Own.Npcs[0].PositionAt(state.Own.MotionTime(now)), state.Own.Npcs[0].Hidden, (float)state.Own.Npcs[0].Speed, participant: true);
             if (state.EventActors != null)
                 foreach (var npc in state.EventActors.Npcs)
                     MoveActor(eventActors[npc.Id], npc.PositionAt(state.EventActors.MotionTime(now)), false, (float)npc.Speed);
             if (crowd == null) return;
             foreach (var npc in crowd.Npcs)
-                if (npc.Id != state.OwnNpcId) MoveActor(GetActor(npc.Id, false, npc.CharacterId, npc.GlassesId), npc.PositionAt(Math.Min(state.Own.FreezeAtMs, crowd.MotionTime(now))), npc.Hidden, (float)npc.Speed);
+                if (npc.Id != state.OwnNpcId) MoveActor(GetActor(npc.Id, false, npc.CharacterId, npc.GlassesId), npc.PositionAt(Math.Min(state.Own.FreezeAtMs, crowd.MotionTime(now))), npc.Hidden, (float)npc.Speed, participant: true);
         }
         private void RefreshEventActors()
         {
@@ -192,7 +193,7 @@ namespace Simus
             return renderer && !renderer.forceRenderingOff;
         }
 
-        private static void MoveActor(GameObject actor, Vector3 position, bool hidden = false, float speed = 1.4f)
+        private static void MoveActor(GameObject actor, Vector3 position, bool hidden, float speed, bool participant = false)
         {
             var direction = position - actor.transform.position;
             direction.y = 0;
@@ -200,10 +201,11 @@ namespace Simus
             var avoidance = actor.GetComponent<NpcCrowdAvoidance>();
             if (!avoidance && moving) actor.transform.rotation = Quaternion.LookRotation(direction);
             actor.transform.position = actor.GetComponent<NpcGrounding>().Project(position);
-            if (avoidance) avoidance.ApplyServerPose(actor.transform.position, speed);
+            var playbackRate = participant ? speed / CitizenWalkSpeed : 1f;
+            if (avoidance) avoidance.ApplyServerPose(actor.transform.position, speed, playbackRate);
             foreach (var renderer in actor.GetComponentsInChildren<Renderer>()) renderer.forceRenderingOff = hidden;
             if (!avoidance)
-                foreach (var animator in actor.GetComponentsInChildren<Animator>()) animator.speed = moving ? 1f : 0f;
+                foreach (var animator in actor.GetComponentsInChildren<Animator>()) animator.speed = moving ? playbackRate : 0f;
         }
         private IEnumerator Poll()
         {

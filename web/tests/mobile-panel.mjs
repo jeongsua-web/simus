@@ -23,6 +23,8 @@ export async function checkMobilePanel(page, eventFixture) {
       const city = page.getByRole('region', { name: '내 캐릭터를 따라가는 도시' });
       const c = await city.boundingBox(), p = await summary.boundingBox();
       assert.ok(p.y > c.y && p.y + p.height <= c.y + c.height + 1, 'sheet opens over the city');
+      const sheet = await summary.locator('..').boundingBox();
+      assert.ok(sheet.height <= c.height / 2, 'expanded sheet leaves at least half of the city visible');
       await summary.focus();
       await page.keyboard.press('Enter');
       assert.equal(await page.getByRole('radio').first().isVisible(), false);

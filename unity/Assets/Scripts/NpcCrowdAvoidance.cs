@@ -18,13 +18,15 @@ namespace Simus
         Vector3 previousTarget, previousPosition;
         bool initialized;
         bool serverStopped;
+        float walkPlaybackRate = 1f;
 
-        // Server routes may run at 4x speed. The recovery allowance must not
+        // Server routes may run faster than the normal walking pace. The recovery allowance must not
         // throttle their normal travel or leave a dialogue actor walking behind.
-        public void ApplyServerPose(Vector3 position, float speed)
+        public void ApplyServerPose(Vector3 position, float speed, float playbackRate)
         {
             body.SpeedLimit = Mathf.Max(2.8f, speed + 2.8f);
             serverStopped = speed <= 0f;
+            walkPlaybackRate = playbackRate;
             if (serverStopped) body.Position = position;
         }
 
@@ -66,7 +68,7 @@ namespace Simus
                 bool moving = direction.sqrMagnitude > .000001f;
                 if (moving) actor.transform.rotation = Quaternion.RotateTowards(actor.transform.rotation,
                     Quaternion.LookRotation(direction), 360f * Time.unscaledDeltaTime);
-                foreach (var animator in actor.animators) if (animator) animator.speed = moving ? 1f : 0f;
+                foreach (var animator in actor.animators) if (animator) animator.speed = moving ? actor.walkPlaybackRate : 0f;
                 actor.transform.position = actor.body.Position;
                 var grounding = actor.GetComponent<NpcGrounding>();
                 if (grounding) actor.transform.position = grounding.Project(actor.transform.position);
