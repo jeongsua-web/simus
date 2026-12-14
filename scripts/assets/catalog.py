@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / 'assets/catalog/inventory.json'
 SKIP = {'Library', 'Temp', 'Obj', 'Logs', 'UserSettings', 'Builds', 'node_modules', '.git', '__pycache__'}
 ROOTS = ('assets/library', 'assets/incoming', 'assets/archive', 'unity/Assets', 'web/public')
+GENERATED_METADATA = 'unity/Assets/SIMUS/Scenes/city_masterplan_v003/Builds.meta'
 
 
 def sha256(path):
@@ -32,6 +33,8 @@ def inventory():
                     continue
                 path = Path(current) / name
                 relative = path.relative_to(ROOT).as_posix()
+                if relative == GENERATED_METADATA:
+                    continue
                 suffix = path.suffix.lower()
                 role = {'.blend': 'source', '.fbx': 'export', '.glb': 'export',
                         '.meta': 'unity_metadata', '.unity': 'scene', '.prefab': 'prefab',

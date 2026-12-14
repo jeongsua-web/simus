@@ -61,9 +61,11 @@ public static class CityMasterplanV003LocalBuild
         return transform.parent == null ? transform.name : Hierarchy(transform.parent) + "/" + transform.name;
     }
 
-    public static void Audit()
+    public static void Audit() => AuditScene(ScenePath, ReportPath);
+
+    internal static void AuditScene(string scenePath, string reportPath)
     {
-        var scene = EditorSceneManager.OpenScene(ScenePath);
+        var scene = EditorSceneManager.OpenScene(scenePath);
         Physics.SyncTransforms();
         var samples = new JArray();
         var blocked = new JArray();
@@ -108,16 +110,16 @@ public static class CityMasterplanV003LocalBuild
             }));
         var distance = Points.Zip(Points.Skip(1), Vector3.Distance).Sum();
         var report = new JObject {
-            ["source_scene"] = ScenePath, ["source_scene_sha256"] = Hash(ScenePath),
+            ["source_scene"] = scenePath, ["source_scene_sha256"] = Hash(scenePath),
             ["map_version"] = MapVersion, ["path_version"] = PathVersion,
             ["passed"] = passed, ["samples"] = samples,
             ["blocking_capsule_overlaps"] = blocked, ["anchors"] = anchors,
             ["route_distance_m"] = distance, ["speed_mps"] = Speed,
             ["nominal_travel_seconds"] = distance / Speed
         };
-        Directory.CreateDirectory(Path.GetDirectoryName(ReportPath));
-        File.WriteAllText(ReportPath, report.ToString());
-        Debug.Log("V003_LOCAL_PHYSICS " + passed + " " + ReportPath);
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(reportPath)));
+        File.WriteAllText(reportPath, report.ToString());
+        Debug.Log("V003_LOCAL_PHYSICS " + passed + " " + reportPath);
         if (!passed) throw new InvalidOperationException("Representative route failed physical audit. Inspect the JSON report.");
     }
 
@@ -257,9 +259,12 @@ public static class CityMasterplanV003LocalBuild
         V003Traffic.Create(scene).AuditRoutes();
     }
 
-    public static void Build()
+    public static void Build() => BuildScene(ScenePath,
+        Environment.GetEnvironmentVariable("SIMUS_V003_WEBGL_OUTPUT") ?? "Builds/city_masterplan_v003_local", ReportPath);
+
+    internal static void BuildScene(string scenePath, string output, string reportPath)
     {
-        Audit();
+        AuditScene(scenePath, reportPath);
         if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.WebGL, BuildTarget.WebGL))
             throw new InvalidOperationException("Install Unity 6000.3.24f1 Web Build Support.");
         var scene = EditorSceneManager.GetActiveScene();
@@ -317,7 +322,6 @@ public static class CityMasterplanV003LocalBuild
         var waitingControllerPath = AssetDatabase.GenerateUniqueAssetPath("Assets/V003CitizenWaiting.controller");
         var interactionControllerPath = eventStaging
             ? AssetDatabase.GenerateUniqueAssetPath("Assets/V003CitizenInteraction.controller") : null;
-        var output = Environment.GetEnvironmentVariable("SIMUS_V003_WEBGL_OUTPUT") ?? "Builds/city_masterplan_v003_local";
         var oldTemplate = PlayerSettings.WebGL.template;
         var oldCompression = PlayerSettings.WebGL.compressionFormat;
         var oldInitialMemory = PlayerSettings.WebGL.initialMemorySize;
@@ -372,7 +376,7 @@ public static class CityMasterplanV003LocalBuild
             File.WriteAllText(Path.Combine(output, "build.json"), new JObject {
                 ["kind"] = "city-masterplan-v003-local-session", ["protocol_version"] = 1,
                 ["map_version"] = MapVersion, ["path_versions"] = new JArray(PathVersion),
-                ["source_scene_sha256"] = Hash(ScenePath), ["npc_motion_enabled"] = true,
+                ["source_scene_sha256"] = Hash(scenePath), ["npc_motion_enabled"] = true,
                 ["route_validation_status"] = "unity_physics_passed", ["exhibition_ready"] = false,
                 ["initial_memory_mb"] = 512, ["maximum_memory_mb"] = 2048,
                 ["memory_growth"] = "geometric", ["run_in_background"] = true,

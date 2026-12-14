@@ -4664,6 +4664,69 @@
       "sha256": "615d5962f673cf1820e866c57a6eadda6bc6122adfbd75c247c2ecd8d78431c9"
     },
     {
+      "path": "assets/library/maps/city_masterplan_v003_modular/README.md",
+      "role": "support",
+      "location": "library",
+      "bytes": 4228,
+      "sha256": "b1ccf8b8daa1f7ec62cb1a155103448e5d4093c9e0113a6d15efcc1a69e87a97"
+    },
+    {
+      "path": "assets/library/maps/city_masterplan_v003_modular/reports/booth_food.json",
+      "role": "support",
+      "location": "library",
+      "bytes": 3190,
+      "sha256": "259caf9a63ceb41748218e6ec44ec3d4df9c04d92fd6a8c54a6f221ffbc8994a"
+    },
+    {
+      "path": "assets/library/maps/city_masterplan_v003_modular/reports/booth_game.json",
+      "role": "support",
+      "location": "library",
+      "bytes": 3409,
+      "sha256": "c32d29e716cdd8ee80f6a10c849546a488479d6d0df07d0fe33faea47b889605"
+    },
+    {
+      "path": "assets/library/maps/city_masterplan_v003_modular/reports/booth_info.json",
+      "role": "support",
+      "location": "library",
+      "bytes": 3490,
+      "sha256": "35cd13217f5ebc694dce5a9488e3bbba4736097823cd4541157cbd795bd3fe6d"
+    },
+    {
+      "path": "assets/library/maps/city_masterplan_v003_modular/reports/plaza_ground.json",
+      "role": "support",
+      "location": "library",
+      "bytes": 1076,
+      "sha256": "c812aeebb07cadebef6964c5b28f4bbb951b849a8d205f8e4849612370c938e8"
+    },
+    {
+      "path": "assets/library/maps/city_masterplan_v003_modular/source/booth_food.blend",
+      "role": "source",
+      "location": "library",
+      "bytes": 281922,
+      "sha256": "13965fc50cd483fada5151beb1e7ae9a9c4c368319be88c8f22b1a3114755d23"
+    },
+    {
+      "path": "assets/library/maps/city_masterplan_v003_modular/source/booth_game.blend",
+      "role": "source",
+      "location": "library",
+      "bytes": 282779,
+      "sha256": "0f7d8dbf829844425d392e110ef4bfbd6a6a502860afa02d837a79dee602869f"
+    },
+    {
+      "path": "assets/library/maps/city_masterplan_v003_modular/source/booth_info.blend",
+      "role": "source",
+      "location": "library",
+      "bytes": 281191,
+      "sha256": "0c3cbc38f7ac913814ab6725f8f75b384378b063733c10f307c617f7afcb8497"
+    },
+    {
+      "path": "assets/library/maps/city_masterplan_v003_modular/source/plaza_ground.blend",
+      "role": "source",
+      "location": "library",
+      "bytes": 90081,
+      "sha256": "a31826898b049bd98d6703fd2fb54e52a2a81689d1721c0d6820cce89af434d4"
+    },
+    {
       "path": "assets/library/maps/university_v003/City_State_Usage.md",
       "role": "support",
       "location": "library",
@@ -8601,8 +8664,8 @@
       "path": "unity/Assets/Editor/CityMasterplanV003LocalBuild.cs",
       "role": "code",
       "location": "unity_existing",
-      "bytes": 22866,
-      "sha256": "e2600a4ebb42d49ca8a1b5fe57f7fb6eda05769e3b2bcfa868554a711d508210"
+      "bytes": 23136,
+      "sha256": "0e57450dedb1321fb756a342b67a5d5088eb545ed252a376aca957209445c490"
     },
     {
       "path": "unity/Assets/Editor/CityMasterplanV003LocalBuild.cs.meta",
@@ -8610,6 +8673,20 @@
       "location": "unity_existing",
       "bytes": 59,
       "sha256": "0ff17d9716958b25156233bed90b50cc647547755e7888b8a53bf192ae9cbc9e"
+    },
+    {
+      "path": "unity/Assets/Editor/CityMasterplanV003ModularPlaza.cs",
+      "role": "code",
+      "location": "unity_existing",
+      "bytes": 13366,
+      "sha256": "f0c3c456462c7926ccd10dbacb0e7245b0797bda4858e84ebe83d293b1fe4b6d"
+    },
+    {
+      "path": "unity/Assets/Editor/CityMasterplanV003ModularPlaza.cs.meta",
+      "role": "unity_metadata",
+      "location": "unity_existing",
+      "bytes": 60,
+      "sha256": "5b0475578c48ec4e1f0be195468ae264a24cacc919861e507c7a15ade2a5ba0f"
     },
     {
       "path": "unity/Assets/Editor/CityRebuildV002Completion.cs",
@@ -12082,6 +12159,69 @@
       "location": "unity_existing",
       "bytes": 172,
       "sha256": "3eb6d79d95354513f26cafec1370b8b365cbc0c65d468740819baf73493c1149"
+    },
+    {
+      "path": "unity/Assets/SIMUS/Art/maps/city_masterplan_v003_modular.meta",
+      "role": "unity_metadata",
+      "location": "unity_existing",
+      "bytes": 169,
+      "sha256": "fa1d975a5dfb412a94dc8fad0c2d66888c403f83c8f680a2573142e52a27714f"
+    },
+    {
+      "path": "unity/Assets/SIMUS/Art/maps/city_masterplan_v003_modular/booth_food.fbx",
+      "role": "export",
+      "location": "unity_existing",
+      "bytes": 397996,
+      "sha256": "bd5934d013696e3e5d9a87fcd73f58afbd8399194140d287af386e5ba077ecb0"
+    },
+    {
+      "path": "unity/Assets/SIMUS/Art/maps/city_masterplan_v003_modular/booth_food.fbx.meta",
+      "role": "unity_metadata",
+      "location": "unity_existing",
+      "bytes": 2883,
+      "sha256": "78a84acf572665ceaada03be85f978b1e7f4373d661cbdc5efa510052681ffe7"
+    },
+    {
+      "path": "unity/Assets/SIMUS/Art/maps/city_masterplan_v003_modular/booth_game.fbx",
+      "role": "export",
+      "location": "unity_existing",
+      "bytes": 404860,
+      "sha256": "8b8d50b491978e753dc27b937d889856c54b1a7aaadf666474452f3bf567df68"
+    },
+    {
+      "path": "unity/Assets/SIMUS/Art/maps/city_masterplan_v003_modular/booth_game.fbx.meta",
+      "role": "unity_metadata",
+      "location": "unity_existing",
+      "bytes": 2883,
+      "sha256": "39bb62463600313386206ff6200c99c0f65d0d580597bbb923f28f3e74633201"
+    },
+    {
+      "path": "unity/Assets/SIMUS/Art/maps/city_masterplan_v003_modular/booth_info.fbx",
+      "role": "export",
+      "location": "unity_existing",
+      "bytes": 418876,
+      "sha256": "91ebb6752ca5838a07fa0cf593fdbe410617779a5dc03317aaf9e622e3cf7c4c"
+    },
+    {
+      "path": "unity/Assets/SIMUS/Art/maps/city_masterplan_v003_modular/booth_info.fbx.meta",
+      "role": "unity_metadata",
+      "location": "unity_existing",
+      "bytes": 2883,
+      "sha256": "de5719f92f204a356d97cabf101ccfc709f3bd438767ca9cb55cd8388910b7ae"
+    },
+    {
+      "path": "unity/Assets/SIMUS/Art/maps/city_masterplan_v003_modular/plaza_ground.fbx",
+      "role": "export",
+      "location": "unity_existing",
+      "bytes": 17644,
+      "sha256": "fb6d40ddeba33564a7a8c032926806c93d08fe8f8b83503ef29580df4dbec3d7"
+    },
+    {
+      "path": "unity/Assets/SIMUS/Art/maps/city_masterplan_v003_modular/plaza_ground.fbx.meta",
+      "role": "unity_metadata",
+      "location": "unity_existing",
+      "bytes": 2883,
+      "sha256": "836ace7a77a574c2ea9357c90adb9b102f5d6275104af502e2b6dfce00a640a2"
     },
     {
       "path": "unity/Assets/SIMUS/Art/maps/university_v003.meta",
@@ -18599,6 +18739,62 @@
       "location": "unity_existing",
       "bytes": 154,
       "sha256": "b9efe8e78730e900a02736d5ae2bcdfe20234f594dc84a3e31887bec11a4923b"
+    },
+    {
+      "path": "unity/Assets/SIMUS/Prefabs/maps.meta",
+      "role": "unity_metadata",
+      "location": "unity_existing",
+      "bytes": 169,
+      "sha256": "3733a335e216885ec1ab04e9b37de5f658b330b9c5de99bcb7789ab6cd2089dd"
+    },
+    {
+      "path": "unity/Assets/SIMUS/Prefabs/maps/city_masterplan_v003_modular.meta",
+      "role": "unity_metadata",
+      "location": "unity_existing",
+      "bytes": 169,
+      "sha256": "d2e488ea189c9609c27e6f8b4a2c96ffd1a67ca928feaee617eed78352b05906"
+    },
+    {
+      "path": "unity/Assets/SIMUS/Prefabs/maps/city_masterplan_v003_modular/booth_food.prefab",
+      "role": "prefab",
+      "location": "unity_existing",
+      "bytes": 167403,
+      "sha256": "2d75737afc7c7378f1c83518d3f34dfbbec73ba4b6334c16e767ba11933159fb"
+    },
+    {
+      "path": "unity/Assets/SIMUS/Prefabs/maps/city_masterplan_v003_modular/booth_food.prefab.meta",
+      "role": "unity_metadata",
+      "location": "unity_existing",
+      "bytes": 151,
+      "sha256": "ec6fb076d0225266aece7e8ea98d08647abb1cfe3b71fb682735d484139aafa7"
+    },
+    {
+      "path": "unity/Assets/SIMUS/Prefabs/maps/city_masterplan_v003_modular/booth_game.prefab",
+      "role": "prefab",
+      "location": "unity_existing",
+      "bytes": 186398,
+      "sha256": "4fec0cf49453b4cb894fd4089cf4a43da366f6eaaf35ca6585f7b48601a416fc"
+    },
+    {
+      "path": "unity/Assets/SIMUS/Prefabs/maps/city_masterplan_v003_modular/booth_game.prefab.meta",
+      "role": "unity_metadata",
+      "location": "unity_existing",
+      "bytes": 151,
+      "sha256": "03aecce26f70ce43e5f0c6604ea8844c632a83850889dbdf86861d864ebd3d3a"
+    },
+    {
+      "path": "unity/Assets/SIMUS/Prefabs/maps/city_masterplan_v003_modular/booth_info.prefab",
+      "role": "prefab",
+      "location": "unity_existing",
+      "bytes": 191812,
+      "sha256": "9bb0afa3e39ac5daae3cffb5a91232afb56d02df2a7c4db02c30c958fc60a87e"
+    },
+    {
+      "path": "unity/Assets/SIMUS/Prefabs/maps/city_masterplan_v003_modular/booth_info.prefab.meta",
+      "role": "unity_metadata",
+      "location": "unity_existing",
+      "bytes": 151,
+      "sha256": "9142494d1462f0b3168801e93eab9dd97adffc79b9f4c62cb87276f78fe5eece"
     },
     {
       "path": "unity/Assets/SIMUS/Prefabs/props.meta",

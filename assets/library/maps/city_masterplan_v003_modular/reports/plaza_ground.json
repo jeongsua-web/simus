@@ -1,0 +1,22 @@
+{
+  "module": "plaza_ground",
+  "blender_version": "5.3.0",
+  "extracted_from": "assets/library/maps/city_masterplan_v003/exchange/SIMUS_City_Masterplan_v003_QualityPass.fbx",
+  "extracted_from_sha256": "a6c48c4794b994f076b2ceb61d83dbb7840f816ceeeb3b53fbc465a8ba52d50c",
+  "source": "assets/library/maps/city_masterplan_v003_modular/source/plaza_ground.blend",
+  "source_sha256": "a31826898b049bd98d6703fd2fb54e52a2a81689d1721c0d6820cce89af434d4",
+  "export": "unity/Assets/SIMUS/Art/maps/city_masterplan_v003_modular/plaza_ground.fbx",
+  "export_sha256": "fb6d40ddeba33564a7a8c032926806c93d08fe8f8b83503ef29580df4dbec3d7",
+  "export_bytes": 17644,
+  "verification": {
+    "mesh_count": 1,
+    "vertex_count": 56,
+    "max_local_vertex_error_m": 0.0,
+    "max_world_matrix_component_error": 9.059906005859375e-06,
+    "polygons_material_slots_and_indices_equal": true,
+    "object_names": [
+      "PLAZA01_Paving"
+    ]
+  },
+  "coordinate_contract": "Original mesh-local coordinates and ancestor transforms. Unity retains existing scene transforms and material references."
+}
