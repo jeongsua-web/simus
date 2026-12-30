@@ -1,8 +1,11 @@
 import type { PoolClient } from "pg";
-import { ApiError } from "../api";
+import { ApiError, hashToken } from "../api";
 import { readProfile } from "./participant-profiles";
 
-type ResultReadOptions = { includeProfile?: boolean };
+type ResultReadOptions = { includeProfile?: boolean; includeSharedCitizen?: boolean };
+
+// Links issued before citizen cards were shareable retain their original scope.
+export const hashCitizenResultToken = (token: string) => hashToken(`result-with-citizen:${token}`);
 
 export async function readParticipantResult(
   db: PoolClient,
@@ -33,9 +36,17 @@ export async function readParticipantResult(
   const cityRow = city.rows[0] ?? null;
   const hasInitialCity = cityRow && [cityRow.initial_happiness, cityRow.initial_safety, cityRow.initial_cleanliness]
     .every(value => typeof value === "number" && Number.isFinite(value));
-  const profile = options.includeProfile && member.rowCount
+  const profile = (options.includeProfile || options.includeSharedCitizen) && member.rowCount
     ? (await readProfile(db, sessionId, participantId)).profile
     : undefined;
+  const citizen = profile ? {
+    nickname: profile.nickname,
+    character_id: profile.character_id,
+    glasses_id: profile.glasses_id,
+    citizen_no: profile.citizen_no,
+    department_name: profile.department_name,
+    mbti: profile.mbti,
+  } : null;
   return {
     session: { id: sessionId, name: session.rows[0].name, situation_count: session.rows[0].situation_count,
       map_version: session.rows[0].map_version },
@@ -57,5 +68,6 @@ export async function readParticipantResult(
         ? cityRow.initial_overall_pollution : null,
     } : null,
     ...(options.includeProfile ? { profile: profile ?? null } : {}),
+    ...(options.includeSharedCitizen ? { citizen } : {}),
   };
 }

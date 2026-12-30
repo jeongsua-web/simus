@@ -117,6 +117,7 @@
           const m = JSON.parse(json);
           if (m.type === 'READY') { readyMap = m.map_version; supportsZoom = m.camera_zoom === true; supportsStatPreview = m.stat_preview === true; supportsResultView = m.result_view === true; maybeReady(); }
           else if (m.type === 'RESULT_FRAME' && resultMode && readySent) send('RESULT_FRAME', { result_version: m.result_version });
+          else if (m.type === 'REACTION_FINISHED' && bound) send('REACTION_FINISHED', { event_id: m.event_id });
           else if (m.type === 'BOUND' && readySent) { bound = true; send('BOUND', { session_id: m.session_id, npc_id: m.npc_id }); }
           else if (m.type === 'ERROR') error(m.code || 'RUNTIME_FAILURE');
           else if (m.type === 'INSPECTION') inspection = m;

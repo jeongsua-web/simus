@@ -14,6 +14,7 @@ namespace Simus
 {
     public sealed class WebCityBridge : MonoBehaviour
     {
+        private const float CitizenWalkSpeed = 1.4f;
         public const string TestMapVersion = "test-only-bridge-v1";
         public string mapVersion = TestMapVersion;
         public CityPreviewCamera followCamera;
@@ -31,6 +32,11 @@ namespace Simus
         [Tooltip("Configured animated SIMUS character template; kept inactive in the scene.")]
         public GameObject npcTemplate;
         public GameObject childTemplate, carrierTemplate, catTemplate;
+        public Transform streetLitter;
+        public V003ParkMusic parkMusic;
+        public V003ChoiceReactions choiceReactions;
+        public Transform cafeEntrance;
+        public MeshRenderer cafeChangeTray, cafeCupTray;
 #if UNITY_WEBGL && !UNITY_EDITOR
         [DllImport("__Internal")] private static extern void SimusBridgeEmit(string json);
 #endif
@@ -38,6 +44,7 @@ namespace Simus
         {
             gameObject.name = "SIMUS Web Bridge";
             state = new WebBridgeState(mapVersion);
+            if (choiceReactions) choiceReactions.Finished += EmitReactionFinished;
             Application.targetFrameRate = 30;
             Emit(new JObject { ["type"] = "READY", ["map_version"] = mapVersion, ["camera_zoom"] = true,
                 ["stat_preview"] = FindObjectsByType<QualityCityStateVisuals>(FindObjectsSortMode.None).Length > 0,
@@ -55,10 +62,39 @@ namespace Simus
                     return;
                 }
                 var own = GetActor(state.OwnNpcId, true, state.Own.Npcs[0].CharacterId, state.Own.Npcs[0].GlassesId);
-                MoveActor(own, state.Own.Npcs[0].PositionAt(state.Own.MotionTime(Time.realtimeSinceStartupAsDouble)), state.Own.Npcs[0].Hidden, (float)state.Own.Npcs[0].Speed);
+                MoveActor(own, state.Own.Npcs[0].PositionAt(state.Own.MotionTime(Time.realtimeSinceStartupAsDouble)), state.Own.Npcs[0].Hidden, (float)state.Own.Npcs[0].Speed, participant: true);
                 RefreshEventActors();
+                if (parkMusic)
+                {
+                    GameObject listener = null;
+                    if (state.EventActors != null)
+                        foreach (var npc in state.EventActors.Npcs)
+                            if (npc.EventRole == "park_music_listener") listener = eventActors[npc.Id];
+                    parkMusic.SetScene(state.ParkMusicResponse, listener, own.transform);
+                }
+                if (streetLitter)
+                {
+                    if (state.LitterPoint is Vector3 point) streetLitter.position = point;
+                    streetLitter.gameObject.SetActive(state.LitterPoint.HasValue);
+                }
                 if (followCamera == null) throw new InvalidOperationException("CAMERA_MISSING");
                 if (followCamera.followTarget != own.transform) followCamera.SetFollowTarget(own.transform);
+                var cafeTray = state.CafeEvent switch
+                {
+                    "EXHIBITION_08" => cafeChangeTray,
+                    "EXHIBITION_15" => cafeCupTray,
+                    _ => null
+                };
+                Vector3? counter = cafeEntrance && cafeTray ? cafeTray.bounds.center : null;
+                if (cafeEntrance) followCamera.SetCounterView(counter + Vector3.up * .28f, cafeEntrance.position);
+                if (choiceReactions)
+                {
+                    Transform partner = null;
+                    if (state.EventActors?.Npcs.Count > 0)
+                        partner = eventActors[state.EventActors.Npcs[0].Id].transform;
+                    choiceReactions.SetScene(state.ChoiceReaction, own.transform, partner, followCamera.transform,
+                        state.Own.Npcs[0].Hidden, counter);
+                }
                 if (visible && polling == null) polling = StartCoroutine(Poll());
                 if (bound) Emit(new JObject { ["type"] = "BOUND", ["session_id"] = state.SessionId, ["npc_id"] = state.OwnNpcId });
             }
@@ -86,6 +122,8 @@ namespace Simus
             foreach (var guard in actor.GetComponents<CityV002RiverGuard>()) guard.enabled = false;
             CitizenCharacterAppearance.Apply(actor, characterId, glassesId);
             actor.SetActive(true);
+            // The orthographic camera sits hundreds of meters from its target.
+            if (own && parkMusic) actor.AddComponent<AudioListener>();
             if (actor.GetComponent<NpcGrounding>() == null) actor.AddComponent<NpcGrounding>();
             if (actor.GetComponent<NpcCrowdAvoidance>() == null) actor.AddComponent<NpcCrowdAvoidance>();
             foreach (var collider in actor.GetComponentsInChildren<Collider>()) Destroy(collider);
@@ -97,13 +135,13 @@ namespace Simus
         {
             if (mapDisplayOnly || disposed || !visible || state?.Own == null) return;
             var now = Time.realtimeSinceStartupAsDouble;
-            MoveActor(actors[state.OwnNpcId], state.Own.Npcs[0].PositionAt(state.Own.MotionTime(now)), state.Own.Npcs[0].Hidden, (float)state.Own.Npcs[0].Speed);
+            MoveActor(actors[state.OwnNpcId], state.Own.Npcs[0].PositionAt(state.Own.MotionTime(now)), state.Own.Npcs[0].Hidden, (float)state.Own.Npcs[0].Speed, participant: true);
             if (state.EventActors != null)
                 foreach (var npc in state.EventActors.Npcs)
                     MoveActor(eventActors[npc.Id], npc.PositionAt(state.EventActors.MotionTime(now)), false, (float)npc.Speed);
             if (crowd == null) return;
             foreach (var npc in crowd.Npcs)
-                if (npc.Id != state.OwnNpcId) MoveActor(GetActor(npc.Id, false, npc.CharacterId, npc.GlassesId), npc.PositionAt(Math.Min(state.Own.FreezeAtMs, crowd.MotionTime(now))), npc.Hidden, (float)npc.Speed);
+                if (npc.Id != state.OwnNpcId) MoveActor(GetActor(npc.Id, false, npc.CharacterId, npc.GlassesId), npc.PositionAt(Math.Min(state.Own.FreezeAtMs, crowd.MotionTime(now))), npc.Hidden, (float)npc.Speed, participant: true);
         }
         private void RefreshEventActors()
         {
@@ -139,6 +177,7 @@ namespace Simus
         }
         internal bool IsEmptyCrossingStaged =>
             !disposed && !mapDisplayOnly && state?.GuidanceEventCode == "EXHIBITION_02";
+        internal bool? CrosswalkRed(double now) => state?.CrosswalkRed(now);
 
         internal bool HasPedestrianInCrossing(V003Traffic.Crossing crossing)
         {
@@ -156,7 +195,7 @@ namespace Simus
             return renderer && !renderer.forceRenderingOff;
         }
 
-        private static void MoveActor(GameObject actor, Vector3 position, bool hidden = false, float speed = 1.4f)
+        private static void MoveActor(GameObject actor, Vector3 position, bool hidden, float speed, bool participant = false)
         {
             var direction = position - actor.transform.position;
             direction.y = 0;
@@ -164,10 +203,11 @@ namespace Simus
             var avoidance = actor.GetComponent<NpcCrowdAvoidance>();
             if (!avoidance && moving) actor.transform.rotation = Quaternion.LookRotation(direction);
             actor.transform.position = actor.GetComponent<NpcGrounding>().Project(position);
-            if (avoidance) avoidance.ApplyServerPose(actor.transform.position, speed);
+            var playbackRate = participant ? speed / CitizenWalkSpeed : 1f;
+            if (avoidance) avoidance.ApplyServerPose(actor.transform.position, speed, playbackRate);
             foreach (var renderer in actor.GetComponentsInChildren<Renderer>()) renderer.forceRenderingOff = hidden;
             if (!avoidance)
-                foreach (var animator in actor.GetComponentsInChildren<Animator>()) animator.speed = moving ? 1f : 0f;
+                foreach (var animator in actor.GetComponentsInChildren<Animator>()) animator.speed = moving ? playbackRate : 0f;
         }
         private IEnumerator Poll()
         {
@@ -310,6 +350,8 @@ namespace Simus
         {
             if (disposed) return;
             visible = value == "true";
+            if (parkMusic) parkMusic.SetVisible(visible);
+            if (choiceReactions) choiceReactions.SetVisible(visible);
             Application.targetFrameRate = visible ? 30 : 1;
             if (followCamera != null) followCamera.GetComponent<Camera>().enabled = visible;
             StopPolling();
@@ -326,7 +368,13 @@ namespace Simus
             if (disposed) return;
             foreach (var visual in FindObjectsByType<QualityCityStateVisuals>(FindObjectsSortMode.None)) visual.EndDeveloperPreview();
             disposed = true; StopPolling(); City.Pause();
-            if (followCamera != null) followCamera.SetFollowTarget(null);
+            if (parkMusic) parkMusic.SetScene(null, null, null);
+            if (choiceReactions) choiceReactions.Clear();
+            if (followCamera != null)
+            {
+                followCamera.SetCounterView(null, Vector3.zero);
+                followCamera.SetFollowTarget(null);
+            }
             foreach (var actor in actors.Values) Destroy(actor);
             foreach (var actor in eventActors.Values) Destroy(actor);
             eventActors.Clear();
@@ -345,12 +393,16 @@ namespace Simus
                 ["position"] = new JArray(p.x, p.y, p.z), ["active"] = actor.activeInHierarchy,
                 ["renderer_count"] = renderers.Length,
                 ["following"] = followCamera != null && followCamera.IsFollowing,
+                ["counter_view"] = followCamera != null && followCamera.IsAtCounter,
+                ["camera_pitch"] = followCamera != null ? followCamera.transform.eulerAngles.x : 0,
                 ["follow_size"] = followCamera != null ? followCamera.followSize : 0,
                 ["zoom"] = followCamera != null ? followCamera.FollowZoom : 1,
                 ["camera_size"] = followCamera != null ? followCamera.GetComponent<Camera>().orthographicSize : 0,
                 ["smooth_transitions"] = followCamera != null && followCamera.smoothFollowTransitions
             });
         }
+        private void EmitReactionFinished(string eventId) =>
+            Emit(new JObject { ["type"] = "REACTION_FINISHED", ["event_id"] = eventId });
         private void Fail(string code) { Emit(new JObject { ["type"] = "ERROR", ["code"] = code }); DisposeBridge(); }
         private void Emit(JObject message)
         {

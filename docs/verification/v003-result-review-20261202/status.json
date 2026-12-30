@@ -1,0 +1,120 @@
+{
+  "date": "2026-12-02",
+  "reviewed_commit": "66e87f54ba977bb81a7e14d386cdcc59e7664666",
+  "backdrop_commit": "a4da44b",
+  "map_version": "city-masterplan-v003-local-v1",
+  "runtime": {
+    "base": "/unity/city-masterplan-v003-local-v1",
+    "lock": "runtime-lock.json",
+    "disk_and_http_files_verified": 7,
+    "artifact_and_readiness_tests_passed": 8,
+    "changed_since_dec_1_capture": [
+      "index.html",
+      "bridge.js",
+      "Build/webgl.loader.js",
+      "Build/webgl.framework.js",
+      "Build/webgl.wasm",
+      "Build/webgl.data"
+    ]
+  },
+  "historical_event_result_evidence": {
+    "status": "STALE_FOR_CURRENT_BUILD",
+    "codes": [
+      "EXHIBITION_01",
+      "EXHIBITION_02",
+      "EXHIBITION_03",
+      "EXHIBITION_04",
+      "EXHIBITION_05",
+      "EXHIBITION_06",
+      "EXHIBITION_07",
+      "EXHIBITION_08",
+      "EXHIBITION_09",
+      "EXHIBITION_10",
+      "EXHIBITION_11",
+      "EXHIBITION_12",
+      "EXHIBITION_13",
+      "EXHIBITION_14",
+      "EXHIBITION_15",
+      "EXHIBITION_16",
+      "EXHIBITION_17",
+      "EXHIBITION_18",
+      "EXHIBITION_19",
+      "EXHIBITION_20",
+      "EXHIBITION_21",
+      "EXHIBITION_22",
+      "EXHIBITION_23",
+      "EXHIBITION_24",
+      "EXHIBITION_25",
+      "EXHIBITION_26",
+      "EXHIBITION_27",
+      "EXHIBITION_28",
+      "EXHIBITION_29",
+      "EXHIBITION_30"
+    ],
+    "report": "../v003-all-locations-20261201.md"
+  },
+  "local_event_result_recheck": {
+    "status": "PASS",
+    "page": "/v003-test",
+    "viewport": [
+      1280,
+      720
+    ],
+    "browser": "Headless Chrome, software WebGL (SwiftShader)",
+    "event_tests_build": "Absent in this checkout. The local app fell back to the default WebGL path, which was asserted for each browser run.",
+    "scope": "The EXHIBITION_30 retry used the normal UI start on a fresh participant. Default build in a disposable PostgreSQL session. Used the local API picker with the original situation IDs, waited for ACTIVE, submitted the first choice in the UI, checked the rendered city deltas against the API and the stopped NPC snapshot through RESULT, then confirmed in the UI and checked the WAITING phase and resumed NPC snapshot.",
+    "passed": 30,
+    "failed": [],
+    "pending": [],
+    "observations": "event-observations.json"
+  },
+  "finalized_city_report": {
+    "page": "/result/[id]",
+    "scope": "One city per finalized v003 session, using the final city state.",
+    "scored_real_api": "finalized-scored.json",
+    "fixtures": {
+      "test": "../../../web/tests/result-city-ui.mjs",
+      "webgl": "real",
+      "desktop": {
+        "status": "PASS",
+        "viewport": [
+          1100,
+          700
+        ],
+        "captures": [
+          "fixture-desktop-report.png",
+          "fixture-desktop-city.png"
+        ]
+      },
+      "mobile_emulation": {
+        "status": "PASS",
+        "viewport": [
+          390,
+          700
+        ],
+        "captures": [
+          "fixture-mobile-report.png",
+          "fixture-mobile-city.png"
+        ]
+      }
+    }
+  },
+  "default_build_visual_staging_acceptance": {
+    "status": "SEPARATE_REVIEW_REQUIRED",
+    "dec_1_open_cases": [
+      2,
+      4,
+      9,
+      14,
+      20,
+      23,
+      25
+    ],
+    "local_candidate_evidence": "../v003-event-staging-20261201.md"
+  },
+  "production_approved_location_events": [
+    "EXHIBITION_30"
+  ],
+  "exhibition_approved": false,
+  "physical_phone_verified": false
+}

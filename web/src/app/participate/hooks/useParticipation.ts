@@ -13,7 +13,7 @@ async function errorMessage(response: Response, fallback: string) {
 export function useParticipation() {
   const [session, setSession] = useState<Session | null>(null);
   const [eventState, setEventState] = useState<EventState | null>(null);
-  const [eventAction, setEventAction] = useState<"start" | "speed" | "confirm" | null>(null);
+  const [eventAction, setEventAction] = useState<"start" | "skip" | "speed" | "confirm" | "reset" | null>(null);
   const [eventActionError, setEventActionError] = useState("");
   const [motionRefresh, setMotionRefresh] = useState(0);
   const [responseCount, setResponseCount] = useState(0);
@@ -156,19 +156,28 @@ export function useParticipation() {
     return () => { mounted.current = false; controller.current?.abort(); window.clearTimeout(first); window.clearInterval(timer); window.removeEventListener("online", refresh); document.removeEventListener("visibilitychange", refresh); };
   }, [loadState]);
 
-  async function changeEventMotion(options: { multiplier?: NpcSpeedMultiplier; situationId?: string; confirm?: boolean } = {}) {
+  async function changeEventMotion(options: { multiplier?: NpcSpeedMultiplier; situationId?: string; confirm?: boolean; reset?: boolean; skipTravel?: boolean } = {}) {
     if (!session || authExpired || busy.current) return;
-    const { multiplier, situationId, confirm } = options;
+    const { multiplier, situationId, confirm, reset, skipTravel } = options;
     let command;
-    if (confirm) {
+    if (reset) {
+      if (!eventState?.can_reset_responses ||
+        !window.confirm("같은 프로필로 새 테스트를 시작할까요? 응답과 상황 진행은 처음부터 시작합니다.")) return;
+      command = { action: "reset" as const, path: "/reset", method: "POST", body: {}, fallback: "응답을 초기화하지 못했습니다." };
+    } else if (confirm) {
       if (eventState?.phase !== "RESULT" || !eventState.event || pendingRequest.current) return;
       command = { action: "confirm" as const, path: "/confirm", method: "POST", body: { event_id: eventState.event.id }, fallback: "결과를 확인하지 못했습니다." };
     } else {
       if (!session.accepting_choices) return;
       if (multiplier === undefined) {
         const canStart = situationId ? eventState?.test_situations?.some(t => t.id === situationId) : eventState?.can_start;
-        if (!canStart || pendingRequest.current) return;
-        command = { action: "start" as const, path: "/start", method: "POST", body: { request_key: crypto.randomUUID(), situation_id: situationId }, fallback: "상황을 시작하지 못했습니다." };
+        const skippingGuidance = skipTravel && eventState?.phase === "GUIDING";
+        if (pendingRequest.current || (skipTravel && !eventState?.can_skip_travel) || (!canStart && !skippingGuidance)) return;
+        command = {
+          action: skipTravel ? "skip" as const : "start" as const, path: "/start", method: "POST",
+          body: { request_key: crypto.randomUUID(), situation_id: situationId, skip_travel: skipTravel ? (skippingGuidance ? "guiding" : "start") : undefined },
+          fallback: skipTravel ? "상황 장소로 바로 이동하지 못했습니다." : "상황을 시작하지 못했습니다.",
+        };
       } else {
         if (eventState?.speed_multiplier === undefined || eventState.speed_multiplier === multiplier) return;
         command = { action: "speed" as const, path: "", method: "PATCH", body: { speed_multiplier: multiplier }, fallback: "NPC 속도를 변경하지 못했습니다." };
@@ -193,6 +202,11 @@ export function useParticipation() {
         }
         throw new Error(message);
       }
+      if (command.action === "reset") {
+        rememberPending(null);
+        window.location.reload();
+        return;
+      }
       const nextEvent = await response.json() as EventState;
       if (mounted.current && activeSession.current === sessionId) {
         setEventState(nextEvent);
@@ -207,7 +221,7 @@ export function useParticipation() {
     }
   }
 
-  async function submit(situation: Situation) {
+  async function submit(situation: Situation, playReaction = false) {
     if (authExpired || busy.current) return;
     const retry = pendingRequest.current;
     if (retry && retry.situation_id !== situation.id) return;
@@ -218,6 +232,7 @@ export function useParticipation() {
     const payload: Submission = retry ?? {
       event_id: activeEvent!.id, session_id: session!.id, situation_id: situation.id,
       choice_id: selected[activeEvent!.id], request_key: crypto.randomUUID(),
+      ...(playReaction && { play_reaction: true }),
     };
     if (!payload.choice_id) return;
     try { rememberPending(payload); }
@@ -240,6 +255,7 @@ export function useParticipation() {
         setMessages(previous => ({ ...previous, [occurrenceKey]: "응답이 완료되었습니다." }));
         setEventState(null);
         await loadState(false);
+        setMotionRefresh(previous => previous + 1);
         return;
       }
       if (response.status === 401) {

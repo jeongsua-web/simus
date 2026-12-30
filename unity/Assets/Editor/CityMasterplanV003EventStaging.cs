@@ -3,41 +3,20 @@ using System.Linq;
 using Simus;
 using Simus.City;
 using UnityEditor;
-using UnityEditor.Animations;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 // Builds the remaining event staging into the disposable local WebGL scene.
 internal static class CityMasterplanV003EventStaging
 {
-    internal const string IdleControllerPath =
-        "Assets/SIMUS/Scenes/city_rebuild_v002/event_placement/police_idle.controller";
-
-    internal static void Apply(GameObject participantTemplate, string waitingControllerPath)
+    internal static void Apply(GameObject participantTemplate, RuntimeAnimatorController waiting,
+        RuntimeAnimatorController interaction)
     {
         var objects = UnityEngine.Object.FindObjectsByType<Transform>(
             FindObjectsInactive.Include, FindObjectsSortMode.None);
         Transform Find(string name) => objects.Single(obj => obj.name == name);
-        var idle = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(IdleControllerPath);
-        if (!idle) throw new InvalidOperationException("The staging citizens need the existing idle controller.");
-        var modelPath = AssetDatabase.GetAssetPath(participantTemplate.GetComponentInChildren<Animator>(true).avatar);
-        var waitingClip = AssetDatabase.LoadAllAssetsAtPath(modelPath).OfType<AnimationClip>()
-            .Single(clip => clip.name == "NEUTRAL_IDLE");
-        var waiting = AnimatorController.CreateAnimatorControllerAtPathWithClip(waitingControllerPath, waitingClip);
-
         var staging = new GameObject("SIMUS local event staging").transform;
-        var signalHead = Find("EVS_02_PEDESTRIAN_SIGNAL_HEAD").GetComponent<Renderer>().bounds;
-        var signal = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        signal.name = "EX02 overhead red signal repeater";
-        signal.transform.SetParent(staging, false);
-        signal.transform.position = new Vector3(signalHead.center.x, signalHead.max.y + .035f, signalHead.center.z);
-        signal.transform.localScale = new Vector3(.21f, .07f, .16f);
-        signal.GetComponent<Renderer>().sharedMaterial =
-            Find("EVS_02_PEDESTRIAN_EMITTER_RED").GetComponent<Renderer>().sharedMaterial;
-        UnityEngine.Object.DestroyImmediate(signal.GetComponent<Collider>());
-
         Physics.SyncTransforms();
-        void Citizen(string name, string character, Vector3 position, Vector3 faces, RuntimeAnimatorController controller)
+        Animator Citizen(string name, string character, Vector3 position, Vector3 faces, RuntimeAnimatorController controller)
         {
             var hits = Physics.RaycastAll(position + Vector3.up * 2f, Vector3.down, 4f,
                     Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
@@ -63,14 +42,8 @@ internal static class CityMasterplanV003EventStaging
             actor.SetActive(true);
             foreach (var collider in actor.GetComponentsInChildren<Collider>())
                 UnityEngine.Object.DestroyImmediate(collider);
+            return animator;
         }
-
-        var queue = Find("EVS_04_QueueMarker").GetComponent<Renderer>().bounds.center;
-        var front = Find("EVS_04_QueueMarker.002").GetComponent<Renderer>().bounds.center;
-        var boarding = front + Vector3.forward * .8f;
-        Citizen("EX04 waiting passenger", "npc_03", queue, boarding, waiting);
-        Citizen("EX04 passenger at front", "npc_04", front + Vector3.back * .45f, boarding, waiting);
-        Citizen("EX04 queue cutter", "npc_02", front + new Vector3(.7f, 0, .35f), boarding, waiting);
 
         // The landing and canopy base share y=.46801 m. The restaurant
         // set floor and building base share y=.05 m. Lift only the set visuals.
@@ -117,8 +90,8 @@ internal static class CityMasterplanV003EventStaging
                 throw new InvalidOperationException("No grass surface beneath EX20 planting display.");
             planting.position += Vector3.up * (site.point.y + .04f - soil.y);
             soil = site.point;
-            Citizen("EX20 resident by shovel", "npc_02", soil + new Vector3(-1.3f, 0, .45f), soil, idle);
-            Citizen("EX20 resident by watering can", "npc_04", soil + new Vector3(.9f, 0, .85f), soil, idle);
+            Citizen("EX20 resident by shovel", "npc_02", soil + new Vector3(-1.3f, 0, .45f), soil, interaction);
+            Citizen("EX20 resident by watering can", "npc_04", soil + new Vector3(.9f, 0, .85f), soil, waiting);
         }
         finally
         {
@@ -126,8 +99,15 @@ internal static class CityMasterplanV003EventStaging
         }
 
         var table = Find("EVS_25_TableTop").GetComponent<Renderer>().bounds;
-        Citizen("EX25 person by merchandise", "npc_02",
-            new Vector3(table.min.x - .38f, table.min.y - .7f, table.center.z - .12f), table.center, idle);
+        var shopper = Citizen("EX25 person by merchandise", "npc_02",
+            new Vector3(table.min.x - .38f, table.min.y - .7f, table.center.z - .12f), table.center, interaction);
+        var item = objects.Where(obj => obj.name.StartsWith("EVS_25_StoreGoods", StringComparison.Ordinal))
+            .Select(obj => obj.GetComponent<MeshRenderer>())
+            .OrderBy(renderer => (renderer.bounds.center - shopper.transform.position).sqrMagnitude).First();
+        GameObjectUtility.SetStaticEditorFlags(item.gameObject, 0);
+        var merchandise = shopper.gameObject.AddComponent<V003StoreMerchandise>();
+        merchandise.item = item;
+        merchandise.shopper = shopper;
     }
 
     private static void RaiseFloorVisual(Transform floor, string name)

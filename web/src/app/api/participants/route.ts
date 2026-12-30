@@ -1,6 +1,6 @@
-import { randomBytes } from "node:crypto";
 import { NextRequest } from "next/server";
-import { ApiError, authenticate, checkOrigin, handle, hashToken, json, participantCookie, transaction } from "@/lib/api";
+import { ApiError, authenticate, checkOrigin, handle, json, participantCookie, transaction } from "@/lib/api";
+import { createParticipant, setParticipantCookie } from "@/lib/participants/participant-credentials";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -36,17 +36,10 @@ export async function POST(request: NextRequest) {
       if (request.cookies.has(participantCookie) && request.nextUrl.searchParams.get("restart") !== "1") {
         throw new ApiError(401, "PARTICIPANT_AUTH_EXPIRED", "참여 인증이 만료되었습니다.");
       }
-      const token = randomBytes(32).toString("hex");
-      const participant = await db.query("INSERT INTO simus.participants DEFAULT VALUES RETURNING id");
-      const id = participant.rows[0].id as string;
-      await db.query(`INSERT INTO simus.participant_credentials(participant_id,token_hash,expires_at)
-        VALUES ($1,$2,clock_timestamp()+interval '30 days')`, [id, hashToken(token)]);
-      return { participant_id: id, token };
+      return createParticipant(db);
     });
     const response = json({ participant_id: result.participant_id }, result.token ? 201 : 200);
-    if (result.token) response.cookies.set(participantCookie, result.token, {
-      httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 30 * 86400,
-    });
+    if (result.token) setParticipantCookie(response, result.token);
     return response;
   });
 }

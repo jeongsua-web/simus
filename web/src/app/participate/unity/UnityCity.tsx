@@ -7,23 +7,34 @@ import styles from "../participate.module.css";
 import { cityBuildBase, isRetiredCity, V003_MAP_VERSION } from "@/lib/city/city-builds";
 import Population from "../components/Population";
 
-type View = { phase: "loading" | "ready" | "error"; message: string; src?: string; zoomSupported?: boolean };
+type View = { phase: "loading" | "ready" | "error"; message: string; src?: string; zoomSupported?: boolean; parkMusic?: boolean; choiceReactions?: boolean };
 
-export default function UnityCity({ sessionId, onReady, motionRefresh = 0, eventCode }: {
-  sessionId: string; onReady?: (ready: boolean) => void; motionRefresh?: number; eventCode?: string;
+export default function UnityCity({ sessionId, onReady, onParkMusicAvailable, onChoiceReactionsAvailable, onReactionFinished, motionRefresh = 0, eventCode }: {
+  sessionId: string; onReady?: (ready: boolean) => void; onParkMusicAvailable?: (available: boolean) => void;
+  onChoiceReactionsAvailable?: (available: boolean) => void; onReactionFinished?: (eventId: string) => void;
+  motionRefresh?: number; eventCode?: string | null;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
+  const blackoutLayer = useRef<HTMLDivElement>(null);
   const zoomCommand = useRef<((zoom: number) => void) | null>(null);
   const refreshMotion = useRef<(() => void) | null>(null);
   const [zoom, setZoom] = useState(1);
   const [attempt, setAttempt] = useState(0);
   const [view, setView] = useState<View>({ phase: "loading", message: "도시를 준비하고 있습니다…" });
-  const blackout = eventCode === "EXHIBITION_26";
   const alarm = eventCode === "EXHIBITION_29";
 
   useEffect(() => { onReady?.(view.phase === "ready"); }, [view.phase, onReady]);
+  useEffect(() => { onParkMusicAvailable?.(view.phase === "ready" && view.parkMusic === true); }, [view.phase, view.parkMusic, onParkMusicAvailable]);
+  useEffect(() => { onChoiceReactionsAvailable?.(view.phase === "ready" && view.choiceReactions === true); }, [view.phase, view.choiceReactions, onChoiceReactionsAvailable]);
   useEffect(() => { if (motionRefresh) refreshMotion.current?.(); }, [motionRefresh]);
   useEffect(() => { refreshMotion.current?.(); }, [eventCode]);
+  useEffect(() => {
+    const layer = blackoutLayer.current;
+    // A missing snapshot can occur while saving a choice or retrying a request.
+    if (!layer || eventCode === undefined) return;
+    if (eventCode === "EXHIBITION_26") layer.dataset.active = "true";
+    else if (layer.dataset.active === "true") layer.dataset.active = "false";
+  }, [eventCode]);
   useEffect(() => {
     if (!alarm || typeof AudioContext === "undefined") return;
     const context = new AudioContext();
@@ -103,6 +114,7 @@ export default function UnityCity({ sessionId, onReady, motionRefresh = 0, event
       if (disposed || failed || event.origin !== location.origin || event.source !== frame.current?.contentWindow) return;
       const message = readUnityEvent(event.data, bridgeId);
       if (!message) return;
+      if (message.type === "REACTION_FINISHED" && bound && message.event_id) { onReactionFinished?.(message.event_id); return; }
       if (message.type === "ZOOM_CHANGED" && bound) { setZoom(message.zoom!); return; }
       if (message.type === "ERROR") { fail("도시를 표시하지 못했습니다. 다시 시도해 주세요."); return; }
       if (message.type === "READY") {
@@ -151,7 +163,9 @@ export default function UnityCity({ sessionId, onReady, motionRefresh = 0, event
         mapVersion = build.map_version;
         pathVersion = initial.npcs[0].motion.path_version;
         own = initial;
-        setView({ phase: "loading", message: "도시를 불러오고 있습니다…", src: `${buildBase}/index.html?bridge_id=${encodeURIComponent(bridgeId)}` });
+        setView({ phase: "loading", message: "도시를 불러오고 있습니다…", parkMusic: build.park_music === true,
+          choiceReactions: build.choice_reactions === true,
+          src: `${buildBase}/index.html?bridge_id=${encodeURIComponent(bridgeId)}` });
       } catch { fail("도시를 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요."); }
     }
     void prepare();
@@ -167,12 +181,12 @@ export default function UnityCity({ sessionId, onReady, motionRefresh = 0, event
       window.removeEventListener("online", resume);
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [sessionId, attempt]);
+  }, [sessionId, attempt, onReactionFinished]);
 
   return <section className={styles.cityTrack} aria-label="내 캐릭터를 따라가는 도시" aria-busy={view.phase === "loading"}>
     {view.src && <iframe key={view.src} ref={frame} src={view.src} title="SIM:US 도시" className={styles.cityFrame}
       style={{ visibility: view.phase === "ready" ? "visible" : "hidden" }} onError={() => setView({ phase: "error", message: "도시를 불러오지 못했습니다. 다시 시도해 주세요." })} />}
-    <div className={styles.blackout} data-active={blackout} aria-hidden="true" />
+    <div ref={blackoutLayer} className={styles.blackout} aria-hidden="true" />
     {eventCode === "EXHIBITION_27" && <div className={styles.rain} aria-hidden="true" />}
     {alarm && <div className={styles.alarm} aria-hidden="true" />}
     <div className={styles.cityOverlay}>

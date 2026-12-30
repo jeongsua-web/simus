@@ -13,6 +13,7 @@ const web=path.join(repo,'web');
 const require=createRequire(path.join(web,'package.json'));
 const pg=require('pg');
 const { generateKeyPair, exportJWK, SignJWT }=await import(pathToFileURL(require.resolve('jose')).href);
+const demo=process.argv.slice(2).includes('--demo');
 const bin=process.env.V003_PG_BIN||(process.platform==='win32'?'C:/Program Files/PostgreSQL/18/bin':'/opt/homebrew/opt/postgresql@18/bin');
 const python=process.env.V003_PYTHON||(process.platform==='win32'?'python':'python3');
 const pgPort=Number(process.env.V003_PG_PORT||55443),port=Number(process.env.V003_WEB_PORT||3210);
@@ -45,6 +46,16 @@ try {
   // One checked-out connection carries local settings into the guarded DRAFT patch.
   const client=await pool.connect();try{await client.query('SELECT set_config($1,$2,false)',['simus.v003_motion',JSON.stringify(motion)]);await client.query('SELECT set_config($1,$2,false)',['simus.v003_location',JSON.stringify(route.event_location)]);await client.query(await readFile(path.join(repo,'db/content/city-v003-local-draft.sql'),'utf8'));}finally{client.release();}
   assert.deepEqual(await originalContent(),before);console.log('PASS original 30 situations, 91 choices, UUIDs, scores and effects preserved');
+  if(demo){
+    await pool.query(await readFile(path.join(repo,'db/content/city-v003-presentation-draft.sql'),'utf8'));
+    const plaza=before.situations.find(s=>s.code==='EXHIBITION_30');
+    assert.deepEqual(await originalContent(),{
+      situations:[plaza],
+      choices:before.choices.filter(c=>c.situation_id===plaza.id),
+      effects:before.effects.filter(e=>e.situation_id===plaza.id),
+    });
+    console.log('PASS presentation DRAFT contains only the original EXHIBITION_30 and its original choices/effects');
+  }
   const {privateKey,publicKey}=await generateKeyPair('RS256',{extractable:true});const publicJwk={...await exportJWK(publicKey),kid:'v003-local'};
   const env={...process.env,DATABASE_URL:dbUrl,ADMIN_TOKEN_ISSUER:'simus-v003-local',ADMIN_TOKEN_AUDIENCE:'simus-v003-local',ADMIN_JWKS_URL:'',ADMIN_JWKS_JSON:JSON.stringify({keys:[publicJwk]}),NEXT_TELEMETRY_DISABLED:'1',SIMUS_V003_LOCAL_TEST:'1',SESSION_JOB_TOKEN:'v003-local-only-not-production',SIMUS_WEBGL_PUBLIC_ROOT:path.join(web,'public')};
   server=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--hostname','127.0.0.1','--port',String(port)],{cwd:web,env,stdio:['ignore','pipe','pipe']});server.stdout.on('data',x=>process.stdout.write(x));server.stderr.on('data',x=>process.stderr.write(x));
@@ -52,10 +63,12 @@ try {
   for(let n=0;n<120;n++){if(server.exitCode!==null)throw Error('Next exited');try{const r=await fetch(base+'/api/health');if(r.ok)break;}catch{}await new Promise(r=>setTimeout(r,500));}
   const token=await new SignJWT({}).setProtectedHeader({alg:'RS256',kid:publicJwk.kid}).setIssuer(env.ADMIN_TOKEN_ISSUER).setAudience(env.ADMIN_TOKEN_AUDIENCE).setSubject('dev-admin').setIssuedAt().setExpirationTime('12h').sign(privateKey);
   const sid='16000000-0000-0000-0000-000000000001';
-  await writeFile(path.join(root,'local-state.json'),JSON.stringify({root,port,pgPort,session_id:sid,url:base+'/v003-test',admin_token:token},null,2),{mode:0o600});
   const response=await fetch(`${base}/api/admin/sessions/${sid}/start`,{method:'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify({request_key:crypto.randomUUID()})});
   const body=await response.json();if(!response.ok)throw Error(`Start rejected ${response.status}: ${JSON.stringify(body)}`);
-  console.log(`READY ${base}/v003-test session=${sid} map=${motion.map_version} path=${motion.path_version}`);
+  const url=base+(demo?'/participate':'/v003-test');
+  await writeFile(path.join(root,'local-state.json'),JSON.stringify({root,port,pgPort,session_id:sid,url,admin_token:token,...(demo?{presentation:true}:{})},null,2),{mode:0o600});
+  console.log(`READY ${url} session=${sid} map=${motion.map_version} path=${motion.path_version}`);
+  if(demo) console.log('Admin:',base+'/admin');
   console.log('Ctrl+C stops the owned Next server and PostgreSQL cluster. Runtime state:',path.join(root,'local-state.json'));
   await once(server,'exit');
 } finally {await cleanup();}

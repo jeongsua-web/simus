@@ -54,7 +54,7 @@ namespace Simus.City.Tests
                 type.GetMethod("LateUpdate", instanceFlags).Invoke(component, null);
                 var stop = new Vector3(100, 0, 80);
                 actor.transform.position = stop;
-                type.GetMethod("ApplyServerPose").Invoke(component, new object[] { stop, 0f });
+                type.GetMethod("ApplyServerPose").Invoke(component, new object[] { stop, 0f, 1f });
                 for (int i = 0; i < 3; i++) {
                     type.GetField("solvedFrame", staticFlags).SetValue(null, -1);
                     type.GetMethod("LateUpdate", instanceFlags).Invoke(component, null);

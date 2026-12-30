@@ -1,4 +1,4 @@
-export const NPC_SPEED_MULTIPLIERS = [1, 2, 4] as const;
+export const NPC_SPEED_MULTIPLIERS = [1, 2, 4, 10] as const;
 export type NpcSpeedMultiplier = typeof NPC_SPEED_MULTIPLIERS[number];
 
 export type Npc = {

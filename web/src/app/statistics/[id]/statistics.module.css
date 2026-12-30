@@ -12,6 +12,11 @@
     gap: 16px
 }
 
+.content {
+    display: grid;
+    gap: 16px;
+}
+
 .header {
     padding: 20px 4px
 }
@@ -46,24 +51,7 @@
     margin-bottom: 8px
 }
 
-.card label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: 800
-}
-
-.card select {
-    width: 100%;
-    min-height: 48px;
-    padding: 8px 12px;
-    border: 1px solid #94b4a0;
-    border-radius: 10px;
-    background: #fff;
-    color: #17251f;
-    font: inherit
-}
-
-.card select:focus-visible,
+.tabs button:focus-visible,
 .card button:focus-visible,
 .nav a:focus-visible {
     outline: 3px solid #ecad2c;
@@ -80,30 +68,6 @@
     color: #fff;
     font: inherit;
     cursor: pointer
-}
-
-.counts {
-    display: flex;
-    gap: 12px;
-    margin-top: 20px
-}
-
-.counts div {
-    min-width: 120px;
-    padding: 14px;
-    border-radius: 12px;
-    background: #eef5f0
-}
-
-.counts dt {
-    font-size: .8rem;
-    color: #506358
-}
-
-.counts dd {
-    margin-top: 4px;
-    font-weight: 800;
-    font-size: 1.25rem
 }
 
 .situation {
@@ -156,4 +120,131 @@
     color: #214a36;
     font-weight: 800;
     text-decoration: none
+}
+
+.embedded .header {
+    padding: 16px 0 12px;
+}
+
+.embedded .header > p {
+    color: #47675a;
+}
+
+.embedded .header h1 {
+    margin: 5px 0 8px;
+    font-size: clamp(1.7rem, 7vw, 2.5rem);
+}
+
+.embedded .card {
+    padding: 18px 0;
+    border: 0;
+    border-top: 1px solid #314e4035;
+    border-radius: 0;
+    background: transparent;
+}
+
+.embedded .situation,
+.embedded .situation li,
+.embedded .distribution li {
+    border-color: #314e4035;
+}
+
+.tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+.tabs button {
+    min-height: 44px;
+    padding: 6px 2px;
+    border: 1px solid #719785;
+    border-radius: 10px;
+    background: #f4fbf6a8;
+    color: #234737;
+    font: inherit;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.tabs button[aria-selected="true"] {
+    background: #244d3c;
+    color: #f8fff9;
+}
+
+.rankingList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.rankingList li {
+    padding: 10px 0;
+    border-bottom: 1px solid #314e4028;
+}
+
+.rankingList li:last-child {
+    border-bottom: 0;
+}
+
+.rankingRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+}
+
+.rank,
+.rankingList p {
+    font-size: .79rem;
+}
+
+.rank,
+.value {
+    font-weight: 800;
+    color: #245441;
+}
+
+.value {
+    margin-inline-start: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+.card .detailButton {
+    margin-inline-start: auto;
+    min-height: 44px;
+    padding-inline: 8px;
+    background: transparent;
+    color: #234737;
+    font-size: .84rem;
+    font-weight: 750;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.summary > div {
+    padding: 10px;
+    border-radius: 10px;
+    background: #f0faf3b0;
+}
+
+.summary dt {
+    font-size: .82rem;
+}
+
+.summary dd {
+    margin: 4px 0 0;
+    font-weight: 750;
+}
+
+.subheading {
+    margin-top: 18px;
 }

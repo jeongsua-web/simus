@@ -18,6 +18,7 @@ try {
     if(path.endsWith('/responses')){reads++;return json({session:{...payload.session,status}});}
     if(path.endsWith('/result')) return json({...payload,result_kind:kind,result:kind==='SCORED'?payload.result:null});
     if(path.endsWith('/result-link')){
+      assert.equal(route.request().postDataJSON().include_citizen,true);
       issues++;
       if(mode==='offline') return route.abort('connectionfailed');
       if(mode==='server') return route.fulfill({status:503,body:'unavailable'});
@@ -29,7 +30,8 @@ try {
       if(sharedMode==='server') return route.fulfill({status:502,body:'bad gateway'});
       if(sharedMode==='pending') return json({error:{code:'RESULT_NOT_FINALIZED'}},409);
       if(sharedMode==='expired') return json({error:{code:'LINK_NOT_FOUND'}},404);
-      const {profile,...sharedPayload}=payload;
+      const sharedPayload={...payload};
+      delete sharedPayload.profile;
       return json(sharedPayload);
     }
     return json({});
@@ -46,7 +48,7 @@ try {
   await page.getByText('긍정적 변화',{exact:false}).first().waitFor();
   const settledReads=reads;
   assert.equal(await page.locator('iframe, video').count(),0,'legacy results remain readable without loading a city');
-  const citizen=page.getByRole('region',{name:'긴학과테스트'});
+  const citizen=page.getByRole('region',{name:'SIM:US 시민증'});
   const dimensions=await citizen.boundingBox();
   const cityDimensions=await page.getByRole('region',{name:'이 회차의 최종 도시'}).boundingBox();
   assert.ok(Math.abs(dimensions.width-cityDimensions.width)<1 && Math.abs(dimensions.x-cityDimensions.x)<1,
@@ -59,6 +61,7 @@ try {
   await page.waitForTimeout(5500); assert.equal(reads,settledReads,'finalized polling stops');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'320px page does not overflow');
   await page.getByText('결과 링크 만들기',{exact:true}).first().click();
+  await page.getByText('이 링크를 가진 사람은 닉네임, 캐릭터, 시민번호, 학과, MBTI를 볼 수 있습니다.',{exact:false}).waitFor();
   await page.getByRole('button',{name:'결과 링크 만들기',exact:true}).evaluate(b=>{b.click();b.click();});
   await page.getByLabel('다른 기기용 결과 링크').waitFor(); assert.equal(issues,1);
   await page.getByRole('button',{name:'링크 복사'}).click();

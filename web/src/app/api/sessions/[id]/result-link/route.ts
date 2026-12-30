@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { NextRequest } from "next/server";
-import { ApiError, authenticate, checkOrigin, handle, hashToken, json, transaction, uuid } from "@/lib/api";
+import { ApiError, authenticate, body, checkOrigin, handle, hashToken, json, transaction, uuid } from "@/lib/api";
+import { hashCitizenResultToken } from "@/lib/participants/participant-results";
 
 export const runtime = "nodejs";
 
@@ -9,6 +10,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     checkOrigin(request);
     const sessionId = uuid((await context.params).id, "session_id");
     const token = randomBytes(32).toString("hex");
+    const includeCitizen = request.headers.has("content-type") && (await body(request)).include_citizen === true;
     const expiresAt = await transaction(async db => {
       const participantId = await authenticate(db, request);
       if (!participantId) throw new ApiError(401, "UNAUTHORIZED", "참여 인증이 필요합니다.");
@@ -19,7 +21,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
         VALUES($1,$2,$3,clock_timestamp()+interval '30 days')
         ON CONFLICT(session_id,participant_id) DO UPDATE SET token_hash=EXCLUDED.token_hash,
           created_at=clock_timestamp(),expires_at=EXCLUDED.expires_at RETURNING expires_at`,
-        [sessionId, participantId, hashToken(token)]);
+        [sessionId, participantId, includeCitizen ? hashCitizenResultToken(token) : hashToken(token)]);
       return link.rows[0].expires_at;
     });
     return json({ token, expires_at: expiresAt }, 201);

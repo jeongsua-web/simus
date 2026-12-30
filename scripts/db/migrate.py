@@ -12,7 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 # 012 is separately approved content; original 014 is NEVER executed.
 ORDER = ['001', '002', '003', '004', '005', '006', '007', '008', '009',
-         '010', '011', '013', '016', '015', '017', '018', '019', '020', '021', '022']
+         '010', '011', '013', '016', '015', '017', '018', '019', '020', '021', '022', '023']
 LOCK_KEY = 73649812541002
 
 
@@ -73,7 +73,7 @@ def baseline_entries(path, data, database):
     if not isinstance(evidence, str) or not evidence.strip():
         raise ValueError('Baseline requires independent deployment evidence; schema inference is forbidden')
     entries = document['applied']
-    managed_only = {'016', '017', '018', '019', '020', '021', '022'}
+    managed_only = {'016', '017', '018', '019', '020', '021', '022', '023'}
     if not isinstance(entries, dict) or not entries or set(entries) - (set(data) - managed_only):
         raise ValueError('Baseline applied must list known legacy versions only')
     normal = [v for v in ORDER if v not in managed_only]

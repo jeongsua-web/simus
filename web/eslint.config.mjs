@@ -18,6 +18,7 @@ const eslintConfig = defineConfig([
     "public/city-rebuild-v002/**",
     "public/city-rebuild-v002-test/**",
     "public/unity-preview/**",
+    "public/unity/**/Build/**",
   ]),
 ]);
 
