@@ -13,6 +13,11 @@ namespace Simus.City
         private const float StopSeconds = 5f;
         private const float DepotSeconds = 3f;
         private const float BusCurbX = 92f;
+        // EX02 frames the CW00/CW03 pair and both approaches on R01.
+        private const float EmptyCrossingWest = 10f;
+        private const float EmptyCrossingEast = 92.336f;
+        private const float EmptyCrossingSouth = 41f;
+        private const float EmptyCrossingNorth = 59f;
 
         private Vehicle[] vehicles;
         private MeshCollider asphalt;
@@ -193,11 +198,26 @@ namespace Simus.City
 
         private void Place(Vehicle vehicle)
         {
-            if (vehicle.Pivot.gameObject.activeSelf != vehicle.Visible)
-                vehicle.Pivot.gameObject.SetActive(vehicle.Visible);
-            if (!vehicle.Visible) return;
+            var view = vehicle.Pivot.gameObject;
+            if (vehicle.Visible)
+            {
+                var point = vehicle.PointAt(vehicle.Distance, out var heading);
+                PlaceOnRoad(vehicle, point, heading);
+                // Keep advancing the route, including dwell and depot timers, while hidden.
+                view.SetActive(!(bridge && bridge.IsEmptyCrossingStaged && OverlapsEmptyCrossing(point, vehicle.HalfLength)));
+            }
+            else
+            {
+                view.SetActive(false);
+            }
+        }
 
-            var point = vehicle.PointAt(vehicle.Distance, out var heading);
+        private static bool OverlapsEmptyCrossing(Vector3 point, float halfLength) =>
+            point.x + halfLength >= EmptyCrossingWest && point.x - halfLength <= EmptyCrossingEast &&
+            point.z + halfLength >= EmptyCrossingSouth && point.z - halfLength <= EmptyCrossingNorth;
+
+        private void PlaceOnRoad(Vehicle vehicle, Vector3 point, Vector3 heading)
+        {
             if (!Ground(point, out float roadY)) return;
             float span = vehicle.HalfLength * .65f;
             if (Ground(point + heading * span, out float frontY) && Ground(point - heading * span, out float rearY))

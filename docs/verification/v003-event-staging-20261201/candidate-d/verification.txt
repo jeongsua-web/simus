@@ -1,0 +1,15 @@
+Unity Editor version:    6000.3.24f1 (4e7b9b5b6244)
+V003_LOCAL_PHYSICS True /private/tmp/simus-v003-staging-physics-d.json
+Build Finished, Result: Success.
+V003_TRAFFIC_ROUTE R01 bus: 396.9 m, 795 poses, CW00, CW01, CW02, CW03, CW04
+V003_TRAFFIC_ROUTE R02–R04–R09–R03 sedan: 326.2 m, 654 poses, CW05, CW12, CW13, CW26, CW27, CW28, CW08
+V003_TRAFFIC_MOTION passed bus dwell, depot and second arrival; sedan loop; both yield and resume.
+unity/Assets/SIMUS/Scenes/city_masterplan_v003/CityMasterplan_v003.unity: OK
+unity/Assets/SIMUS/Scenes/city_masterplan_v003/CityMasterplan_v003_EventPlaces.unity: OK
+web/public/unity/city-masterplan-v003-local-v1/build.json: OK
+web/public/unity/city-masterplan-v003-local-v1/index.html: OK
+web/public/unity/city-masterplan-v003-local-v1/bridge.js: OK
+web/public/unity/city-masterplan-v003-local-v1/Build/webgl.data: OK
+web/public/unity/city-masterplan-v003-local-v1/Build/webgl.framework.js: OK
+web/public/unity/city-masterplan-v003-local-v1/Build/webgl.loader.js: OK
+web/public/unity/city-masterplan-v003-local-v1/Build/webgl.wasm: OK

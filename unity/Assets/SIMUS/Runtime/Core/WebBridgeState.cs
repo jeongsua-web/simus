@@ -12,6 +12,7 @@ namespace Simus.City
         public string OwnNpcId { get; private set; }
         public NpcCrowdSnapshot Own { get; private set; }
         public NpcCrowdSnapshot EventActors { get; private set; }
+        public string GuidanceEventCode { get; private set; }
         public string BridgeId { get; private set; }
         public readonly string MapVersion;
         private JToken ownMotion;
@@ -48,6 +49,7 @@ namespace Simus.City
             {
                 if (Own != null) next.FreezeAtMs = Math.Min(next.FreezeAtMs, Own.FreezeAtMs);
                 Own = next;
+                GuidanceEventCode = root.Value<string>("guidance_event_code");
                 EventActors = null;
                 if (root["event_npcs"] is JArray eventNpcs)
                 {

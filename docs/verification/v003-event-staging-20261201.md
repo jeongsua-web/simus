@@ -35,3 +35,25 @@
 - **14 강변** 기본 배율에서 병 더미와 주민이 함께 보인다. 확대 시 병 다섯 개와 중립 대기 자세를 구분할 수 있다. 응답 제출, 결과 표시, 이동 재개를 확인했다. [기본 화면](v003-event-staging-20261201/candidate-c/14-active.png) · [확대 화면](v003-event-staging-20261201/candidate-c/14-uncovered.png)
 
 Unity WebGL 빌드 성공, 후보의 디스크와 로컬 HTTP 파일 7개 해시 일치, 원본 씬 해시 일치, 웹 빌드 준비 및 브리지 테스트 4건 통과. 이번 검수는 로컬 브라우저에서 수행했다. [검수 기록](v003-event-staging-20261201/candidate-c/observations.json) · [후보 해시](v003-event-staging-20261201/candidate-c/hashes.json)
+
+## 네 번째 후보 — EX02 횡단보도 (2026-12-02)
+
+두 번째 후보의 선택 화면에서 반대편 접근로에 R01 버스가 보였다. 기존 양보 로직은 보행자의 횡단보도 점유를 기준으로 버스의 정차 시점을 결정했다. [수정 전 참여 화면](v003-event-staging-20261201/candidate-b/02-active.png)
+
+참가자의 이동 스냅샷에 EXHIBITION_02 안내 상태가 들어오면, Unity는 CW00·CW03 주변 횡단 구간과 양쪽 접근로에 걸친 이동 차량의 표시를 끈다. 이 처리는 도착 전부터 결과 확인까지 적용된다. 결과를 확인하면 안내 상태가 해제되고 차량은 그 시점의 노선 위치에서 다시 보인다. 표시를 끈 동안에도 차량 이동, 정류장 정차, 차고 대기 시간이 진행된다.
+
+### EX02 참여 화면
+
+1280×720 Chrome의 `/participate`에서 새 시민 세 명으로 재현했다. 도시 연결 후 각각 0초·12초·61초에 시작했고 이동 속도는 1배·4배·4배였다. 세 번 모두 선택창이 열리기 전에 Unity iframe이 EX02 안내 스냅샷을 받았다. 선택창이 열릴 때 보이는 도로는 비어 있었고, 카메라가 따라온 뒤 적색 표시와 양쪽 접근로를 확인했다. 4배속에서는 선택창이 열린 직후 신호기가 화면 아래에 있었고 패널을 접어 도착 구도를 확인했다. [선택 화면](v003-event-staging-20261201/candidate-d/02-run-1-active.png) · [1차 전경](v003-event-staging-20261201/candidate-d/02-run-1-uncovered.png) · [2차 전경](v003-event-staging-20261201/candidate-d/02-run-2-uncovered.png) · [4배속 선택창 첫 화면](v003-event-staging-20261201/candidate-d/02-run-3-active.png) · [3차 64% 전경](v003-event-staging-20261201/candidate-d/02-run-3-wide.png)
+
+세 번 모두 제출이 HTTP 201로 접수됐고 결과에 치안 +1이 표시됐다. 결과 확인은 HTTP 200으로 처리됐고, Unity가 보고한 캐릭터 위치는 확인 직후 1.44–1.84m 이동했다. [결과 화면](v003-event-staging-20261201/candidate-d/02-run-3-result.png) · [횡단 재개](v003-event-staging-20261201/candidate-d/02-run-3-crossing-resumed.png) · [재현 데이터](v003-event-staging-20261201/candidate-d/observations.json)
+
+### EX04 정류장과 일반 교통
+
+같은 시민이 EX02 결과를 확인한 뒤 EX04에 진입했다. 정류장 표지판과 대기선 옆의 주민들을 확인했고 선택 제출, 결과 표시, 이동 재개가 정상 처리됐다. Unity 차량 감사는 버스 노선 795개 자세와 세단 노선 654개 자세를 확인했다. 버스의 정류장 정차·차고 대기·정류장 재도착, 세단의 순환, 두 차량의 횡단보도 양보 후 출발이 통과했다. [04 선택 화면](v003-event-staging-20261201/candidate-d/04-run-3-active.png) · [04 결과와 대기 주민](v003-event-staging-20261201/candidate-d/04-run-3-result.png) · [차량 검사 기록](v003-event-staging-20261201/candidate-d/verification.txt)
+
+별도 시민의 EX04 선택을 열어 둔 채 도시 연결 후 약 33초와 60초에 촬영했다. 대기 주민 옆 차로에 있던 버스가 같은 노선을 따라 화면 오른쪽으로 이동했다. [정류장 옆 버스](v003-event-staging-20261201/candidate-d/04-bus-at-stop.png) · [이동 중인 버스](v003-event-staging-20261201/candidate-d/04-bus-departing.png)
+
+### 로컬 빌드와 원본 보존
+
+Unity 6000.3.24f1에서 `SIMUS_V003_EVENT_STAGING=1`로 빌드해 로컬 `event-tests`에 설치했다. 후보 7개 파일의 빌드 출력·설치본·HTTP 응답 SHA-256이 모두 일치했다. CityMasterplan_v003 원본 씬 및 EventPlaces 씬과 기본 전시 WebGL 7개 파일은 작업 전후 SHA-256이 일치했다. 웹 브리지·빌드 준비 테스트 4건, TypeScript 타입 검사, 에셋 카탈로그 갱신 및 `--check`가 통과했다. 전시 위치 이벤트 승인 범위는 EXHIBITION_30이다. [빌드 매니페스트](v003-event-staging-20261201/candidate-d/build.json) · [후보 해시](v003-event-staging-20261201/candidate-d/hashes.json) · [빌드 및 보존 검사](v003-event-staging-20261201/candidate-d/verification.txt)

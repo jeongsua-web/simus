@@ -137,6 +137,9 @@ namespace Simus
                 eventActors.Add(npc.Id, actor);
             }
         }
+        internal bool IsEmptyCrossingStaged =>
+            !disposed && !mapDisplayOnly && state?.GuidanceEventCode == "EXHIBITION_02";
+
         internal bool HasPedestrianInCrossing(V003Traffic.Crossing crossing)
         {
             foreach (var actor in actors.Values)

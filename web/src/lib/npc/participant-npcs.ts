@@ -53,6 +53,8 @@ export async function readNpcs(db: PoolClient, sessionId: string, participantId?
     snapshot.event_walks = true;
   const states = await db.query(`SELECT p.npc_id,st.*,e.started_at FROM simus.participant_sessions p JOIN simus.npc_event_states st ON st.session_id=p.session_id AND st.participant_id=p.participant_id LEFT JOIN simus.npc_events e ON e.session_id=p.session_id AND e.participant_id=p.participant_id AND e.status='ACTIVE' WHERE p.session_id=$1`, [sessionId]);
   const ownState = participantId && states.rows.find(st => st.npc_id === snapshot.npcs[0]?.npc_id);
+  if (ownState?.guidance_motion?.event_code)
+    snapshot.guidance_event_code = ownState.guidance_motion.event_code;
   const encounter = ownState && ownState.guidance_motion?.encounter;
   if (encounter) {
     const code = ownState.guidance_motion.event_code;

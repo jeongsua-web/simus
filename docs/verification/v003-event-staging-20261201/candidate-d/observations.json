@@ -1,0 +1,138 @@
+[
+  {
+    "code": "EXHIBITION_02",
+    "trial": 1,
+    "viewport": [
+      1280,
+      720
+    ],
+    "wait_after_ready_s": 0,
+    "speed_multiplier": 1,
+    "started_at": "2026-12-01T15:01:28.263Z",
+    "staged_snapshot_before_active": true,
+    "event_started_at_zero_speed": true,
+    "choice_status": 201,
+    "result_city": {
+      "happiness": 0,
+      "safety": 1,
+      "cleanliness": 0
+    },
+    "confirm_status": 200,
+    "guidance_cleared": true,
+    "unity_position_before_confirm": [
+      45.6499977,
+      0.160007462,
+      41.99999
+    ],
+    "unity_position_after_confirm": [
+      45.56059,
+      0.0450077876,
+      43.5818634
+    ],
+    "unity_displacement_m": 1.59,
+    "elapsed_from_test_step_start_s": 10.256,
+    "elapsed_from_iframe_ready_s": 10.256
+  },
+  {
+    "code": "EXHIBITION_02",
+    "trial": 2,
+    "viewport": [
+      1280,
+      720
+    ],
+    "wait_after_ready_s": 12,
+    "speed_multiplier": 4,
+    "started_at": "2026-12-01T15:02:12.331Z",
+    "staged_snapshot_before_active": true,
+    "event_started_at_zero_speed": true,
+    "choice_status": 201,
+    "result_city": {
+      "happiness": 0,
+      "safety": 1,
+      "cleanliness": 0
+    },
+    "confirm_status": 200,
+    "guidance_cleared": true,
+    "unity_position_before_confirm": [
+      45.6499977,
+      0.160007462,
+      41.99999
+    ],
+    "unity_position_after_confirm": [
+      45.5463524,
+      0.0450078323,
+      43.83342
+    ],
+    "unity_displacement_m": 1.84,
+    "elapsed_from_test_step_start_s": 18.756,
+    "elapsed_from_iframe_ready_s": 18.756
+  },
+  {
+    "code": "EXHIBITION_02",
+    "trial": 3,
+    "viewport": [
+      1280,
+      720
+    ],
+    "wait_after_ready_s": 61,
+    "speed_multiplier": 4,
+    "started_at": "2026-12-01T15:03:42.464Z",
+    "staged_snapshot_before_active": true,
+    "event_started_at_zero_speed": true,
+    "choice_status": 201,
+    "result_city": {
+      "happiness": 0,
+      "safety": 1,
+      "cleanliness": 0
+    },
+    "confirm_status": 200,
+    "guidance_cleared": true,
+    "unity_position_before_confirm": [
+      45.6499977,
+      0.160007462,
+      41.99999
+    ],
+    "unity_position_after_confirm": [
+      45.5690155,
+      0.04500776,
+      43.4322777
+    ],
+    "unity_displacement_m": 1.44,
+    "elapsed_from_test_step_start_s": 66.993,
+    "elapsed_from_iframe_ready_s": 66.994
+  },
+  {
+    "code": "EXHIBITION_04",
+    "trial": 3,
+    "viewport": [
+      1280,
+      720
+    ],
+    "wait_after_ready_s": 0,
+    "speed_multiplier": 4,
+    "started_at": "2026-12-01T15:04:15.579Z",
+    "staged_snapshot_before_active": true,
+    "event_started_at_zero_speed": true,
+    "choice_status": 201,
+    "result_city": {
+      "happiness": 0,
+      "safety": 1,
+      "cleanliness": 0
+    },
+    "confirm_status": 200,
+    "guidance_cleared": true,
+    "unity_position_before_confirm": [
+      91.64998,
+      0.160007372,
+      41.4999962
+    ],
+    "unity_position_after_confirm": [
+      90.49292,
+      0.160007462,
+      41.9661026
+    ],
+    "unity_displacement_m": 1.25,
+    "elapsed_from_test_step_start_s": 13.045,
+    "elapsed_from_iframe_ready_s": 107.233
+  }
+]
